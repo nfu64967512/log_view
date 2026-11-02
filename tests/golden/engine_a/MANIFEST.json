@@ -1,0 +1,119 @@
+{
+ "schema": 1,
+ "provenance": "整合之前用目前(Stage 0)的 core.tuning 引擎 A 產生;每個母帶在兩次獨立行程中位元相同。report = `--report` 檔案(UTF-8,Windows 換行 CRLF),param = `--param` 檔案。cli tune 的 stdout 含輸出路徑,所以不存。",
+ "env": {
+  "python": "3.14.3",
+  "numpy": "2.3.5",
+  "platform": "Windows-11-10.0.22621-SP0"
+ },
+ "masters": [
+  {
+   "name": "124_seg1",
+   "real_log": "124",
+   "description": "log 124 第 1 個 ARM 飛行段(335.2~619.1 s,相對 log 起點)",
+   "argv": [
+    "tune",
+    "output/00000124.BIN",
+    "--segment",
+    "1"
+   ],
+   "command": "python main.py --cli tune output/00000124.BIN --segment 1 --report <R> --param <P>",
+   "report": {
+    "file": "124_seg1.report.txt",
+    "size": 5478,
+    "sha256": "637d75360ef3cf7be163118eb4bb7e01ebed91319dbd8038a5e5fb4cf12e2eda"
+   },
+   "param": {
+    "file": "124_seg1.param",
+    "size": 317,
+    "sha256": "9b5d43a8fad5eb3208e5952b38481fdb6a3087bb7b6910165015a27f070fa136"
+   }
+  },
+  {
+   "name": "124_seg2",
+   "real_log": "124",
+   "description": "log 124 第 2 個 ARM 飛行段(873.1~1262.1 s,相對 log 起點)",
+   "argv": [
+    "tune",
+    "output/00000124.BIN",
+    "--segment",
+    "2"
+   ],
+   "command": "python main.py --cli tune output/00000124.BIN --segment 2 --report <R> --param <P>",
+   "report": {
+    "file": "124_seg2.report.txt",
+    "size": 5154,
+    "sha256": "56951b3b96d44f8636a2e8deff2656d60ed5e5409e7056040c41739c0ed3a483"
+   },
+   "param": {
+    "file": "124_seg2.param",
+    "size": 317,
+    "sha256": "58dcd48768d2a6e276b4f9f66e4f9f7a4668cbf4653bacd630e750df473e0f4f"
+   }
+  },
+  {
+   "name": "124_default",
+   "real_log": "124",
+   "description": "log 124 預設範圍(整份 log 的飛行部分,含兩次飛行)",
+   "argv": [
+    "tune",
+    "output/00000124.BIN"
+   ],
+   "command": "python main.py --cli tune output/00000124.BIN --report <R> --param <P>",
+   "report": {
+    "file": "124_default.report.txt",
+    "size": 5154,
+    "sha256": "2623de73d65b966958d9ec0cd0720eab225f177e4cbc0a504599bfb16b587241"
+   },
+   "param": {
+    "file": "124_default.param",
+    "size": 317,
+    "sha256": "d1f49a9ce16b043112c10705e5351e6c872f244c87d06b9fe4b8c6a49af0ece9"
+   }
+  },
+  {
+   "name": "124_t335_619",
+   "real_log": "124",
+   "description": "log 124 flight 1 以 --t0/--t1 指定(相對 log 起點 335~619 s)",
+   "argv": [
+    "tune",
+    "output/00000124.BIN",
+    "--t0",
+    "335",
+    "--t1",
+    "619"
+   ],
+   "command": "python main.py --cli tune output/00000124.BIN --t0 335 --t1 619 --report <R> --param <P>",
+   "report": {
+    "file": "124_t335_619.report.txt",
+    "size": 5478,
+    "sha256": "91d6594cfb441fac2224fb4420a1b3db0e1be40787dd24e14ae0b8aafd326034"
+   },
+   "param": {
+    "file": "124_t335_619.param",
+    "size": 317,
+    "sha256": "9b5d43a8fad5eb3208e5952b38481fdb6a3087bb7b6910165015a27f070fa136"
+   }
+  },
+  {
+   "name": "hero_default",
+   "real_log": "hero",
+   "description": "Hero(QuadPlane)預設範圍",
+   "argv": [
+    "tune",
+    "var/pid_advisor/flights/20261026_hero_01/raw/2026-10-26 15-32-54.bin"
+   ],
+   "command": "python main.py --cli tune \"var/pid_advisor/flights/20261026_hero_01/raw/2026-10-26 15-32-54.bin\" --report <R> --param <P>",
+   "report": {
+    "file": "hero_default.report.txt",
+    "size": 5268,
+    "sha256": "aafc8baa22335832b02a81b165bcf471efb8bc005dec51567a3fda071a6deb12"
+   },
+   "param": {
+    "file": "hero_default.param",
+    "size": 193,
+    "sha256": "a2e8c2a376fa1e9a755410c24de9bcfa601cd1d8952f572bb076d270d27d731e"
+   }
+  }
+ ]
+}

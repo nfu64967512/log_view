@@ -1,0 +1,79 @@
+{
+ "min_alnum": 20,
+ "rows": [
+  {
+   "quote": "Q_A_RAT_YAW_P: 0.5 x Q_A_ACC_Y_MAX / 45",
+   "alnum": 23,
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "Q_A_RAT_YAW_P: yaw rate x 45 degrees/s",
+   "alnum": 27,
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ]
+  },
+  {
+   "quote": "Q_A_RAT_YAW_P should be set to be approximately 0.5 x Q_A_ACC_Y_MAX / 4500 to ensure that the aircraft can achieve full yaw rate in approximately half a second.",
+   "alnum": 123,
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "Q_A_RAT_YAW_FLTE: 0 for vectored yaw; 2.5 for other types of QuadPlanes",
+   "alnum": 54,
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ]
+  },
+  {
+   "quote": "Q_A_RAT_PIT_FLTD: INS_GYRO_FILTER / 2",
+   "alnum": 26,
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "Q_A_RAT_PIT_FLTT: INS_GYRO_FILTER / 2",
+   "alnum": 26,
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "Q_A_RAT_RLL_FLTD: INS_GYRO_FILTER / 2",
+   "alnum": 26,
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "Q_A_RAT_RLL_FLTT: INS_GYRO_FILTER / 2",
+   "alnum": 26,
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "Q_A_RAT_YAW_FLTT: INS_GYRO_FILTER / 2",
+   "alnum": 26,
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  }
+ ]
+}

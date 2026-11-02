@@ -8,6 +8,8 @@
   python main.py --cli info --sim-multi                   # 多航段模擬(開機到關機一份 log)
   python main.py --cli ekfsrc <log.bin>                   # EKF 來源檢查:有沒有偷參考 GPS
   python main.py --cli crash <log.bin>                    # 失事 / 失效原因分析
+  python main.py --cli pid yaw <log.bin>                  # PID 調參顧問(ArduPlane QuadPlane,離線唯讀;見 pid_advisor/)
+  python main.py --cli crash <log.bin> --png card.png     # 另存一張 1600×900 摘要圖(結論 + 關鍵訊號 + 原因檢查)
   python main.py --cli tune <log.bin> --segment 1         # PID 調參建議
   python main.py --cli tune --scenario p_high --slow      # PID 調參模擬情境(10 Hz 記錄)
 """
@@ -92,9 +94,20 @@ def _add_source_args(p):
                    help="改用多航段模擬資料(開機到關機一份 log,兩次起降 + VIO 重置)")
 
 
+def _pid(rest: list[str]) -> int:
+    """`--cli pid <子指令> …`:原樣交給 pid_advisor(離線唯讀;不載入位置 log)。"""
+    from pid_advisor.__main__ import main as pid_main
+    return int(pid_main(rest) or 0)
+
+
 def main(argv=None) -> int:
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] == "pid":        # pid_advisor 有自己的子指令與參數:不經過這裡的 argparse
+        return _pid(raw[1:])
     p = argparse.ArgumentParser(prog="vio_ate_studio --cli", description="VIO/GPS ATE 分析")
     sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("pid", help="PID 調參顧問(ArduPlane QuadPlane,離線唯讀):inventory / params / segments / rate / "
+                               "balance / yaw / compare;用法見 `--cli pid --help`")
 
     pi = sub.add_parser("info", help="列出 log 中的位置來源、ARM 飛行段與事件")
     _add_source_args(pi)
@@ -126,6 +139,7 @@ def main(argv=None) -> int:
     _add_source_args(pc)
     pc.add_argument("--report", help="把文字報告寫到檔案")
     pc.add_argument("--json", help="把完整結果(含全部偵測結果)寫成 JSON")
+    pc.add_argument("--png", help="把摘要圖(16:9 圖卡,1600×900)存成 PNG")
 
     pt = sub.add_parser("tune", help="PID 調參建議(追蹤誤差、震盪 → 參數調整方向)")
     _add_source_args(pt)
@@ -223,6 +237,14 @@ def _crash(args, logdata) -> int:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump(rep.to_dict(), f, ensure_ascii=False, indent=1, default=float)
         print(f"已寫出 {args.json}")
+    if getattr(args, "png", None):
+        from ui import crash_card          # 純 matplotlib(Agg),不需要 Qt
+        try:
+            crash_card.save_card_png(rep, logdata, args.png)
+        except Exception as e:  # noqa: BLE001 — 文字報告已經印出 / 寫出,摘要圖失敗只回報
+            print(f"無法輸出摘要圖:{type(e).__name__}: {e}", file=sys.stderr)
+            return 1
+        print(f"已寫出 {args.png}")
     return 0
 
 

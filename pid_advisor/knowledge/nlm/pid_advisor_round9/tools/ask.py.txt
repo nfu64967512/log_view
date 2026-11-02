@@ -1,0 +1,124 @@
+raise SystemExit(1)  # ARCHIVED（2026-10-28 移植時封存）：NotebookLM 諮詢的歷史工具，會用 nlm CLI 呼叫使用者的 NotebookLM 帳號（筆記本 ID 寫死在裡面）。
+# 不要執行、不要改回 .py；留著只是當第九輪諮詢怎麼做的紀錄。仿照來源專案 legacy/ 的做法（*.py.txt＋第一行退出）。
+"""第九輪：PID 調參顧問知識庫的階段性結論，問 NotebookLM「VTOL群飛編隊規劃」（CLAUDE#13）。
+
+用法（在 repo 根目錄）：
+    python docs/nlm/pid_advisor_round9/tools/ask.py --turn P1 [--new-conversation]
+
+* 題目在 ../questions/<turn>.txt；每題後面接 docs/nlm/ask.py 的 RULES 字串（啟動時逐字比對，不同就拒跑）。
+* 第一題開新對話（--new-conversation），不接使用者自己的對話 251c0cb6…（提問前已備份到 raw/user_thread_before_round9.json）；
+  之後各題接在 raw/conversation.json 記的這段新對話後面。
+* 來源範圍：../source_scope.json 的 included（排除 AI 生成報告、自編非文獻、空來源），用 --source-ids 傳。
+* 只呼叫 `nlm notebook query --json`（唯讀查詢）與 `nlm source content --json`（取原文到 NLM6_SRC，供逐字核對）；
+  不加來源、不寫筆記、不刪任何東西。
+* 原始回傳存 raw/<turn>.json；同一個 turn 已存在就拒絕（不覆寫）。核對結果存 raw/<turn>.verify.json。
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+NOTEBOOK_ID = "66502048-873d-4890-abba-e36dab184d12"
+ROUND = Path(__file__).resolve().parent.parent
+RAW = ROUND / "raw"
+QDIR = ROUND / "questions"
+ASK_PY = ROUND.parent / "ask.py"
+# 與 docs/nlm/ask.py 完全相同的回答規則字串（啟動時比對）
+RULES = ("\n\n回答規則：(1) 每一條意見都附上支撐它的來源標題與一句逐字原文，標【逐字】；"
+         "(2) 沒有來源逐字支撐的意見標【推論】；(3) 來源沒有討論的就說「來源中沒有」，不要補；"
+         "(4) 不要把我摘要裡的數字當成文獻內容引用；(5) 用繁體中文回答。")
+
+
+def rules_match_ask_py() -> bool:
+    src = ASK_PY.read_text(encoding="utf-8")
+    m = re.search(r"RULES = (\(.*?\))\n", src, re.S)
+    return bool(m) and ast.literal_eval(m.group(1)) == RULES
+
+
+def fetch_missing_sources(raw: dict, src_dir: Path, nlm: str) -> list[str]:
+    got = []
+    for r in raw.get("references") or []:
+        sid = r.get("source_id")
+        if not sid or (src_dir / f"{sid}.json").exists():
+            continue
+        p = subprocess.run([nlm, "source", "content", sid, "--json"], capture_output=True, text=True,
+                           encoding="utf-8", timeout=180)
+        if p.returncode == 0:
+            (src_dir / f"{sid}.json").write_text(p.stdout, encoding="utf-8")
+            got.append(sid)
+    return got
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--turn", required=True)
+    ap.add_argument("--new-conversation", action="store_true")
+    ap.add_argument("--timeout", type=float, default=300.0)
+    args = ap.parse_args()
+    if not rules_match_ask_py():
+        raise SystemExit("RULES 與 docs/nlm/ask.py 不一致，拒跑")
+    src_dir = Path(os.environ.get("NLM6_SRC", ""))
+    if not src_dir.is_dir():
+        raise SystemExit("NLM6_SRC 要指向 scratchpad 裡的來源文字層目錄")
+    RAW.mkdir(parents=True, exist_ok=True)
+    out = RAW / f"{args.turn}.json"
+    if out.exists():
+        raise SystemExit(f"{out} 已存在，不覆寫")
+    nlm = shutil.which("nlm")
+    if nlm is None:
+        raise SystemExit("找不到 nlm CLI")
+    scope = json.loads((ROUND / "source_scope.json").read_text(encoding="utf-8"))
+    ids = [s["id"] for s in scope["included"]]
+    conv_file = RAW / "conversation.json"
+    question = (QDIR / f"{args.turn}.txt").read_text(encoding="utf-8").strip() + RULES
+    argv = [nlm, "notebook", "query", "--json", "--timeout", str(args.timeout), "--source-ids", ",".join(ids)]
+    if args.new_conversation:
+        if conv_file.exists():
+            raise SystemExit("已有 conversation.json；新對話只在第一題開")
+        argv.append("--new-conversation")
+        conv_in = None
+    else:
+        conv_in = json.loads(conv_file.read_text(encoding="utf-8"))["conversation_id"]
+        argv += ["--conversation-id", conv_in]
+    argv += [NOTEBOOK_ID, question]
+    asked_at = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+    t0 = time.monotonic()
+    proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", timeout=args.timeout + 60)
+    elapsed = round(time.monotonic() - t0, 1)
+    if proc.returncode != 0:
+        (RAW / f"{args.turn}.error.txt").write_text(proc.stdout + "\n---stderr---\n" + proc.stderr, encoding="utf-8")
+        raise SystemExit(f"nlm 失敗（rc={proc.returncode}），輸出存 {args.turn}.error.txt")
+    raw = json.loads(proc.stdout)
+    if isinstance(raw.get("value"), dict):
+        raw = {**raw["value"], "_envelope": {k: v for k, v in raw.items() if k != "value"}}
+    raw = {"turn": args.turn, "notebook_id": NOTEBOOK_ID, "asked_at_utc": asked_at, "elapsed_s": elapsed,
+           "conversation_id_in": conv_in, "source_scope_count": len(ids), "question": question, **raw}
+    out.write_text(json.dumps(raw, ensure_ascii=False, indent=1), encoding="utf-8")
+    if args.new_conversation and raw.get("conversation_id"):
+        conv_file.write_text(json.dumps({"conversation_id": raw["conversation_id"], "opened_by": args.turn,
+                                         "opened_at_utc": asked_at}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"== {args.turn}（{elapsed} s）conversation_id={raw.get('conversation_id')}")
+    print(raw.get("answer", "(沒有 answer 欄位；鍵：" + ", ".join(raw) + ")"))
+    print("\n== 引用編號 → 來源")
+    for r in raw.get("references") or []:
+        print(f"  [{r.get('citation_number')}] {str(r.get('source_id'))[:8]}  {str(r.get('cited_text', ''))[:90]!r}")
+    fetched = fetch_missing_sources(raw, src_dir, nlm)
+    print(f"\n== 補抓來源文字層 {len(fetched)} 個：{[f[:8] for f in fetched]}")
+    print("\n== 引文核對")
+    subprocess.run([sys.executable, str(Path(__file__).with_name("verify.py")), "--answer-json", str(out),
+                    "--out", str(RAW / f"{args.turn}.verify.json")], env={**os.environ}, check=False)
+
+
+if __name__ == "__main__":
+    main()

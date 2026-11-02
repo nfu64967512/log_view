@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "doc": "允許新程式在 PID 顧問輸出 JSON『新增』的鍵(其餘所有既有鍵必須逐位元不變)。格式:'<檔案路徑 glob>::<JSON 路徑 glob>','*' = 任意字元,'[*]' = 任一陣列索引;只對『新增鍵』(op=add)生效,值被改動或移除的鍵一律不在此列。Stage 0~3 是空集合(exact);Stage 4 起每個讀 .BIN 的產品多一個 `vehicle` 鍵(core.vehicle.VehicleProfile.to_dict():偵測到的機型、信心與證據、韌體、前綴、PID/油門訊息、框架)——segments 在頂層,inventory 在每個 .bin 檔案的項目裡(inventory 一次可以盤點多個檔案,所以不是頂層)。Stage 7 起 rate(rate、rate_lag3)與 balance 也在頂層多 `vehicle`(Hero 的 rate / balance 輸出除此之外位元不變:多旋翼才有的 `window_source`、`geometry`、`pwm_range` 等鍵不會出現在 QuadPlane 的輸出裡)。Stage 8 起 yaw(yaw、yaw_ge3m)、compare(compare_self)與 params(params_874611a、params_vs_vendor)也在頂層多 `vehicle`:yaw 是 VehicleProfile.to_dict();compare 是 {before, after, same_kind}(兩份 rate 結果各自的機型摘要,跨機型比較一律拒絕——Hero 的自比是同機型,所以 Hero 的 compare 除此之外位元不變);params 是由參數名判定的 VehicleProfile.to_dict()(沒有韌體字串,信心 low;Hero 的參數檔判定為 QuadPlane,分組表與名單檢查位元不變)。多旋翼才有的鍵(window_source、preliminary、stick_pulses.excluded、list_source 等)不會出現在 QuadPlane 的輸出裡。",
+ "EXPECTED_ADDED_KEYS": [
+  "balance/balance.json::$.vehicle",
+  "compare_self/compare.json::$.vehicle",
+  "inventory/inventory.json::$.files[*].vehicle",
+  "params_874611a/params.json::$.vehicle",
+  "params_vs_vendor/params.json::$.vehicle",
+  "rate/rate.json::$.vehicle",
+  "rate_lag3/rate.json::$.vehicle",
+  "segments/segments.json::$.vehicle",
+  "yaw/yaw.json::$.vehicle",
+  "yaw_ge3m/yaw.json::$.vehicle"
+ ]
+}

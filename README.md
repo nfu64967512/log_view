@@ -159,6 +159,29 @@ i_low_bias、ang_p_high、yaw_p_low、saturation、vibration、noisy_notch),來�
 
 ---
 
+## PID 調參顧問(ArduPlane QuadPlane,離線唯讀)
+
+和上面「PID 調參」分頁是**兩個不同的工具**:分頁分析 ArduCopter 多旋翼、給參數調整方向;
+`pid_advisor/` 針對 **ArduPlane QuadPlane(4+1 VTOL)**,走「盤點 → 切段 → 診斷 → 修改前後比較」,
+目標是產出**有證據、可回退、可重複驗證**的調參建議,不是直接給一組 PID 數字。
+只讀輸入檔(`.bin` / `.param`),不連飛控、不開序列埠、不連網(由測試強制檢查)。
+
+```powershell
+python main.py --cli pid inventory var\pid_advisor\flights\<id>\raw       # 盤點:sha256、訊息、韌體、可做 / 不可做的分析
+python main.py --cli pid segments <log.bin>                               # 事件切段:解鎖、離地、模式、懸停、輸出受限…
+python main.py --cli pid yaw <log.bin>                                    # yaw 串級擺動診斷
+python main.py --cli pid --help                                           # 另有 params / rate / balance / compare
+python -m pid_advisor yaw <log.bin>                                       # 等價的直接呼叫
+```
+
+- 輸出(JSON + Markdown)預設寫到 `var/pid_advisor/derived/<名稱>/`;`var/` 不進版控。
+- 工作手冊:[`docs/pid_advisor.md`](docs/pid_advisor.md);交接文件:[`docs/HANDOFF_pid_advisor_zh.md`](docs/HANDOFF_pid_advisor_zh.md);
+  知識庫、報告模板與實驗紀錄:[`pid_advisor/README.md`](pid_advisor/README.md)。
+- 給 Copter log 也能跑(會標示「非 ArduPlane」並列出缺哪些資料),但結論只對 QuadPlane 成立。
+- 相依:`scipy`(頻譜與擬合);測試用 `pytest`。
+
+---
+
 ## 時間軸與播放 —— 一份 log 不等於一次飛行
 
 ArduPilot 常見是「每次 ARM 一份 log」,但只要開了 `LOG_DISARMED`(或沒依 ARM 切檔),
@@ -277,6 +300,7 @@ python main.py --cli ate <log.bin> --csv out.csv --report out.txt --t0 20 --t1 1
 python main.py --cli ate <log.bin> --segment 2           # 只算第 2 次 ARM 的飛行段
 python main.py --cli ate --sim --align se3               # 用模擬資料
 python main.py --cli info --sim-multi                    # 多航段模擬資料
+python main.py --cli pid segments <log.bin>              # PID 調參顧問(ArduPlane QuadPlane),見上一節
 ```
 
 `ate --segment N` 把分析區間設成第 N 段(不能與 `--t0` / `--t1` 併用);
@@ -345,6 +369,10 @@ ui/
   plots.py     ATE 分析圖表(含播放頭游標與「軌跡播放」)
   timeline.py  時間軸(TimelineWidget)與播放列(PlaybackPanel)
   widgets.py   卡片、統計磚、統計表
+pid_advisor/   PID 調參顧問(ArduPlane QuadPlane):dflog 讀取器、盤點 / 切段 / rate / balance / yaw / compare、
+               knowledge/ 知識庫、reports/ 報告、templates/ 模板、aircraft/ 機體資料
+docs/          pid_advisor 工作手冊與交接文件
+var/           pid_advisor 的原始飛行資料與衍生輸出(不進版控)
 cli.py         命令列
 tests/         見下節
 output/
@@ -367,6 +395,7 @@ python tests\test_tuning.py       # PID 調參分析(10 情境 × 3 種記錄方
 python tests\test_sim_tuning.py   # 調參閉迴路模擬本身的正確性
 python tests\test_tuning_ui.py    # 「PID 調參」分頁
 python tests\test_gui.py          # 主視窗煙霧測試(會短暫開關視窗)
+python -m pytest tests -k "test_pid_" -q   # PID 調參顧問(離線守門、合成 log 的各子指令、與本工具互通),需要 scipy + pytest
 python tests\shot.py              # 把每張圖存成 PNG 到 output/shots
 ```
 
@@ -390,5 +419,3 @@ python tests\shot.py              # 把每張圖存成 PNG 到 output/shots
 模式色永遠和模式名稱一起出現(圖例、色帶文字)。
 所有配色組合都通過 OKLab 色覺缺陷分離度(protan / deutan ΔE)與表面對比度檢查;
 序列身分一律同時有圖例與文字標籤,不單靠顏色傳達。
-#   l o g _ v i e w  
- 

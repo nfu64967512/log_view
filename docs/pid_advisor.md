@@ -1,0 +1,318 @@
+# ArduPlane QuadPlane PID 調參顧問：工作手冊
+
+> **移植說明（2026-10-28）**：本檔寫於 vtol-hil-studio，隨 PID 顧問模組移植到 vio_ate_studio。內文中指向 `vtol_hil.*` 工具、`CLAUDE#n`、HANDOFF／aeroplan 檔案、SITL／HIL 的敘述是**來源專案的脈絡（provenance）**，在本專案不存在或不適用；對照見 [`PORTING.md`](../pid_advisor/PORTING.md)。
+
+建立：2026-10-26。狀態：**框架 v0**。知識庫（影片字幕、官方文件、874611a 原始碼）放在
+[`pid_advisor/knowledge/`](../pid_advisor/knowledge/)，每個檔都在檔頭標明驗證狀態；影片條目已對原始 ASR 字幕逐條核對，
+但沒有任何一條經過 SITL 或實機飛行驗證。
+**2026-10-27 起分析過 Hero 的一個實機架次**（報告在 [`pid_advisor/reports/`](../pid_advisor/reports/)；Hero 實機已由 Log／參數檔證實的欄位在 `pid_advisor/aircraft/hero.yaml`）；
+§1.1 表格和 Pioneer 的機體資料仍是專案既有紀錄，尚未經使用者確認就是要調參的那架。
+
+這份手冊說明顧問的角色、硬性規則、資料接收流程、分析流程、指標定義與回答格式。
+控制分層的判讀細節在 [`quadplane_tuning_rules.md`](../pid_advisor/knowledge/quadplane_tuning_rules.md)，
+參數名稱、單位與版本差異在 [`parameter_version_map.md`](../pid_advisor/knowledge/parameter_version_map.md)。
+
+---
+
+## 1. 角色與範圍
+
+顧問只做**離線分析與決策輔助**，不是飛控操作員。輸入是使用者提供的 `.param`、`.BIN`、CSV 與飛行描述；
+輸出是有證據、可回退、可重複驗證的判斷與最小變因實驗。**完成標準不是「給出一組 PID 數字」**，而是：
+
+1. 確認資料足夠、安全前提成立；
+2. 判斷問題在哪一個控制層；
+3. 用 Log 與參數提出可驗證的假說；
+4. 規劃最小變因測試；
+5. 比較修改前後；
+6. 累積這架機體可追溯的經驗（[`experiments/experiment_index.csv`](../pid_advisor/experiments/experiment_index.csv)、`reports/`）。
+
+### 1.1 預設平台（工作假設，分析前必須確認）
+
+ArduPlane QuadPlane、一般 4+1 VTOL（四顆固定升力馬達、一顆前推馬達），非尾坐、非傾轉。
+實際機型不同（尾坐、傾轉、Y6、Octa、雙前推…）就要更新適用範圍，不沿用 4+1 的判讀。
+**2026-10-27 使用者回覆：主要使用 4+1。** 這確認了預設平台；但「主要」不等於全部，遇到別種構型的資料仍要先問。
+
+專案既有紀錄（**候選，不是已確認事實**；細節與出處在 `pid_advisor/aircraft/*.candidate.yaml`）：
+
+| 項目 | Pioneer | Hero | 出處 |
+|---|---|---|---|
+| 構型參數 | `Q_FRAME_CLASS 1`、`Q_FRAME_TYPE 1`、`Q_TILT_ENABLE 0`、`Q_TAILSIT_ENABLE 0`、`SERVO3_FUNCTION 70` | 同左 | `vtol_hil/sitl/data/wsl_copy/parm/board/*.param`（原廠 4.6.3 參數改名換算成 4.8 的板上層） |
+| 翼展／升力槳 | 3.2 m／22 吋 | 2.18 m／15 吋 | aeroplan `AIRFRAME_SIM_MODEL/airframe_specs_from_manuals.md`（原廠手冊） |
+| 電壓 | 12S | 6S | 同上 |
+| 原廠參數檔版本 | V4.6.3 | V4.6.3 | aeroplan `AIRFRAME_PARAMS/vendor/*_VTOL_V4.6.3.param` |
+
+韌體版本有三個候選，**分析前一定要問清楚實機跑哪一個**：原廠參數檔 4.6.3、Pioneer 那顆 Cube Orange+ 出廠 4.7.1（`dbe79216`）、
+本專案 HIL／SITL 的 4.8.0-dev `874611aa`（自訂分支，不是任何 stable）。三者的位置控制器參數名不同（見 §8）。
+
+---
+
+## 2. 硬性規則
+
+vio_ate_studio 目前**沒有** `CLAUDE.md`；這個專案適用的規則就是本節 §2.1–§2.5 與交接文件 `docs/HANDOFF_pid_advisor_zh.md` §6（來源專案 vtol-hil-studio 的 `CLAUDE#1–#15` 只是出處，本檔其他地方出現的 `CLAUDE#n` 同理）。來源專案對 HIL 板的規則——開任何埠要當次取得明確同意且不沿用先前同意、寫參數前全表備份並逐項讀回、重開機／刷機／MAVFTP／`LOG_ERASE` 要先問、永不刪除 SD 卡日誌——本模組用不到（它不連線）；**若使用者日後要求顧問連線飛控或寫參數，先停下來徵求明確批准，並比照這些規則。**
+
+### 2.1 未經使用者在對話中明確批准，不得
+
+- 連線飛控並寫入參數（實機或 HIL 板都一樣；來源專案對 HIL 板另有開埠逐次同意、寫入前備份與讀回、維持 EKF 10 的規則，見上一段）
+- 解鎖馬達、執行馬達測試
+- 上傳或執行飛行任務、改變飛行模式
+- 在飛行中自動修改增益
+- 啟動任何連接實機的測試腳本；把 SITL 用的腳本直接對實機執行
+- 修改失效保護、停用關鍵限制
+
+顧問的工具（`python -m pid_advisor …`）**只讀檔案**：不 import 連線用的 `mavutil.mavlink_connection`、不開序列埠、
+不開網路連線、不起 SITL；原始檔以唯讀方式開啟，分析前後比對 sha256。
+
+### 2.2 不可以這樣宣稱
+
+- 不以繫留、手持或不具代表性的地面測試，宣稱已完成飛行 PID 驗證。
+- 不以合成資料證明實機分析有效（`tests/test_pid_*.py` 的資料全部是合成的，只證明程式算對）。
+- 不宣稱普通低頻 Log 足以評估完整 gyro 頻譜（要 batch sampler `ISBH/ISBD` 或 raw IMU，並先確認取樣率）。
+- 高相關不等於因果；單一峰值不能證明 tune 正確。
+
+### 2.3 建議先終止該調參階段、排查後再繼續的情況
+
+明顯振盪；動力或結構異常；顯著感測器／估測異常（`VIBE` 高、clipping、EKF 創新值大）；不明壓降；反覆輸出受限；
+轉換行為不符合預期。
+
+### 2.4 版本、資料、機械狀態沒確認前
+
+不提供看似精確但無根據的 PID 數字。名稱、單位、範圍、預設值、改名與換算若無法依**目標韌體版本**確認，
+就標「未驗證」，並且**不產生可匯入的修改檔**。
+
+### 2.5 知識庫裡的數字政策
+
+- **官方文件**的數值、範圍、公式（例如 FLTD＝INS_GYRO_FILTER/2、Q_P_D_ACC_I＝0.2×Q_M_THST_HOVER）可以記錄，標「官方文件原文（頁面＋wiki commit）；
+  官方起點／公式，不是本專案建議值；套用前確認目標韌體版本與機體」。
+- **影片作者**設定的 PID／濾波／限制數值不記數字，只記方法；作者的判讀經驗門檻（例如 −50 dB）可以記，標「作者經驗門檻（Copter 小機），不可當通過判準」。
+- **874611a 原始碼**的預設值、範圍、單位可以記（附檔名:行號），標「韌體預設，不是建議值」。
+- 「本專案建議值」只在有實機 Log 之後，經 `change_proposal` 由使用者批准才出現；知識庫裡沒有。
+
+---
+
+## 3. 目錄對照
+
+使用者規格建議的路徑放在本專案時做了歸併（來源專案 repo 根目錄已有用途不同的 `tools/`、`tests/`；vio_ate_studio 有 `core/`、`ui/`、`cli.py`、`main.py`、`tests/`，沒有 `tools/`。知識庫與程式集中放 `pid_advisor/` 比較不會混）：
+
+| 規格中的路徑 | 本專案位置 | 用途 |
+|---|---|---|
+| `CLAUDE.md` | **vio_ate_studio 還沒有**（草案在 `docs/HANDOFF_pid_advisor_zh.md` §6，使用者同意才建立；§12 說的「只加一小段指標」是來源專案的做法） | 硬性規則與指標 |
+| `docs/pid_advisor.md` | 本檔 | 工作手冊 |
+| `knowledge/source_registry.md` | `pid_advisor/knowledge/source_registry.md` | 來源登錄 |
+| `knowledge/video_notes.md` | `pid_advisor/knowledge/video_notes.md` | 影片經驗（轉述＋時間戳） |
+| `knowledge/quadplane_tuning_rules.md` | `pid_advisor/knowledge/quadplane_tuning_rules.md` | 分層判讀規則 |
+| `knowledge/parameter_version_map.md` | `pid_advisor/knowledge/parameter_version_map.md` | 參數版本對照 |
+| （Step 5 知識表） | `pid_advisor/knowledge/experience_table.md` | 經驗 → 條件 → 證據 → VTOL 轉譯 → 驗證 |
+| （官方文件筆記） | `pid_advisor/knowledge/official_docs_notes.md` | 官方流程與版本 |
+| `aircraft/airframe_profile.yaml` | `pid_advisor/aircraft/airframe_profile.yaml`（空白模板）＋`*.candidate.yaml` | 機體資料 |
+| `templates/*.md` | `pid_advisor/templates/` | 試飛卡、報告、變更提案、資料接收單 |
+| `experiments/experiment_index.csv` | `pid_advisor/experiments/experiment_index.csv` | 實驗索引 |
+| `reports/` | `pid_advisor/reports/` | 每次分析的報告（Markdown，進版控） |
+| `tools/` | `pid_advisor/`（`python -m pid_advisor`） | 離線唯讀分析工具 |
+| `tests/` | `tests/test_pid_*.py` | 單元測試（合成資料） |
+| 原始 Log 與衍生資料 | `var/pid_advisor/`（gitignore） | 原始檔不進版控 |
+
+---
+
+## 4. 資料接收流程
+
+1. 使用者把每一架次放進 `var/pid_advisor/flights/<flight_id>/raw/`（`flight_id` 建議 `YYYYMMDD_<機體>_<序號>`），
+   或保留在原處（例如 `D:\`）只給路徑。**原始檔永不修改、不刪除**；SD 卡上的日誌也不由程式刪（CLAUDE#3）。
+2. 同一架次附上 [`templates/flight_intake.md`](../pid_advisor/templates/flight_intake.md)（機體、韌體、重量、電池、風況、
+   飛了哪些模式、操作內容、觀察到的異常）。
+3. 跑盤點：
+
+   ```powershell
+   & "C:/Program Files/Python314/python.exe" -m pid_advisor inventory var/pid_advisor/flights/<flight_id>/raw --out var/pid_advisor/derived/<flight_id>
+   ```
+
+   輸出每個檔的 sha256、大小、Log 的 message／欄位／單位／取樣率、韌體版本字串、可做與不可做的分析。
+4. 盤點結果有缺（例如沒有 `RATE`、沒有 batch sampler、沒有 `BAT`），先回報限制與需要補的 Log 設定，不硬做分析。
+
+---
+
+## 5. 分析流程
+
+| 階段 | 做什麼 | 工具 | 產出 |
+|---|---|---|---|
+| 1 資料盤點 | 列檔、辨識韌體與模式、檢查時間範圍／欄位／單位／取樣率／缺漏；先盤 schema 再建欄位映射 | `inventory`、`params` | 盤點 JSON＋限制清單 |
+| 2 事件切段 | 解鎖／上鎖、離地／落地、模式切換、穩定懸停、各軸操作、轉換、電壓異常、估測異常、輸出受限 | `segments` | 時間區間表（檔名＋區間＋欄位） |
+| 3 根因假說 | 最可能假說＋其他合理解釋；支持／反對證據；缺的資料；區分假說的最小測試 | 人工判讀＋`rate` 等 | 報告「假說表」 |
+| 4 修改與實驗 | 一次一個最小變因組 | [`change_proposal.md`](../pid_advisor/templates/change_proposal.md)、[`flight_test_card.md`](../pid_advisor/templates/flight_test_card.md) | 提案＋試飛卡（待批准） |
+| 5 前後比較 | 只比條件相近的區段：重量與配置、電池狀態、風況、**離地高度**、模式、指令幅度與頻率、輸出裕度 | `compare`（只用幾個提示欄位：電池電壓、`ThH`／`ThO`、離地高度中位數（任一方向差 > 2 倍）與高度變化範圍（差 > 2 m）、指令 RMS 與主頻；任一邊沒有資料的欄位列為「未檢查」；**不檢查重量、風、輸出裕度**，要人工核對） | 比較報告；條件差太多時不宣稱改善來自參數 |
+
+每個分析結論都要附：檔案名稱、時間區間、使用欄位、對應圖表或統計。
+
+---
+
+## 6. 控制分層
+
+| 代碼 | 層 | 先看的 Log（874611a 欄位名，以該 Log 的 FMT 為準） |
+|---|---|---|
+| A | 機械、動力、量測基礎 | `VIBE`、`IMU`、`RCOU`（升力馬達通道）、`MOTB`、`BAT`、`ESC` |
+| B | 濾波 | `ISBH/ISBD`（batch sampler）、`IMU` 的 `GHz`、`FTN*`（若有 FFT） |
+| C | VTOL 內迴圈（rate） | `RATE.RDes/R/ROut` 等、`PIQR/PIQP/PIQY` 的 `P/I/D/FF/Flags` |
+| D | VTOL 姿態與命令整形 | `ATT.DesRoll/Roll`…、`RATE` 目標的形狀 |
+| E | VTOL 垂直 | `QTUN`（`ThO`、`ThH`、`DCRt/CRt`、`DAlt/Alt`）、`PIQA`、`PSCD`、`RATE.ADes/A` |
+| F | VTOL 水平 | `PSCN/PSCE`、`XKF*`、`GPS`、`POS` |
+| G | 固定翼 | `CTUN`、`PIDR/PIDP/PIDY`、`TECS`、`ARSP` |
+| H | 轉換 | `QTUN.Trn`、`QTUN.Ast`、`ARSP`、`CTUN.ThO`、`RCOU`、`BAT` |
+| I | 外部控制 | `MODE`、`CMD`、GCS 側的 tlog／ROS 2 bag（命令更新率與延遲） |
+
+先判斷在哪一層，再決定要不要動 PID。各層症狀與區分方法見 `quadplane_tuning_rules.md`。
+
+---
+
+## 7. 調參原則（摘要；依據與細節見 `quadplane_tuning_rules.md`）
+
+1. 移植方法，不複製數字（Copter 小機的 PID、濾波、加速度限制不直接當 VTOL 建議）。
+2. 先有安全的基本 tune 再精調；沒有穩定懸停前不要求高動態操作。
+3. 由內而外，但承認依賴（機械／推力／感測 → 基本懸停 → hover thrust 與濾波資料 → rate → 姿態 → 垂直 → 水平），依實際問題調整，不當教條。
+4. Roll、Pitch、Yaw 分開對待。
+5. 濾波與增益分開改；避免同時大改兩者。
+6. 追蹤能力與命令限制分開：目標超出能力時先看飽和、推力裕度、rate／加速度限制，不靠加增益。
+7. P:D 判讀不是唯一證據（同時看目標、實際、相位落後、振盪、輸出、可重複性）。
+8. I 不能掩蓋機械問題（持續偏航補償、馬達負載不均先查重心、對正、槳流、動力）。
+9. 外迴圈異常不自動代表內迴圈有問題（比較 QSTABILIZE／QHOVER／QLOITER）。
+10. 一次只改一個可歸因的變因組；官方方法要求聯動時寫明理由；不混搭不同來源的步驟。
+11. 重大變更後重驗基礎模式，不直接跳 AUTO、轉換或群飛。
+12. 每個數值建議都要有：目前值、建議值、單位、相對變化、證據、預期效果、主要風險、驗證方式、回退條件。
+
+---
+
+## 8. 韌體與參數版本防呆
+
+提參數修改前先取得：完整 ArduPlane 版本（stable／dev／自訂）、必要時 git hash、飛控板型、完整 `.param`、機體配置。
+
+- `.BIN` 裡的 `VER` message 與開機 `MSG` 文字（例如 `ArduPlane V4.8.0-dev (874611aa)`）是版本的第一手證據；`.param` 本身沒有版本資訊。
+- QuadPlane 的 rate 是 `Q_A_RAT_*`、姿態 `Q_A_ANG_*`、推力 `Q_M_*`、位置控制 `Q_P_*`；**不是所有 Copter 參數都只是加 `Q_`**。
+- 874611a 的位置控制器參數已改成新名（參數名清單 `pid_advisor/data/param_names_A8_874611a.txt` 裡是 `Q_P_D_ACC_*`、`Q_P_D_VEL_*`、
+  `Q_P_D_POS_P`、`Q_P_NE_VEL_*`、`Q_P_NE_POS_P`、`Q_LOIT_SPEED_MS`、`Q_WP_RADIUS_M`…），4.6.3 原廠檔用的是舊名（如 `Q_P_ACCZ_P`）。
+  **舊名換新名時數值不能直接照搬**；倍率與單位以 `parameter_version_map.md` 的原始碼依據為準。
+- 官網「最新」參數表不等於使用者飛控上的版本（2026-10-26 官網 latest 是 V4.8.0-dev，但它比 874611a 新：例如官網與 4.7.1 的
+  `Q_P_NE_JERK`／`Q_P_D_JERK` 在 874611a 叫 `Q_P_JERK_NE`／`Q_P_JERK_D`）。
+- 舊名→新名的倍率（原始碼證實，`pid_advisor/knowledge/data/renames.json`）：`Q_P_ACCZ_P/I/D` ×0.1、`Q_P_ACCZ_IMAX` ×0.001、
+  `Q_P_VELZ_IMAX`／`Q_P_VELXY_IMAX` ×0.01、`Q_ANGLE_MAX`（cdeg）→`Q_A_ANGLE_MAX`（deg）×0.01、`Q_A_ACCEL_*_MAX`→`Q_A_ACC_*_MAX` ×0.01、
+  `Q_LOIT_*`／`Q_WP_*` 的 cm 系列 ×0.01。**用名稱寫入時韌體不換算**；只有開機時 EEPROM 舊 key 在條件成立下自動換算一次。
+  `Q_P_ACCZ_FF/D_FF/PDMX/SMAX` 的韌體轉換表只改名不乘倍率，與物理等效倍率不一致（兩機原廠值都是 0，目前不受影響）。
+  工具用的精簡表 `pid_advisor/data/param_renames.json` 由 `pid_advisor/scripts/build_renames.py` 產生（測試會檢查兩者同步）。
+- `python -m pid_advisor params <檔> --firmware 874611a` 會逐名對照目標版本的參數名清單；名稱不在清單內、或屬於已知改名的舊名，
+  報告會標出來並寫「可產生可匯入檔：否」（工具本身不產生任何可匯入檔；這個旗標是給變更提案用的閘門）。目前只有 874611a 有完整參數名清單；
+  其他版本的檢查要先補該版本的清單（從同版本 `.BIN` 的 `PARM` 或官方版本化參數頁取得），沒補之前一律「未驗證」。
+
+---
+
+## 9. 量化指標定義
+
+| 指標 | 定義 | 適用與限制 |
+|---|---|---|
+| tracking error | e(t) = 目標 − 實際，在同一時間戳上（`RATE.RDes − RATE.R` 等，deg/s） | 先確認兩者同一座標系、同一 message（同時戳）；不同 message 要內插並說明方法 |
+| RMSE／MAE | √mean(e²)／mean(\|e\|)，在選定區段內 | 區段要寫明檔名＋時間 |
+| 峰值誤差 | max\|e\| | 單一峰值不代表整體 |
+| 穩態偏差 | 目標接近不變時 mean(e) | 只在「保持」區段計算 |
+| 延遲估計 | 實際相對目標的互相關峰值時移（預設搜尋 ±0.5 s，`rate --max-lag` 可加大；以 `TimeUS` 重取樣到固定間隔） | 報告原始 lag 與峰值相關。**可採信＝峰值不在搜尋邊界、且峰值相關 ≥ 0.3**（0.3 是報告提示值，沒有文獻依據）；不可採信就標出來，不當數字用。慢的軸（例如 yaw）預設範圍抓不到，要加大範圍再看。目標太小（RMS 低）時不報。**目標由角度外環從姿態誤差算出來時（機頭／姿態鎖定，例如 yaw 桿在中位），這個延遲不是內迴圈延遲**：`d(YDes)/dt = −K·Y` 的運動學使兩者必差約 90°，峰值落在目標主頻週期的 1/4；與 1/4 週期差距 ≤ 30% 時報告加「※」。同理，擺動頻率 f 時 \|Y/YDes\| ≈ 2πf/K，不能拿「實際／目標幅度比」當權限指標。yaw 內環請看下面 `yaw` 的桿脈衝與 YOut→Y |
+| 頻帶能量 | 目標、實際、誤差在 0.05–1／1–3／3–10／10–30／30–100 Hz 的 RMS（Welch 功率譜帶內積分） | 只到取樣率一半（`RATE` 約 200 Hz ⇒ 100 Hz），**不是完整陀螺頻譜** |
+| 姿態角誤差與 yaw 一致性 | `ATT` 目標−實際的 RMS（yaw 先 wrap 到 ±180°）；區段內 `ATT.Yaw` 的變化量對 ∫`RATE.Y`、`ATT.DesYaw` 的變化量對 ∫`RATE.YDes` | 前兩者差很多＝姿態估測與陀螺不一致（先查估測）；∫`YDes` 遠大於實際變化＝飛機沒照 yaw 速率目標轉 |
+| 超調／安定時間 | 只對自動偵測到的乾淨階躍：跳變前 ≥ 0.3 s 近乎不變、在 ≤ 0.1 s 內跳 ≥ 20 deg/s、之後 ≥ 0.5 s 近乎不變（「近乎不變」＝在跳幅 10 % 內）；超調＝實際峰值超過新值的百分比，安定時間＝之後一直留在新值 ±10 % 跳幅內的最早時刻 | **沒有乾淨階躍就標「不適用」**；連續操控不硬當 step response |
+| rate 的預設視窗（機型相依） | QuadPlane：飛行中（`STAT.isFlying`）、`RATE` 連續（缺口 > 1 s 代表 VTOL 控制器關閉）、依模式標籤（非 Q 模式的 VTOL 段標「模式（VTOL 段 k）」）。多旋翼：解鎖 ∩ 空中（`EV 28→17/18`，沒有才用 `CTUN` 油門 + 高度）∩ 非特殊模式（排除 AUTOTUNE／FLIP／THROW／SYSTEMID／AUTOROTATE／TURTLE），標籤＝模式名、重複者加「 #n」，每個視窗附 `window_source`；**不用 `RATE` 連續性**（多旋翼解鎖前 `RATE` 就持續在寫：log 124 的 `RATE` 從 8.1 s 起、第一次解鎖在 343.4 s） | 沒有空中證據（從未解鎖的地面 log）→ 零視窗並寫「沒有解鎖/起飛證據，請用 --t0/--t1 指定」；FC 沒認出落地（log 124 飛行 2：1263.4 s 落地、`EV 17` 在 1270.3 s）→ 視窗**不裁切**，但視窗與輸出的限制句都警告「落地偵測缺失，視窗尾端可能含地面段」（啟發式、只在 log 124／121 量過）。固定翼、直升機、未知機型：明示 N/A 與原因 |
+| 輸出受限比例 | `PIQ*.Flags` 的限制位元為 1 的樣本比例（位元意義以 874611a 原始碼為準） | 只憑 PWM 高值不斷言控制器飽和（不知道混控與限制邏輯時） |
+| PID 各項活動 | `PIQ*` 的 `P`、`I`、`D`、`FF` 在區段內的 RMS | 用來看哪一項在做工，不是好壞門檻 |
+| 馬達輸出分配（`balance`） | 懸停區段內各升力馬達 `RCOU` 的平均（µs）與「前−後、右−左、CCW−CW、最大−最小」，加上 roll／pitch／yaw 的 I 項平均與 `RATE.YOut` 均值 | 通道對應從 Log 的 `SERVOn_FUNCTION` 讀；馬達清單是該框架的**全部**馬達（hexa 是 6 顆）。只有已查證的框架（quad／hexa 的 + 與 X；`core/vehicle.py` 的 `FRAMES`，取自 874611a `AP_MotorsMatrix.cpp:592-603、780-805`）才算前後左右與旋向差，而且**依力臂符號分群**（前＝cos(角度)>0、右＝sin(角度)>0、CCW 組）：力臂為 0 的馬達（hexa X 的 M1／M2 在機身正側面，沒有俯仰力臂）不進「前−後」，輸出載明；其他框架（Octa／Y6／Tri／H／V…、傾轉、尾座）只給逐顆輸出（`imbalance_us` 為 null，寫「幾何未查證」）。多旋翼讀 `FRAME_CLASS／FRAME_TYPE`、`MOT_PWM_MIN／MAX`（沒設就退到 `SERVOn_MIN／MAX`，輸出載明來源）、`PIDR／PIDP／PIDY` 的 I 項與 `CTUN`；QuadPlane 讀 `Q_FRAME_*`、`Q_M_PWM_*`、`PIQx`、`QTUN`。**只量不對稱有多大，不判定原因**（重心、馬達／槳／ESC 效率、安裝角都會造成同樣的圖樣）。`MOTB.ThLimit` 在 874611a 是電流限制的比例，沒設電流限制時恆為 1，**不能當飽和指標** |
+| 「懸停」區段的定義 | `segments` 的 `steady_hover`：Q 模式、飛行中、1 s 滑動 RMS 三軸角速率都小、爬升率小、**`QTUN.ThO` ≥ 0.7×`QTUN.ThH`** | 最後一個條件排除地面怠速（Plane 的 `isFlying` 在解鎖後很快就為 1）；0.7 是找區段用的設定，不是好壞判準 |
+| yaw 擺動（`yaw`） | yaw 誤差（`ANG.DesYaw−Yaw`，wrap 到 ±180°）帶通 0.08–1.5 Hz 後：Welch 主頻、主峰 ±30% 功率佔比（窄帶程度）；自相關第一個負谷之後的第一個正峰 ρ ⇒ ζ = δ/√(4π²+δ²)，δ = −ln ρ；多區段自相關加權平均後的合併 ζ | 單區段週期數 < 6 不採信、合併週期數 < 20 不採信（兩個都是提示值，沒有文獻依據）；白雜訊激勵的二階系統假設；粗估 |
+| 內環一階頻寬（`yaw` 桿脈衝） | 飛手 yaw 桿偏離中位 > 80 µs 的每次脈衝（起點前 0.3 s～後 3 s），擬合 dY/dt = ω_r·(YDes − Y)（`RATE.YDes` 當輸入）；R² < 0.5 的不採用；報中位與四分位 | 合成測試偏高約 10%；沒建模擾動與 I 項；沒有桿脈衝就沒有這個量（不用別的量冒充） |
+| 偏航權限 k 與串級模型（`yaw`） | k（deg/s² 每單位輸出）：`YOut→Y` 在擺動頻率的跨譜增益×ω（相位應 ≈ −90°）與 `dY/dt` 對 `YOut` 的回歸；模型 ω_r = P·k_rad、ω_n = √(K·ω_r)、ζ = ½√(ω_r/K)，K 用實測 `err→YDes` 有效增益 | 都是閉迴路估計，合成測試 k 偏低 5–30%；簡化模型（積分器受控體、P 內環、固定目標機頭，沒有馬達／ESC 遲滯與飽和）；「模型說得通」≠ 原因已證實；敏感度表不是建議值 |
+| yaw 的機型分支（Stage 8） | QuadPlane：參數 `Q_A_RAT_YAW_P`／`Q_A_ANG_YAW_P`、懸停配平 `QTUN`、視窗＝飛行中且 `RATE` 連續的 VTOL 段。多旋翼：參數 `ATC_RAT_YAW_P`／`ATC_ANG_YAW_P`（`profile.p('att', …)`）、配平 `CTUN`、視窗＝解鎖 ∩ 空中 ∩ 非特殊模式（標籤＝模式名，附 `window_source`；與 `rate` 同一套 `flight_windows`）；**桿脈衝只認空中**：解鎖／上鎖的舵量（±420 µs）與落地翻覆的尾段不在空中視窗內，不納入內環頻寬，被排除的候選列在 `stick_pulses.excluded`（不是靠 R² 低才被丟掉）；指定區間（`--t0/--t1`）照指定分析，但脈衝仍只認空中，區間有超過 3 s 不在空中時加 `window_note`；整份結果標「初步」（`preliminary`） | 需要 `ANG`（4.6.x 有，舊韌體與模擬 bin 沒有 → 「沒有 ANG」）。**串級模型（ω_r = P·k、f_n、ζ）只在 QuadPlane 實機 log 與合成資料上驗證，在多旋翼上的有效性未驗證**；多旋翼的實機資料只有定點懸停（沒有 yaw 階躍 / doublet）：懸停的 k 相關性低（約 0.1~0.5）不可採信；沒有單一頻率的擺動時，串級比對「不適用」（不寫「模型與實測不一致」）。log 124／121 的數字：懸停負對照 yaw 誤差 std 0.47~0.79°（Hero 4.8~10.2°），124 飛行 2 恰好 2 次空中桿脈衝（1060.9、1067.4 s），ω_r 2.15、2.21 1/s（τ ≈ 0.46 s，R² ≥ 0.98），另 5 個地面候選被排除；121 零個有效脈衝 |
+| 頻譜 | batch sampler／raw IMU 的 PSD 與主峰 | 先確認取樣方式、取樣率、缺樣；普通 25–400 Hz 的 `IMU` 不能看完整頻譜 |
+
+通用規範：
+1. 每個指標都寫清楚定義與使用的欄位。
+2. 接近零命令時不用百分比誤差（分母不穩）。
+3. 對齊時間與座標系後才比較；做時間對齊就保留原始延遲結果並說明方法。
+4. 不為了好看而平移、平滑或刪除不利資料。
+5. 不設定沒有依據的通用通過門檻；試飛卡的通過條件以「修改前同條件基準」為參照。
+6. 高相關不等於因果。
+
+---
+
+## 10. 回答格式（簡單問答除外）
+
+1. **目前判斷**：一段話直接回答，標明信心（高／中／低）及原因。
+2. **目前不應做的事**：防止錯誤歸因與過早調參。
+3. **證據**：Log 檔名、時間區間、欄位；官方文件或影片時間戳；量測與推論分開寫。
+4. **根因假說表**：假說｜支持證據｜反對證據｜還需什麼資料。
+5. **建議修改**：證據不足就寫「暫不建議修改」；有建議才列參數，不湊數（欄位見 §7 第 12 條）。
+6. **下一架次測試卡**：一個主要問題、最小變因、通過／中止／回退條件。
+7. **已更新的專案檔案**：列出實際修改內容，不宣稱完成沒做的工作。
+
+---
+
+## 11. 工具（離線、唯讀）
+
+```powershell
+& "C:/Program Files/Python314/python.exe" -m pid_advisor inventory <檔或目錄…> [--out DIR]       # 盤點：sha256、message／欄位／單位／速率、版本、可做的分析
+& "C:/Program Files/Python314/python.exe" -m pid_advisor params <.param> [--firmware 874611a|copter-4.6.1] [--against <另一份.param>] [--vehicle copter|quadplane]
+& "C:/Program Files/Python314/python.exe" -m pid_advisor segments <.BIN> [--out DIR]               # 解鎖、離地、模式、懸停、操作、輸出受限、電壓
+& "C:/Program Files/Python314/python.exe" -m pid_advisor rate <.BIN> [--modes QSTABILIZE,QHOVER] [--t0 S --t1 S] [--max-lag 3.0] [--out DIR]
+& "C:/Program Files/Python314/python.exe" -m pid_advisor balance <.BIN> [--t0 S --t1 S] [--out DIR]               # 懸停的持續補償：馬達輸出分配、I 項、yaw 偏置
+& "C:/Program Files/Python314/python.exe" -m pid_advisor yaw <.BIN> [--modes QHOVER,QLOITER | LOITER,STABILIZE] [--t0 S --t1 S] [--out DIR]  # yaw 串級擺動：主頻、阻尼、桿脈衝量內環頻寬、串級模型比對
+& "C:/Program Files/Python314/python.exe" -m pid_advisor compare <before.json> <after.json> [--out DIR]                     # 同機型才比；跨機型（QuadPlane 對多旋翼）一律拒絕
+```
+
+`yaw` 每個區段與每次桿脈衝都會印離地高度（`POS.RelHomeAlt`；區段內高度變化 > 2 m 標「不是定高懸停」、桿脈衝依 3 m 分組）。
+`yaw` 預設視窗依機型：QuadPlane 用 Q 模式的飛行區段（RATE 連續），多旋翼用解鎖 ∩ 空中 ∩ 非特殊模式；都先修掉起飛前的地面怠速與降落尾段（升力油門表——QuadPlane `QTUN`、多旋翼 `CTUN`——的 `ThO` ≥ 0.7×`ThH` 的第一個到最後一個時刻，再退 4 s／2 s）；
+區段 < 15 s 就略過（頻譜與自相關不可靠）。需要 `ANG`（`DesYaw`／`Yaw`）、`RATE`（`YDes`／`Y`／`YOut`）；`RCIN` 與 `PARM`（QuadPlane `Q_A_RAT_YAW_P`／`Q_A_ANG_YAW_P`、多旋翼 `ATC_RAT_YAW_P`／`ATC_ANG_YAW_P`，以及 `RCMAP_YAW`）有就多做桿脈衝、桿在中位檢查與模型比對。
+多旋翼的 yaw 結果一律標「初步」（見上表「yaw 的機型分支」）；固定翼、直升機、未知機型，以及傾轉／尾座構型的 QuadPlane（yaw 由傾轉機構／舵面產生，串級模型不成立）明示 N/A 與原因。
+
+`params`：機型由參數名判定（`Q_A_RAT_RLL_P` → QuadPlane、`ATC_RAT_RLL_P` → 多旋翼，信心 low；沒有韌體字串），`--vehicle` 手動改判。機型決定調參群組表（多旋翼 `ATC_`／`MOT_`／`PSC_`／`WPNAV_`／`LOIT_`／`INS_`；QuadPlane 與判不出機型沿用 `Q_` 表）與 `--firmware` 名單是否適用：名單屬於一個機型家族（`874611a`＝ArduPlane／QuadPlane、`copter-4.6.1`＝ArduCopter 4.6.1），**家族不同就不逐名比對**（`checked: false`＋原因；今天把 Copter 的檔拿去對 Plane 名單會有 489／1154 個「未知」，那是假訊息）。`copter-4.6.1` 名單**取自 log 124 的 PARM，不是原始碼**（117~123 的名稱是它的子集），輸出載明 `list_source`；ArduPlane 4.6.3 → 874611a 的改名表只套用在 Plane 家族的名單。
+
+`compare`：機型來自 `rate.json` 的 `vehicle` 鍵（舊格式由油門條件鍵推斷）；結果的 `vehicle` 是 `{before, after, same_kind}`。**跨機型比較一律拒絕**（`refused: true`＋原因，沒有任何比較列，結束碼 0——與「無法分析」同一套慣例）；不支援機型的 rate 結果同樣拒絕；機架不同（例如 hexa X 對 quad X）照比但加 `frame_note`。
+
+**分析使用者下載來的資料時**，先複製進 `var/pid_advisor/flights/<id>/raw/`（不搬動、不覆蓋、比對 sha256），再用隔離模式執行
+（資料所在目錄裡就算有同名模組也不會被匯入）：
+
+```powershell
+& "C:/Program Files/Python314/python.exe" -I pid_advisor/scripts/run_isolated.py inventory var/pid_advisor/flights/<id>/raw
+```
+
+詳見 `pid_advisor/__main__.py` 的說明。目前做到規格的優先順序 1–5（盤點、參數版本檢查、模式與事件切段、rate 目標／實際比較、
+修改前後比較）；頻譜、垂直與水平控制分析之後再擴充。
+
+### 11.1 GUI：主視窗的「PID 調參」分頁（整合計畫 Stage 6）
+
+主視窗第二個分頁（`tabText(1) == 'PID 調參'`，分頁總數仍是 14）。圖優先、文字最少；實作在 `ui/pid/`（面板 `panel.py`、header `header.py`、工作階段 `session.py`、背景工作 `worker.py`、頁面 `pages/`）與 `ui/jobs.py`（`BackgroundJob`）。
+
+- **header（常駐）**：機型 chip（`多旋翼 hexa X · ArduCopter 4.6.1`／`QuadPlane quad X · ArduPlane 4.6.3`；tooltip＝`profile.evidence` 與信心，信心不是「高」或機型不支援時轉琥珀色）、韌體 chip（只有「未查證」／「已查證」標籤，不是閘門）、「模擬資料」chip（`LogIndex.from_tables`，沒有 .bin 位元組，只有「調參」頁可用）、**一個**範圍選擇器（整份 log｜ARM 1｜ARM 2…｜自訂＝跟著左側欄的起訖；選整份或 ARM 經 `windowRequested` 寫回左側欄並驅動引擎 A）、忙碌條（「分析中 2/3 盤點」）與按鈕。〔載入 .param…〕〔設為「修改前」〕與匯出選單的大部分項目尚未開放，現在停用並在 tooltip 說明。
+- **事件頁**：甘特圖，車道＝解鎖（取自 `LogData.segments`）／空中／模式（顏色 `theme.mode_color`，**名稱查這份 log 機型 profile 的模式表**，Copter 絕不出現 Plane 的名稱）／懸停／Roll·Pitch·Yaw 操作（顏色＝期望角速度峰值）／異常（輸出受限、電壓下陷、EKF 檢驗比、震動 clip、僅 QuadPlane 的 VTOL↔FW 切換）；沒有內容的車道整條不畫；判斷不在空中的異常畫成淡色斜線（地面怠速時 PID 的 LIMIT 旗標本來就會亮），圖上方有圖例（實心＝全程在空中、斜線＝地面或部分在空中）；空中車道尾端若是「落地偵測缺失」（油門已歸零卻仍算空中，例：log 124 飛行 2 約 6 s 的地面翻覆）畫成琥珀色斜線短柱並進圖例。單擊 → 播放頭（`seekRequested`，絕對 log 秒）；雙擊區塊 → 分析區間（`windowRequested(t0, t1)`）。
+- **盤點頁**：12 個能力磚（✓ 訊息齊全／▲ 缺哪些訊息／— 此機型不適用，id 即 `api.ANALYSIS_ID`；磚只說「這份 log 的訊息夠不夠」，不說「這個工具會做這個分析」：振動、垂直、水平、轉換、電池、EKF 估測這個工具沒有對應分析，寫「此工具尚無分析」（○）；訊息齊全但追蹤／馬達頁判定沒有可分析的飛行時，那幾塊改寫「訊息齊全，但沒有可分析的飛行」）、訊息速率長條圖（Hz，對數軸；取樣率低於分析所需者轉琥珀色並畫出所需速率線，門檻與引擎 A 相同）與 log 自己的 FMTU 單位 chip（單位依韌體而定的欄位標琥珀色）。
+- **調參頁**＝內嵌既有的 `TuningPanel`（引擎 A，數學不動）。**QuadPlane** 的建議是啟發式草案：頁頂出現橫幅「草案（啟發式，未經證據驗證）」並**停用 .param 匯出**（Hero 永遠不匯出）；Stage 6 是過渡，數值仍可見（比今天更嚴格，不是更寬鬆），之後的階段改成預設隱藏、勾選確認才顯示。多旋翼與以前完全相同。
+- **執行緒與離線**：J1（機型 → 盤點 → 事件切段）在分頁**第一次顯示時**才在背景執行緒啟動（藏著不啟動），逐階段送出部分結果，換 log 取消並作廢舊結果，關閉視窗停止執行緒；一份 log 只有一個 `LogIndex`（`PidSession` 重用 GUI 載入的 `ld.index`，`DataFlashLog.from_index` 包它，不再 `LogIndex.open`）。`ui.pid.worker` 不含 Qt、是離線守衛（`tests/pid_scope.py` 的 `GUI_ENTRIES`）的進入點，`pid_advisor` 只在它的函式內才匯入。
+- **時間基準**：所有分析產物與訊號都是**絕對 log 秒**；只有顯示文字減 `t_base`（Hero 62.19 s、log 124 為 8.159 s），換算只發生在 `PidSession.rel/abs/clock`。例如 Hero 的甘特圖在相對 3:31.2（211.2 s）點擊，`seekRequested` 發出絕對 273.4 s。
+- **分頁標籤的狀態符號**：●「已分析」（中性灰，沒有缺陷旗標）／▲「注意」（分析器旗標了發現、這頁有限制、指定區間未驗證在空中；原因放 tooltip）／—「不適用」／✗「失敗」。**沒有綠色的「正常」**：一頁沒有旗標不等於飛機沒問題（追蹤頁沒有判定門檻、馬達頁只量不對稱不判定原因）。事件頁：有限制（例如落地偵測缺失）→ ▲；盤點頁：缺訊息或取樣率低於所需 → ▲；Yaw 頁：分析器旗標「擺動」（單一頻率）→ ▲。Yaw 頁啞鈴圖的「● 說得通」只表示模型與實測相符，不是健康，所以是中性色。
+- **限制**：heli／固定翼／未知機型只偵測並標「不適用」與原因；傾轉／尾座的 QuadPlane 標琥珀色「未驗證」；多旋翼的資料只有一種機體（hexa X），不是調參方向的證據。
+
+### 11.2 GUI：追蹤／馬達／Yaw 證據頁（整合計畫 Stage 9）
+
+內層分頁順序固定：事件｜盤點｜調參｜**追蹤｜馬達｜Yaw**。三個證據頁是 `rate`／`balance`／`yaw` 分析的圖（`ui/pid/pages/{tracking,motors,yaw}.py`，圖在 `ui/pid/charts.py`），**圖上的每個數字都來自分析器的產物或 `SeriesSink`（分析器實際用來算的降採樣陣列），UI 不重算任何指標**；測試逐項斷言圖上的數字等於 JSON 的數字（`rtol=1e-9`）。
+
+- **追蹤頁**：沿用引擎 A 的追蹤圖（目標藍／實際橘／誤差洋紅），上方〔Roll｜Pitch｜Yaw〕與視窗下拉；右欄是頻帶 RMS 分組長條、PID 各項長條（P／I／D／FF RMS、I 均值標記、LIMIT %）與四個指標磚（RMSE、延遲、LIMIT、I 均值）。延遲只有 `lag.reliable` 才給數字（約 1/4 週期加「※運動學」徽章），不可採信寫原因不給數字。sink 沒有 ATT，所以沒有角度層子圖。誤差子圖角落的數字是分析器的 `tracking.rmse`，不是降採樣陣列算的 RMS。
+- **馬達頁**：俯視機架圖（圓盤顏色＝`mean_frac` 偏離全部馬達平均、箭頭＝前後／左右／旋向不平衡 µs、指向輸出較高的一側、附 100 µs 比例尺；quad X、hexa X 與 + 框架的幾何取自 `core.vehicle.FRAMES`）、各馬達輸出範圍（最小–最大與平均）、I 項均值、ThO vs ThH。**未知框架**（Octa／Y6／傾轉…）不畫機架圖，只有逐顆長條與「▲ 幾何未查證」chip。預設視窗是最長的 steady_hover。
+- **Yaw 頁**：三張疊圖——yaw 誤差與週期標記、誤差自相關（第一谷／峰、本窗與合併 ζ）、串級模型 vs 實測（f_n、ζ 啞鈴、桿脈衝 ω_r 點、模型敏感度格）。證據不足的子圖畫斜線並寫原因：週期數 < 6、沒有 ANG（整頁佔位，原因取自分析器）、桿脈衝 0 次、視窗太短被略過。
+- **誠實性（不改分析器輸出）**：(1) 視窗含落地／地面段（log 124 飛行 2 約 6 s 的翻覆，roll／pitch RMSE 因此膨脹約 6 倍）→ 警告 chip（tooltip＝分析器的 `window_note`／`rate.tail_note` 原文）與圖上落地段斜線；(2) 多旋翼整頁標「初步」；視窗內有桿脈衝又偵測到單一頻率時警告「擺動可能來自 N 次桿脈衝」（脈衝激出的暫態與持續振鈴在這份分析裡分不開）；多旋翼串級比對不適用時（沒有單一頻率或 k 不可採信，log 121：k＝105、相關 0.43）f_n／ζ 啞鈴與**敏感度格**灰階＋斜線＋分析器的原因，不是結果；(3) 沒有視窗時顯示分析器真正的原因（`error`／`segment_limitations`，例如地面 log 的「沒有 ARM 也沒有 EV 10／11 解鎖事件」），不是通用句；分析器的字句是為命令列寫的（「請用 --t0/--t1 指定」），頁面層換成 GUI 的操作（「請在左側欄設好起訖…再按〔重新分析〕」，`style.gui_text`，分析器輸出不改）；(4) 使用者指定了區間卻沒有視窗時，原因是「指定區間內沒有解鎖且在空中的區段」，整份 log 的限制（例如沒有 BAT）另起一行「這份 log 的限制」；(5) 指定區間沒有被事件切段的「空中」區間完全涵蓋 → 琥珀色「指定區間（未驗證在空中）」chip 與分頁 ▲（三個證據頁、兩種機型一致；停在地上的區間會畫出怠速 1000 µs 與 +0 µs 的箭頭，看起來像完美平衡）。
+- **執行緒**：J2／J3／J4（`advisor-rate`／`advisor-balance`／`advisor-yaw`）在**該頁第一次顯示時**才啟動（藏著、或 J1 的事件切段還沒回來都不啟動），重用 J1 的 `seg`（`segment()` 全程只算一次）與同一個 `LogIndex`；忙碌條顯示「分析中 追蹤」。換 log 作廢，關閉視窗停止。
+- **用語與符號**：全頁用「期望」（＝分析器的 target／des）、「實際」、誤差＝**實際 − 期望**，與「調參」頁（引擎 A）同一套；Yaw 頁的誤差曲線顯示時反號（分析器的 yaw 誤差是 DesYaw − Yaw，幅度逐點相同，測試固定）。週期標記只在窗內週期數 ≤ 12 時畫（長窗不畫，週期寫在標題上）；多旋翼視窗內有桿脈衝又偵測到單一頻率時，標題寫「▲ 可能為脈衝暫態」。
+- **範圍選擇器**：J1 事件切段到了之後，header 的選單多出 advisor 的預設視窗（QuadPlane 的 `QSTABILIZE 0:01–0:42`、多旋翼的模式名 `LOITER 5:41–10:16`；與 `rate.json` 的視窗同一個函式 `rate.rate_windows`，時間是**相對 log 起點**的 m:ss，與 ARM 項一致）。選到的視窗等於某個證據頁的分析視窗時，該頁的視窗下拉跟著切換。範圍是「自訂」時按〔重新分析〕，證據頁以那個區間重算（手動，不從拖曳去 debounce）。
+- **限制**：只有一種多旋翼機體（hexa X）與一份 QuadPlane（Hero）的實飛資料；多旋翼的 yaw 串級模型有效性未驗證，所以頁面標初步。
+
+### 11.3 記憶體、關閉視窗與寫入範圍（第四批審查）
+
+- **換 log 一定釋放舊索引**：證據頁與甘特圖回到佔位時放掉上一份的 `PidSession`（帶整份 `LogIndex`）、profile、事件切段與檢視物件；實測 121 → Hero 之後，沒有重新看每一頁 RSS 曾停在 3.7 GB、N/A 的 log 永遠不釋放。測試：換 log（含三個證據頁都不適用的 log）、`gc.collect()` 之後舊 `LogIndex` 的 `weakref` 必須是 `None`。
+- **記憶體預算的範圍**：`G-BUDGET` 的「log 121 全流程 ≤ 4.0 GB」量的是**無頭**流程（`analyze_all`，`tests/tools/reader_budget.py`）。**GUI 行程**另外還有 Qt／matplotlib 基準（約 0.3 GB）與引擎 A（GUI 載入時就會跑，121 上約 0.78 GB），第四批審查實測 log 121 的 GUI 行程峰值 4013 MiB（3.92 GiB；無頭流程 3216 MB），log 124 為 1749 MiB。一份 1 GB 的 log 整檔放在記憶體（`LogIndex` 3.15 GB），所以 4 GB 左右的 RAM 是這個分頁開 1 GB log 的下限；目前沒有針對 GUI 行程的記憶體閘門（已知缺口，不是承諾）。
+- **關閉視窗**：`PidPanel.shutdown` 先對所有背景工作發出取消旗標，再用**共用的** 1 s 期限等它們收尾（取消只在階段交界生效；原本各等 1 s，有幾個工作在跑就卡好幾秒）；沒收尾的是 daemon 執行緒，不擋關閉。腳本或測試建立 `MainWindow` 後要 `close()` 再 `deleteLater()` 才結束直譯器（否則 QtWebEngine 偶發 exit 139，`run()` 的正常路徑不受影響）。
+- **寫入範圍的測試**：`tests/test_pid_pages_ui.py` 把一次 GUI 流程（載入、J1、所有頁、`set_time`、自訂區間重新分析、匯出 PNG）放進 `audit_guard`（`protect` ＋ `track_writes`），斷言所有寫入都落在宣告的輸出目錄、原始 log 旁邊沒有多任何檔案，合成 log 與真實 Hero 各一個。離線守衛另掃 PID 分頁的 GUI 檔案（`ui/pid/**`、`ui/jobs.py`、`ui/tuning.py`）的 Qt 層級入口：`QtNetwork`／`QtSerialPort`／`QtWebEngine*` 模組與 `QProcess`／`QDesktopServices`／`QNetworkAccessManager`／`QTcpSocket` 等類別（`tests/pid_scope.py` 的 `qt_violations`，變異測試 Z）。
+
+---
+
+## 12. 待使用者確認
+
+- 一次列出的缺漏資訊見 `pid_advisor/README.md`「開始分析前要先拿到的資料」。
+- `CLAUDE.md` 的修改提案（只加一段指標）尚未套用，等使用者同意。

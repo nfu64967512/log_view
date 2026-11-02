@@ -1,0 +1,1423 @@
+[
+  {
+    "id": "8ef5cd60-5112-4a28-aaee-39487ffdc649",
+    "title": "A Comprehensive Review of Methods, Challenges, and Future Directions.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "79abf12e-fa53-48d5-b842-4935d08dcc23",
+    "title": "A Comprehensive Review of UAV Formation Control from a Mission-Driven Perspective.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "8f4be7eb-2c4c-4ee7-beb8-bb7b9e288e54",
+    "title": "A Dynamic Tube-Based Distributed MPC Approach.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "bd325378-edfe-4c25-90d7-cb993ebc59ac",
+    "title": "A Safe In-Flight Reconfiguration Solution for UAV Swarms Based on Attraction/Repulsion Principles - RiuNet",
+    "type": "pdf",
+    "url": "https://riunet.upv.es/server/api/core/bitstreams/934b74e3-6f56-4c28-81a9-ff86dec58070/content",
+    "status": 2
+  },
+  {
+    "id": "5eca8ebb-b0af-465c-98c4-00be34d17f46",
+    "title": "A Systematic Mapping of UAV Swarming Strategies: From Fundamentals to Coordination Mechanisms and Algorithmic Paradigms - Preprints.org",
+    "type": "web_page",
+    "url": "https://www.preprints.org/manuscript/202603.2299",
+    "status": 2
+  },
+  {
+    "id": "84a7c8c9-178c-4c89-8305-f1feff7e3298",
+    "title": "ADS-B Receiver — Plane documentation - ArduPilot（AVOID_ADSB／AVD_*）",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-ads-b-receiver.html",
+    "status": 2
+  },
+  {
+    "id": "ee036e96-fc4d-4dd2-82cd-ef1b9da5a4bf",
+    "title": "ASAM OpenDRIVE®",
+    "type": "web_page",
+    "url": "https://www.asam.net/standards/detail/opendrive/",
+    "status": 2
+  },
+  {
+    "id": "401a39da-c549-43a0-8ea7-cfedf6732747",
+    "title": "ASPRS Positional Accuracy Standards for Digital Geospatial Data, Edition 2, Version 2 (2024)",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "ab68d1a9-24f6-4127-8762-a8ba9e722365",
+    "title": "Airspeed Parameters Setup — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/airspeed-parameters-setup.html",
+    "status": 2
+  },
+  {
+    "id": "8881d788-17f2-4ddb-bad9-a86e85aa57c6",
+    "title": "An Efficient Real-Time Planning Method for Swarm Robotics Based on an Optimal Virtual Tube - arXiv",
+    "type": "web_page",
+    "url": "https://arxiv.org/html/2505.01380v1",
+    "status": 2
+  },
+  {
+    "id": "980486d2-d279-42d0-a489-be9dc4cb5b46",
+    "title": "Application of Machine Learning Methodologies in Unmanned Aerial Vehicles: A Survey and Systematic Review - Preprints.org",
+    "type": "web_page",
+    "url": "https://www.preprints.org/manuscript/202606.0455",
+    "status": 2
+  },
+  {
+    "id": "9e466a67-d270-488e-8ea8-54e63bf799be",
+    "title": "ArduPilot Libraries — Dev documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/apmcopter-programming-libraries.html",
+    "status": 2
+  },
+  {
+    "id": "8f42a9bd-0ce0-40d2-a551-5632a1471b1c",
+    "title": "ArduPilot QuadPlane 垂直起降固定翼控制框架与软件架构深度研究报告",
+    "type": "generated_text",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "e7e7b50d-10d9-48f1-bdd6-f3d5a83bb376",
+    "title": "ArduPilot 原始碼 ArduPlane/Plane.cpp（master，2026-10-16）",
+    "type": "pasted_text",
+    "url": "https://raw.githubusercontent.com/ArduPilot/ardupilot/master/ArduPlane/Plane.cpp",
+    "status": 2
+  },
+  {
+    "id": "f543a4ba-4106-46e2-a56a-7eebe603ec0e",
+    "title": "ArduPilot 原始碼 ArduPlane/avoidance_adsb.cpp（master，2026-10-16）",
+    "type": "pasted_text",
+    "url": "https://raw.githubusercontent.com/ArduPilot/ardupilot/master/ArduPlane/avoidance_adsb.cpp",
+    "status": 2
+  },
+  {
+    "id": "23289a42-8823-445e-968a-3f370f2ca9a3",
+    "title": "ArduPilot 原始碼 libraries/AP_Camera/AP_Camera_Backend.cpp（master，2026-10-16）",
+    "type": "pasted_text",
+    "url": "https://raw.githubusercontent.com/ArduPilot/ardupilot/master/libraries/AP_Camera/AP_Camera_Backend.cpp",
+    "status": 2
+  },
+  {
+    "id": "15336def-c765-4e31-9d1e-cdf16414852c",
+    "title": "ArduPilot 原始碼 libraries/AP_NavEKF3/AP_NavEKF3_Control.cpp（master，2026-10-16）",
+    "type": "pasted_text",
+    "url": "https://raw.githubusercontent.com/ArduPilot/ardupilot/master/libraries/AP_NavEKF3/AP_NavEKF3_Control.cpp",
+    "status": 2
+  },
+  {
+    "id": "ae3d6671-60cf-45ea-a5a2-7f82ae0da684",
+    "title": "ArduPilot 原始碼 libraries/SITL/SITL.cpp（SIM_WIND_*，master，2026-10-16）",
+    "type": "pasted_text",
+    "url": "https://raw.githubusercontent.com/ArduPilot/ardupilot/master/libraries/SITL/SITL.cpp",
+    "status": 2
+  },
+  {
+    "id": "192ea126-0402-46e9-8217-c954d2a65490",
+    "title": "Assisted Fixed-Wing Flight — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/assisted_fixed_wing_flight.html",
+    "status": 2
+  },
+  {
+    "id": "4562e553-050b-411d-a662-9ae01e8bf195",
+    "title": "Autonomous Mission Planning for Fixed-Wing Unmanned Aerial Vehicles in Multiscenario Reconnaissance.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "bed6a4d2-b704-45eb-9600-65f33a921fea",
+    "title": "Bi-Level Optimization for Multi-UAV Collaborative Coverage Path Planning in Irregular Areas.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "28df78d4-d1e7-4d7c-9549-4b58e255eda3",
+    "title": "Building a QuadPlane — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-building.html",
+    "status": 2
+  },
+  {
+    "id": "09ffc34e-791e-46bd-92f5-09db4add84c4",
+    "title": "CWA CODiS 氣候觀測資料查詢服務—觀測資料說明（Ver.2025.12.31）",
+    "type": "pdf",
+    "url": "https://codis.cwa.gov.tw/pdf_data/Readme.pdf",
+    "status": 2
+  },
+  {
+    "id": "b91059d5-d715-4045-9d2d-6da69c6719ee",
+    "title": "CWA 產品說明文件 地面氣象（含自動氣象站及自動雨量站）觀測資料",
+    "type": "pdf",
+    "url": "https://www.cwa.gov.tw/Data/data_catalog/2-1-1.pdf",
+    "status": 2
+  },
+  {
+    "id": "39fd2102-1d32-462d-883a-85306e2df1fe",
+    "title": "CWA 開放資料平臺資料標準說明文件 V1.05（O-A0001-001 自動氣象站觀測）",
+    "type": "pdf",
+    "url": "https://opendata.cwa.gov.tw/opendatadoc/Observation/O-A0001-001.pdf",
+    "status": 2
+  },
+  {
+    "id": "f476a9f5-2c5f-4307-8acb-10d09dce55f9",
+    "title": "Calibrating an Airspeed Sensor — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/calibrating-an-airspeed-sensor.html",
+    "status": 2
+  },
+  {
+    "id": "7ac8960a-7638-46c2-8ac8-5dd99e7f8239",
+    "title": "Camera - Raspberry Pi Documentation",
+    "type": "web_page",
+    "url": "https://www.raspberrypi.com/documentation/accessories/camera.html",
+    "status": 2
+  },
+  {
+    "id": "6e14cc28-278c-44cf-bb10-80608f8bdfda",
+    "title": "Camera Controls and Parameters — Plane documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-camera-controls.html",
+    "status": 2
+  },
+  {
+    "id": "7a202f51-35c0-40bc-88c0-268f7b50a3a6",
+    "title": "Camera Protocol v2 | MAVLink Guide",
+    "type": "web_page",
+    "url": "https://mavlink.io/en/services/camera.html",
+    "status": 2
+  },
+  {
+    "id": "fc9e289a-79e9-4be6-ad65-02b60801ce9c",
+    "title": "Camera Shutter Configuration — Plane documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-camera-shutter-with-servo.html",
+    "status": 2
+  },
+  {
+    "id": "d0ab0c2d-3d7f-4d50-a6a1-029c74b29239",
+    "title": "Clustering-Based Multi-Region Coverage-Path Planning of Heterogeneous UAVs.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "86e350f9-8d58-451b-b052-19344706e8c9",
+    "title": "Collective Perception Using UAVs: Autonomous Aerial Reconnaissance in a Complex Urban Environment - MDPI",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/1424-8220/20/10/2926",
+    "status": 2
+  },
+  {
+    "id": "9058d41a-6f16-487d-959f-b5633beb0eb2",
+    "title": "Communicating with Raspberry Pi via MAVLink — Dev documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/raspberry-pi-via-mavlink.html",
+    "status": 2
+  },
+  {
+    "id": "84d246de-f1f2-4cc7-91a6-ee1bff020490",
+    "title": "Companion Computers — Dev documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/companion-computers.html",
+    "status": 2
+  },
+  {
+    "id": "76c4bacd-de1c-4776-9105-7b5e71a98348",
+    "title": "Concept, Design and Validation of Self-Organized UAVs Based on Leader–Followers Paradigm for Autonomous Mission Planning.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "c452deba-21b0-41f9-bff3-b67b5907387a",
+    "title": "Concept, Design and Validation of Self-Organized UAVs Based on Leader–Followers Paradigm for Autonomous Mission Planning.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "72d41658-8581-4d98-a7ec-e31e9a966009",
+    "title": "Control a Camera — Dev documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/mavlink-camera.html",
+    "status": 2
+  },
+  {
+    "id": "0be1c502-6b4f-4a56-8ffb-027f482d4299",
+    "title": "Coombes_CPPInWind.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "7594ba3f-d9ee-4a31-93ea-5c9385051c0d",
+    "title": "Copter Attitude Control — Dev documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/apmcopter-programming-attitude-control-2.html",
+    "status": 2
+  },
+  {
+    "id": "39537bae-ee00-4ab7-a9ba-fe7b01601fdc",
+    "title": "Copter Motors Library — Dev documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/code-overview-copter-motors-library.html",
+    "status": 2
+  },
+  {
+    "id": "c80b2acf-5705-4522-b954-1bc84626a272",
+    "title": "Copter: a bug in AC_AttitudeControl::attitude_controller_run_quat(): limit doesn't satisfy SQRT controller #23308 - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot/issues/23308",
+    "status": 2
+  },
+  {
+    "id": "a024b615-ce48-4bbf-b279-6da575bdee4f",
+    "title": "Coverage Path Planning and Point-of-Interest Detection Using Autonomous Drone Swarms",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/1424-8220/22/19/7551",
+    "status": 2
+  },
+  {
+    "id": "7095bbb0-086a-4c66-be38-95c7a5a3186f",
+    "title": "Coverage of Known Spaces_The Boustrophedon Cellular Decomposition.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "f68ac307-c6ac-44bf-8932-1d060cfb705f",
+    "title": "Decentralized Unmanned Aerial Vehicle Swarms: Taxonomy, Analytical Resilience Models, and Interference Mitigation Strategies - Preprints.org",
+    "type": "web_page",
+    "url": "https://www.preprints.org/manuscript/202608.0888",
+    "status": 2
+  },
+  {
+    "id": "ba0a0870-fd17-4fa8-9b99-667c695a04cf",
+    "title": "Design and aerodynamic analysis of a VTOL tilt-wing UAV - TÜBİTAK Academic Journals",
+    "type": "pdf",
+    "url": "https://journals.tubitak.gov.tr/cgi/viewcontent.cgi?article=3810&context=elektrik",
+    "status": 2
+  },
+  {
+    "id": "2b986808-fc31-4faf-a015-2ea33f29e0f8",
+    "title": "Divide Areas Algorithm for Optimal Multi-Robot.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "a6c8a845-97e4-4207-aa48-03fae3f2bc39",
+    "title": "ESurf - Evaluating the potential of post-processing kinematic (PPK) georeferencing for UAV-based structure- from-motion (SfM) photogrammetry and surface change detection",
+    "type": "web_page",
+    "url": "https://esurf.copernicus.org/articles/7/807/2019/",
+    "status": 2
+  },
+  {
+    "id": "7bb50f2f-1efa-4b91-9eac-be221e35e6c2",
+    "title": "Experimental Tests and Simulations on Correction Models for the Rolling Shutter Effect in UAV Photogrammetry",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2072-4292/15/9/2391",
+    "status": 2
+  },
+  {
+    "id": "b083e1fd-c893-4409-8552-f529691f5c2c",
+    "title": "Eyes on Target: A Swarm Networking Scenario - ZeroTier",
+    "type": "web_page",
+    "url": "https://www.zerotier.com/blog/eyes-on-target-a-swarm-networking-scenario/",
+    "status": 2
+  },
+  {
+    "id": "b5da9fe9-6fd8-4b87-8902-31238e329084",
+    "title": "Flying Tips — OpenDroneMap 3.6.0 documentation",
+    "type": "web_page",
+    "url": "https://docs.opendronemap.org/flying/",
+    "status": 2
+  },
+  {
+    "id": "efd15948-4922-4f46-b475-28fd6666d609",
+    "title": "Flying a QuadPlane — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-flying.html",
+    "status": 2
+  },
+  {
+    "id": "cbf20147-c5fe-415b-a5d1-763eb638e6a9",
+    "title": "GPSD Time Service HOWTO",
+    "type": "web_page",
+    "url": "https://gpsd.gitlab.io/gpsd/gpsd-time-service-howto.html",
+    "status": 2
+  },
+  {
+    "id": "18649dba-40fe-42e9-9f57-50dad177574d",
+    "title": "Gabrlik et al. 2018 — Calibration and accuracy assessment in a direct georeferencing system for UAS photogrammetry (IJRS, accepted manuscript)",
+    "type": "pdf",
+    "url": "https://vbn.aau.dk/ws/files/268613217/ijrspaper_gabrlik_am.pdf",
+    "status": 2
+  },
+  {
+    "id": "a7704ee4-abe1-4089-8cb6-d9db1143b4c6",
+    "title": "Gao et al. 2021 — Weather constraints on global drone flyability (Scientific Reports 11:12092)",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "d40efcf2-af9d-4caf-9244-999883f1486e",
+    "title": "Gazebo Simulation | PX4 Guide (main)",
+    "type": "web_page",
+    "url": "https://docs.px4.io/main/en/sim_gazebo_gz/",
+    "status": 2
+  },
+  {
+    "id": "f768e187-33f0-4470-88c2-c82c2f8a159c",
+    "title": "Geotagging Images with Mission Planner — Plane documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-geotagging-images-with-mission-planner.html",
+    "status": 2
+  },
+  {
+    "id": "83f20b4d-32e9-43cb-b156-287ce4466a54",
+    "title": "Gerke & Przybilla 2016 — Accuracy Analysis of Photogrammetric UAV Image Blocks: Influence of Onboard RTK-GNSS and Cross Flight Patterns (PFG)",
+    "type": "pdf",
+    "url": "https://dgpf.de/pfg/2016/pfg2016_1_gerke.pdf",
+    "status": 2
+  },
+  {
+    "id": "c917bd81-53ae-4b1c-98a1-f26a19ca4955",
+    "title": "Global Optimization of UAV Area Coverage Path Planning Based on Good Point Set and Genetic Algorithm.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "61afbf8c-bdc6-4943-8da5-04b45c43f8d1",
+    "title": "Ground Control Points — OpenDroneMap 3.5.4 documentation",
+    "type": "web_page",
+    "url": "https://docs.opendronemap.org/gcp/",
+    "status": 2
+  },
+  {
+    "id": "82af3a13-42ff-4648-aaab-63c845f22e5e",
+    "title": "HITL Simulators — Dev documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/hitl-simulators.html",
+    "status": 2
+  },
+  {
+    "id": "bac2e700-70b9-4ed7-ad87-282cfa8d5b42",
+    "title": "Hardware-in-the-Loop (HIL) with Cube Orange+ and FlightGear - ArduPilot Discourse",
+    "type": "web_page",
+    "url": "https://discuss.ardupilot.org/t/hardware-in-the-loop-hil-with-cube-orange-and-flightgear/144416",
+    "status": 2
+  },
+  {
+    "id": "cf197748-16fb-4f4e-8c62-e63599a21f40",
+    "title": "High Precision Workflows — OpenDroneMap 3.6.0 documentation",
+    "type": "web_page",
+    "url": "https://docs.opendronemap.org/map-accuracy/",
+    "status": 2
+  },
+  {
+    "id": "85c73ce5-d7a2-4d8b-9337-cd91745fda49",
+    "title": "How NDS.Live supports the development of HD maps.",
+    "type": "web_page",
+    "url": "https://nds-association.org/nds-hdmaps",
+    "status": 2
+  },
+  {
+    "id": "852f1b86-85b7-4ddf-8b80-ef7273e86d8e",
+    "title": "Hybrid Boustrophedon and Direction-Biased Region Transitions for Mobile Robot Coverage Path Planning.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "2752d7b6-a748-4ddf-a76b-3c3a46f56956",
+    "title": "Hybrid Machine Learning and Reinforcement Learning Framework for Adaptive UAV Obstacle Avoidance - MDPI",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2226-4310/11/11/870",
+    "status": 2
+  },
+  {
+    "id": "2d551d19-5e63-4deb-8a06-49740e0d7243",
+    "title": "IRL-TP: Deep Inverse Reinforcement Learning-Based Trajectory Planning for UAVs in Complex and Interference-Constrained Environments - SciOpen",
+    "type": "web_page",
+    "url": "https://www.sciopen.com/article/10.32604/cmc.2026.080008",
+    "status": 2
+  },
+  {
+    "id": "eb88d8e4-1001-491d-b9d3-31f1627dcf1e",
+    "title": "ISPRS-Annals - ESTABLISHMENT OF HD MAPS VERIFICATION AND VALIDATION PROCEDURE WITH OPENDRIVE AND AUTOWARE (LANELET2) FORMATS",
+    "type": "web_page",
+    "url": "https://isprs-annals.copernicus.org/articles/X-1-W1-2023/621/2023/",
+    "status": 2
+  },
+  {
+    "id": "a32c6c0c-5103-4b3d-a7a9-d68bb32706da",
+    "title": "ISPRS-Annals - PHOTOGRAMMETRIC ACCURACY AND MODELING OF ROLLING SHUTTER CAMERAS",
+    "type": "web_page",
+    "url": "https://isprs-annals.copernicus.org/articles/III-3/139/2016/",
+    "status": 2
+  },
+  {
+    "id": "2e728624-3678-47cc-b302-b0a81e523eef",
+    "title": "Image Geolocation Files — OpenDroneMap 3.5.4 documentation",
+    "type": "web_page",
+    "url": "https://docs.opendronemap.org/geo/",
+    "status": 2
+  },
+  {
+    "id": "6a7f4ae9-f937-4a31-b611-746c9769dd28",
+    "title": "Implementing a custom flight controller using ArduPilot codebase - ArduCopter",
+    "type": "web_page",
+    "url": "https://discuss.ardupilot.org/t/implementing-a-custom-flight-controller-using-ardupilot-codebase/25237",
+    "status": 2
+  },
+  {
+    "id": "9385c4ba-df7e-40e6-a942-90c26a909084",
+    "title": "Improved accuracy for rolling shutter cameras | PIX4D",
+    "type": "web_page",
+    "url": "https://pix4d.com/rolling-shutter-correction/",
+    "status": 2
+  },
+  {
+    "id": "1b5e30fa-ff47-4e5e-acf5-8cd438426903",
+    "title": "Innovations in Drone Swarm Technology - GreyB",
+    "type": "web_page",
+    "url": "https://xray.greyb.com/drones/coordination-of-multiple-drones",
+    "status": 2
+  },
+  {
+    "id": "2070e84b-26a0-4752-b144-092afbeb646a",
+    "title": "Input files -PIX4Dmapper",
+    "type": "web_page",
+    "url": "https://support.pix4d.com/hc/en-us/articles/202558539",
+    "status": 2
+  },
+  {
+    "id": "7af4510a-6e9b-488e-ae83-61660b1a7f34",
+    "title": "Integrated optimization of energy management strategy and mission path for hybrid-electric VTOL UAVs in cargo transportation - SciOpen",
+    "type": "web_page",
+    "url": "https://www.sciopen.com/article/10.7527/S1000-6893.2023.29606",
+    "status": 2
+  },
+  {
+    "id": "19da7ffb-cdd6-40ae-80af-c68d5d3b9bdd",
+    "title": "James & Robson 2014 — Mitigating systematic error in topographic models derived from UAV and ground-based image networks (ESPL)",
+    "type": "pdf",
+    "url": "https://discovery.ucl.ac.uk/id/eprint/1443475/1/esp3609.pdf",
+    "status": 2
+  },
+  {
+    "id": "17cdabb0-874e-4d1c-a758-8ef1182febc7",
+    "title": "James et al. 2020 — Mitigating systematic error in topographic models for geomorphic change detection: beyond off-nadir imagery (ESPL)",
+    "type": "pdf",
+    "url": "https://discovery.ucl.ac.uk/id/eprint/10105378/1/esp.4878.pdf",
+    "status": 2
+  },
+  {
+    "id": "172948de-bd4f-4285-b1ba-54dbdde040f6",
+    "title": "Lane Extraction through UAV Mapping and Its Accuracy Assessment -Journal of the Korean Society of Surveying, Geodesy, Photogrammetry and Cartography | Korea Science",
+    "type": "web_page",
+    "url": "https://koreascience.or.kr/article/JAKO201609941577963.page",
+    "status": 2
+  },
+  {
+    "id": "b75f57cc-e817-4efd-9d10-1421fbe5058c",
+    "title": "Lanelet2/lanelet2_core/doc/LaneletPrimitives.md at master · fzi-forschungszentrum-informatik/Lanelet2 · GitHub",
+    "type": "web_page",
+    "url": "https://github.com/fzi-forschungszentrum-informatik/Lanelet2/blob/master/lanelet2_core/doc/LaneletPrimitives.md",
+    "status": 2
+  },
+  {
+    "id": "f633c324-4ae4-43a3-9cc1-bd58430ee3f7",
+    "title": "Large Datasets — OpenDroneMap 3.6.0 documentation",
+    "type": "web_page",
+    "url": "https://docs.opendronemap.org/large/",
+    "status": 2
+  },
+  {
+    "id": "46f0efe0-3844-4a57-b479-4e0d75f980cc",
+    "title": "MAVLINK Common Message Set (common.xml) | MAVLink Guide",
+    "type": "web_page",
+    "url": "https://mavlink.io/en/messages/common.html#COMMAND_INT",
+    "status": 2
+  },
+  {
+    "id": "3399b677-fe3c-41d3-a202-e334b3e416c6",
+    "title": "MAVLink Dialect: ArduPilotMega（WIND、CAMERA_FEEDBACK、DO_SET_RESUME_REPEAT_DIST）",
+    "type": "web_page",
+    "url": "https://mavlink.io/en/messages/ardupilotmega.html",
+    "status": 2
+  },
+  {
+    "id": "53cf49db-82c2-4b39-9662-b689e30e2493",
+    "title": "MUVIDS: False MAVLink Injection Attack Detection in Communication for Unmanned Vehicles - NDSS Symposium",
+    "type": "pdf",
+    "url": "https://www.ndss-symposium.org/wp-content/uploads/autosec2021_23036_paper.pdf",
+    "status": 2
+  },
+  {
+    "id": "ae4f2bbd-6e2a-4bf1-8eda-24f5170bc299",
+    "title": "Magnetic Interference — Plane documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-magnetic-interference.html",
+    "status": 2
+  },
+  {
+    "id": "43478042-a675-467e-a59f-f6666441636c",
+    "title": "Mapping recommendations",
+    "type": "web_page",
+    "url": "https://knowledge.wingtra.com/en/mapping-recommendations",
+    "status": 2
+  },
+  {
+    "id": "8218ddee-4caa-4c06-b3fc-55fbd7686093",
+    "title": "Mathur & Atkins 2025 — Multi-Mode Flight Simulation and Energy-Aware Coverage Path Planning for a Lift+Cruise QuadPlane (Drones 9:287)",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2504-446X/9/4/287",
+    "status": 2
+  },
+  {
+    "id": "a13f7a98-3889-4cb0-8bcd-0636ce320366",
+    "title": "Mechanical Properties of Re-Entrant Hybrid Honeycomb Structures for Morphing Wings.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "fdfec4ee-b3ec-4971-94f2-250f64f6c578",
+    "title": "Military Drone Swarm: Coordinated Combat Tactics - ideaForge",
+    "type": "web_page",
+    "url": "https://ideaforgetech.com/blogs/military-drone-swarm-coordinated-combat-tactics",
+    "status": 2
+  },
+  {
+    "id": "1132d145-4169-419a-a105-933c7a08f6b5",
+    "title": "Minimising the non-working distance travelled by machines operating in a headland field pattern.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "def778c8-4a8e-4ded-9ee1-a5b60be557d4",
+    "title": "Mission Commands — Plane documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-mavlink-mission-command-messages-mav_cmd.html",
+    "status": 2
+  },
+  {
+    "id": "8960d302-dc50-4d81-bdbc-984f77559aa3",
+    "title": "Mission Rewind on Resume — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-mission-rewind.html",
+    "status": 2
+  },
+  {
+    "id": "cefce68f-51be-42a2-92c3-1f02d4ed5d25",
+    "title": "Multi-Agent Swarm in UAV Operations: The Future of Coordinated Drone Missions",
+    "type": "web_page",
+    "url": "https://uavnavigation.com/company/blog/multi-agent-swarm-uav-operations-future-coordinated-drone-missions",
+    "status": 2
+  },
+  {
+    "id": "745d20dd-c754-434b-905d-9cbb05998c65",
+    "title": "Multiple fixed-wing UAVs collaborative coverage 3D path planning method for complex areas.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "3055d7ec-9faf-4b86-86ed-c8620b738daf",
+    "title": "Novel obstacle-avoiding path planning for crop protection UAV using optimized Dubins curve.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "a5943bfb-ae84-4551-b413-3803ab3cdfc9",
+    "title": "Onboard Message Log Messages — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/logmessages.html",
+    "status": 2
+  },
+  {
+    "id": "ec4ef88b-da7d-4d20-ac23-be64e84d4599",
+    "title": "Online path planning and guidance for hybrid VTOL UAVs forced landing - 航空学报",
+    "type": "web_page",
+    "url": "https://hkxb.buaa.edu.cn/EN/10.7527/S1000-6893.2019.23105",
+    "status": 2
+  },
+  {
+    "id": "daf13413-0ca3-4dc9-b073-d532f695b60f",
+    "title": "Open-Meteo ECMWF Forecast API 文件",
+    "type": "web_page",
+    "url": "https://open-meteo.com/en/docs/ecmwf-api",
+    "status": 2
+  },
+  {
+    "id": "33bd1ae3-84b4-467b-b00b-d87d9e6a54aa",
+    "title": "Open-Meteo GFS & HRRR Forecast API 文件（120 m 由 100 m 指數律換算）",
+    "type": "web_page",
+    "url": "https://open-meteo.com/en/docs/gfs-api",
+    "status": 2
+  },
+  {
+    "id": "3d6020e0-476f-4434-8b15-85a2a67b8389",
+    "title": "Open-Meteo Previous Runs API 文件",
+    "type": "web_page",
+    "url": "https://open-meteo.com/en/docs/previous-runs-api",
+    "status": 2
+  },
+  {
+    "id": "b5044a37-ff89-4757-9201-530b5a979491",
+    "title": "Open-Meteo Weather Forecast API 文件（best_match 選模規則）",
+    "type": "web_page",
+    "url": "https://open-meteo.com/en/docs",
+    "status": 2
+  },
+  {
+    "id": "32043db4-1f11-4ad6-b38c-add37c530e9e",
+    "title": "OpenDroneMap Outputs — OpenDroneMap 3.6.0 documentation",
+    "type": "web_page",
+    "url": "https://docs.opendronemap.org/outputs/",
+    "status": 2
+  },
+  {
+    "id": "3ec48b44-0e3c-4e4e-8837-a32a74abb5e0",
+    "title": "Optimal Polygon Decomposition for UAV Survey Coverage Path Planning in Wind.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "57c50b46-181f-4b42-8710-0d755ba4937e",
+    "title": "PX4 Hardware-in-the-Loop (HITL) Simulation with Fixed-Wing Plant in Simulink - MathWorks",
+    "type": "web_page",
+    "url": "https://www.mathworks.com/help/uav/px4/ref/hitl-simulink-fixed-wing-plant-example.html",
+    "status": 2
+  },
+  {
+    "id": "a246de1a-1b78-4960-9875-cb3b2f65b5c2",
+    "title": "Path Planning of Electric VTOL UAV Considering Minimum Energy Consumption in Urban Areas.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "8a9b4de8-48ae-4a8d-b4d6-04587c1021cd",
+    "title": "Path Planning: Differential Dynamic Programming and Model Predictive Path Integral Control on VTOL Aircraft | AIAA SciTech Forum",
+    "type": "web_page",
+    "url": "https://arc.aiaa.org/doi/abs/10.2514/6.2022-0624",
+    "status": 2
+  },
+  {
+    "id": "2594bf2b-e493-4ef9-a66a-bfcb74b1c259",
+    "title": "Path planning and obstacle avoidance with ISS framework for a UAV swarm under unified wind, sensor noise and delay disturbances | PLOS One - Research journals",
+    "type": "web_page",
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0352858",
+    "status": 2
+  },
+  {
+    "id": "f452a052-112e-418d-949e-455fcf7d4459",
+    "title": "Photogrammetry Using UAV-Mounted GNSS RTK: Georeferencing Strategies without GCPs",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2072-4292/13/7/1336",
+    "status": 2
+  },
+  {
+    "id": "af305033-65a5-4325-a27e-1dd0dfb55075",
+    "title": "Plane 4.7 regression: forward-throttle blip entering CRUISE/FBWB after a tiltrotor transition flown out in FBWA (from #29696) · Issue #33871 - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot/issues/33871",
+    "status": 2
+  },
+  {
+    "id": "36393840-e2b4-46ab-a7b1-a667ef3b93db",
+    "title": "Plane Architecture Overview — Dev documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/plane-architecture.html",
+    "status": 2
+  },
+  {
+    "id": "8feb457a-0f3d-4a84-b9ad-9dfa513a9479",
+    "title": "Przybilla et al. 2020 — Interaction between direct georeferencing, control point configuration and camera self-calibration for RTK-based UAV photogrammetry (ISPRS Archives)",
+    "type": "pdf",
+    "url": "https://isprs-archives.copernicus.org/articles/XLIII-B1-2020/485/2020/isprs-archives-XLIII-B1-2020-485-2020.pdf",
+    "status": 2
+  },
+  {
+    "id": "9c51a354-c235-476c-8b3c-41c5c4041ec5",
+    "title": "QACRO Mode — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/qacro-mode.html",
+    "status": 2
+  },
+  {
+    "id": "b760692d-e7e0-444f-9990-02144fbaed7f",
+    "title": "Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-by-Step Setup for Stable Flight",
+    "type": "youtube",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "4f934c49-d181-4f3b-b781-ecb750a25ada",
+    "title": "QuadPlane AUTO Missions — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-auto-mode.html",
+    "status": 2
+  },
+  {
+    "id": "61800f42-b1df-4f3c-a4ad-4dd29b0e5bd6",
+    "title": "QuadPlane Frame setup — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-frame-setup.html",
+    "status": 2
+  },
+  {
+    "id": "6f5db207-2650-4ef1-8387-f69d7343b320",
+    "title": "QuadPlane Overview — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-overview.html",
+    "status": 2
+  },
+  {
+    "id": "32c6d437-e711-4d28-b483-1315bbc572ac",
+    "title": "QuadPlane Parameter setup — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-parameters.html",
+    "status": 2
+  },
+  {
+    "id": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+    "title": "QuadPlane VTOL Tuning Overview — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-vtol-tuning.html",
+    "status": 2
+  },
+  {
+    "id": "c868c514-0c7b-454a-8f8c-a71228f66902",
+    "title": "Quadplane tips and hints - VTOL Plane - ArduPilot Discourse",
+    "type": "web_page",
+    "url": "https://discuss.ardupilot.org/t/quadplane-tips-and-hints/52208",
+    "status": 2
+  },
+  {
+    "id": "e3283248-3ae3-4d70-af36-0dc621a033f6",
+    "title": "Quadplane: Q_Assist option to only help if airspeed too low. · Issue #4414 - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot/issues/4414",
+    "status": 2
+  },
+  {
+    "id": "c727afad-996b-4874-85ec-32cc8a80b56d",
+    "title": "Quality Assessment of DSMs Produced from UAV Flights Georeferenced with On-Board RTK Positioning",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2072-4292/10/2/311",
+    "status": 2
+  },
+  {
+    "id": "b6d40268-c3cc-4a56-94df-209b6660e0f4",
+    "title": "RTK GPS Correction (Fixed Baseline) — Plane documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-rtk-correction.html",
+    "status": 2
+  },
+  {
+    "id": "9d294a7c-a9db-402b-8815-677923e643c4",
+    "title": "RTKLIB demo5 Manual (rtkexplorer)",
+    "type": "pdf",
+    "url": "https://rtkexplorer.com/pdfs/manual_demo5.pdf",
+    "status": 2
+  },
+  {
+    "id": "71ba95b8-c02d-4f15-8949-327245cdcd3e",
+    "title": "Raspberry Pi picamera2 Library Manual",
+    "type": "pdf",
+    "url": "https://pip-assets.raspberrypi.com/categories/652-raspberry-pi-camera-module-2/documents/RP-008156-DS-6-picamera2-manual.pdf",
+    "status": 2
+  },
+  {
+    "id": "374bae1f-81a5-4c03-92b0-6ae7241e7ec0",
+    "title": "Rautenberg et al. 2018 — Reviewing Wind Measurement Approaches for Fixed-Wing Unmanned Aircraft (Atmosphere)",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2073-4433/9/11/422",
+    "status": 2
+  },
+  {
+    "id": "32c81c60-fd74-4632-bdb5-ecdff138d538",
+    "title": "Red Team UAS Missions | UAV Navigation",
+    "type": "web_page",
+    "url": "https://www.uavnavigation.com/company/blog/red-team-uas-missions",
+    "status": 2
+  },
+  {
+    "id": "56416765-080c-42d4-9694-6d79928c79bb",
+    "title": "Relay Switch — Plane documentation",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/common-relay.html",
+    "status": 2
+  },
+  {
+    "id": "17fd81ca-cbca-440e-959a-64c3acf472f2",
+    "title": "Return to Launch — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane_rtl.html",
+    "status": 2
+  },
+  {
+    "id": "6a6c9b71-6dc4-4647-833e-80ee64c1d2a4",
+    "title": "Revisiting Boustrophedon Coverage.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "06b1351b-e86e-4fe1-b235-0efb2afc9f74",
+    "title": "Sanchez Gomez & Lundquist 2020 — The effect of wind direction shear on turbine performance in a wind farm in central Iowa (WES 5:125)",
+    "type": "pdf",
+    "url": "https://wes.copernicus.org/articles/5/125/2020/wes-5-125-2020.pdf",
+    "status": 2
+  },
+  {
+    "id": "8d93c4b5-cfb4-4088-881a-bdb0e8a30748",
+    "title": "Sanz-Ablanedo et al. 2018 — Accuracy of UAV and SfM Photogrammetry Survey as a Function of the Number and Location of GCPs (Remote Sensing)",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2072-4292/10/10/1606",
+    "status": 2
+  },
+  {
+    "id": "e8bc51ba-2d17-4495-9a02-ac566d8e980e",
+    "title": "Severe Pitch Oscillations in VTOL Reverse Transition - ArduPlane - ArduPilot Discourse",
+    "type": "web_page",
+    "url": "https://discuss.ardupilot.org/t/severe-pitch-oscillations-in-vtol-reverse-transition/143380",
+    "status": 2
+  },
+  {
+    "id": "a0a460d5-a3de-48ab-a3c2-40234e5c6370",
+    "title": "Simulation on Hardware — Dev documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/sim-on-hardware.html",
+    "status": 2
+  },
+  {
+    "id": "c3a54dc6-da76-4e48-bb83-4f396ae7e8e3",
+    "title": "Simulation research on cooperative flight model of UAV formation based on ROS and PX4",
+    "type": "web_page",
+    "url": "https://www.sciopen.com/article/10.12398/j.issn.2096-7217.2023.03.004",
+    "status": 2
+  },
+  {
+    "id": "9fee9307-204c-4d99-be4d-cc87105b6f99",
+    "title": "Simulation | PX4 Guide (main)",
+    "type": "web_page",
+    "url": "https://docs.px4.io/main/en/simulation/",
+    "status": 2
+  },
+  {
+    "id": "b8e1a29a-9e15-4dd3-b1f5-1d9afb7c95fc",
+    "title": "Step 1. Before Starting a Project > 1. Designing the Image Acquisition Plan > a. Selecting the Image Acquisition Plan Type - PIX4Dmapper",
+    "type": "web_page",
+    "url": "https://support.pix4d.com/hc/en-us/articles/202557459",
+    "status": 2
+  },
+  {
+    "id": "92f2cb21-4076-498f-8005-52475fb808ca",
+    "title": "Survey on Coverage Path Planning with Unmanned Aerial Vehicles.pdf",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "0c044d14-8496-4f33-a3c1-c5645b68cbd2",
+    "title": "TAICS TR-0016 v2.0:2024 高精地圖檢核及驗證指引 v2",
+    "type": "pdf",
+    "url": "https://hdmap.geomatics.ncku.edu.tw/userfiles/images/article/pdf/20250812072303664.pdf",
+    "status": 2
+  },
+  {
+    "id": "6b564e49-c9a8-4e18-b8a2-526ab8358040",
+    "title": "TAICS TS-0024 v2.0 高精地圖圖資內容及格式標準 v2",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "63309c2a-c962-4557-97f4-d1ea3e57413c",
+    "title": "Tailsitter Planes — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/guide-tailsitter.html",
+    "status": 2
+  },
+  {
+    "id": "2ee5f32b-1fc7-44e2-89db-e6263effa58c",
+    "title": "Tailsitter VTOL Tuning — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/tailsitter-tuning-guide.html",
+    "status": 2
+  },
+  {
+    "id": "ed62a44e-b18a-48f9-a557-e99d420067d0",
+    "title": "Tang, Liu & Li 2008 (ISPRS) — Discussion of GPS Supported Automatic Triangulation Base on the DMC Images",
+    "type": "pdf",
+    "url": "https://isprs.org/proceedings/XXXVII/congress/4_pdf/18.pdf",
+    "status": 2
+  },
+  {
+    "id": "b5690abd-73b0-4a5e-91c8-23cfa7eaa0a0",
+    "title": "Telemetry / Serial Port Setup — Copter documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/copter/docs/common-telemetry-port-setup.html",
+    "status": 2
+  },
+  {
+    "id": "ebadb95e-710e-4b72-b764-90d805dca593",
+    "title": "Teppati Losè et al. 2020 — Boosting the Timeliness of UAV Large Scale Mapping. Direct Georeferencing Approaches (IJGI)",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2220-9964/9/10/578",
+    "status": 2
+  },
+  {
+    "id": "87c19e2c-ed05-4183-ba5f-2ec801d01cae",
+    "title": "Testing Accuracy and Repeatability of UAV Blocks Oriented with GNSS-Supported Aerial Triangulation",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2072-4292/9/2/172",
+    "status": 2
+  },
+  {
+    "id": "3d7e1049-7f49-4ece-a166-685463487b80",
+    "title": "Three-Dimensional Path Planning for UAV Based on Multi-Strategy Dream Optimization Algorithm",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2313-7673/10/8/551",
+    "status": 2
+  },
+  {
+    "id": "554faca7-4e39-453a-9f5e-2a8ed819e991",
+    "title": "Tilt Rotor Planes — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/guide-tilt-rotor.html",
+    "status": 2
+  },
+  {
+    "id": "12399de4-9493-42fb-ad97-94abb0abcc45",
+    "title": "Tilt-Wing eVTOL Takeoff Trajectory Optimization | Journal of Aircraft",
+    "type": "web_page",
+    "url": "https://arc.aiaa.org/doi/10.2514/1.C035476",
+    "status": 2
+  },
+  {
+    "id": "b6b92e57-137e-4770-917f-c490126477f4",
+    "title": "Tips for Improving QuadPlane Safe Operation — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-reliability.html",
+    "status": 2
+  },
+  {
+    "id": "0bb395a9-70f1-4dbc-b5a3-605bca124a9b",
+    "title": "Transitions — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-transitions.html",
+    "status": 2
+  },
+  {
+    "id": "5209293c-4b8c-4a03-acdc-6d45fccdabbb",
+    "title": "Tsai et al. 2021 — Application of Bias Correction to Improve WRF Ensemble Wind Speed Forecast (Atmosphere)",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2073-4433/12/12/1688",
+    "status": 2
+  },
+  {
+    "id": "9236e4a5-a74c-40f0-9a02-944a7aebecf7",
+    "title": "Tsai et al. 2023 — Alternative GCP Sources for Accurate HD Map Production (ISPRS Archives)",
+    "type": "pdf",
+    "url": "https://isprs-archives.copernicus.org/articles/XLVIII-1-W2-2023/855/2023/isprs-archives-XLVIII-1-W2-2023-855-2023.pdf",
+    "status": 2
+  },
+  {
+    "id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+    "title": "Tuning Process Instructions — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-vtol-tuning-process.html",
+    "status": 2
+  },
+  {
+    "id": "72316b4d-f87a-47d3-b655-3686b91d4adc",
+    "title": "Tutorial on High-Definition Map Generation for Automated Driving in Urban Environments - PMC",
+    "type": "web_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9503031/",
+    "status": 2
+  },
+  {
+    "id": "97c5070c-f482-4c72-b924-0a85d40537e3",
+    "title": "UAV Path Planning and Obstacle Avoidance Based on Reinforcement Learning in 3D Environments - MDPI",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2076-0825/12/2/57",
+    "status": 2
+  },
+  {
+    "id": "20602c11-8837-4538-9998-c248c28fa18d",
+    "title": "UAV RTK/PPK Method—An Optimal Solution for Mapping Inaccessible Forested Areas?",
+    "type": "web_page",
+    "url": "https://www.mdpi.com/2072-4292/11/6/721",
+    "status": 2
+  },
+  {
+    "id": "f07d61e3-dd61-418d-8234-f338fdd4c3f9",
+    "title": "US EPA-454/R-99-005 Meteorological Monitoring Guidance for Regulatory Modeling Applications (2000)",
+    "type": "pdf",
+    "url": "https://www.epa.gov/sites/default/files/2020-10/documents/mmgrma_0.pdf",
+    "status": 2
+  },
+  {
+    "id": "009a0bd1-e9be-4c2d-bb0c-c44f59f126fd",
+    "title": "Using SITL with Gazebo — Dev documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/sitl-with-gazebo.html",
+    "status": 2
+  },
+  {
+    "id": "dd1cfc43-400f-4408-964d-aec15114044e",
+    "title": "Using an Airspeed Sensor — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/airspeed.html",
+    "status": 2
+  },
+  {
+    "id": "e2ea6d64-b98b-404c-a141-366b041e36c6",
+    "title": "Using — OpenSfM 0.4.0 documentation",
+    "type": "web_page",
+    "url": "https://opensfm.readthedocs.io/en/latest/using.html",
+    "status": 2
+  },
+  {
+    "id": "6853b8e6-a1c7-4918-a990-e2e93c14029a",
+    "title": "VTOL QUICKTUNE — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quicktune.html",
+    "status": 2
+  },
+  {
+    "id": "34e95151-a5fb-49f3-b405-1ce8574b9d79",
+    "title": "VTOL development in ArduPilot - Google Groups",
+    "type": "web_page",
+    "url": "https://groups.google.com/g/drones-discuss/c/Bzird-mg4uA",
+    "status": 2
+  },
+  {
+    "id": "beb4353d-4c0f-46e9-a03e-7292e39e00c3",
+    "title": "Vautherin et al. 2017 (FIG) — Photogrammetric Accuracy and Modeling of Consumer Cameras",
+    "type": "pdf",
+    "url": "https://fig.net/resources/proceedings/fig_proceedings/fig2017/papers/ts02c/TS02C_vautherin_rutishauser_et_al_8517.pdf",
+    "status": 2
+  },
+  {
+    "id": "d4328d8a-8a9d-418e-9b59-aaf36ef67fb9",
+    "title": "Vehicle Types Supported by ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/ardupilot/docs/common-all-vehicle-types.html",
+    "status": 2
+  },
+  {
+    "id": "6c82efb0-f18e-4404-a315-4586204fce07",
+    "title": "WMO-No. 8 CIMO Guide Vol. I Chapter 5 Measurement of Surface Wind (Preliminary 2018)",
+    "type": "pdf",
+    "url": "https://old.wmo.int/extranet/pages/prog/www/IMOP/publications/CIMO-Guide/Prelim_2018_ed/8_I_5_en_MR_tc.pdf",
+    "status": 2
+  },
+  {
+    "id": "ed04bf0c-b0a2-473c-9513-4cde9e74cb5d",
+    "title": "Weathervaning and Wind Hold — Plane documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/plane/docs/quadplane-weathervaning.html",
+    "status": 2
+  },
+  {
+    "id": "16e5db72-d52a-44c8-87e7-ade665f734f4",
+    "title": "X-Plane Hardware in the Loop Simulation — Dev documentation - ArduPilot",
+    "type": "web_page",
+    "url": "https://ardupilot.org/dev/docs/x-plane-hardware-in-the-loop-simulation.html",
+    "status": 2
+  },
+  {
+    "id": "de059cc0-cb96-438d-9cb7-e7b289c42796",
+    "title": "Zhang et al. ICAS 2018 — Analysis and Optimization of Anti-Wind Capability of an Electric Hybrid Aerial Vehicle",
+    "type": "pdf",
+    "url": "https://www.icas.org/icas_archive/ICAS2018/data/papers/ICAS2018_0222_paper.pdf",
+    "status": 2
+  },
+  {
+    "id": "e4b147a4-a441-4264-81cc-08b5c23c9d3b",
+    "title": "[1803.06904] Aerial LaneNet: Lane Marking Semantic Segmentation in Aerial Imagery using Wavelet-Enhanced Cost-sensitive Symmetric Fully Convolutional Neural Networks",
+    "type": "web_page",
+    "url": "https://arxiv.org/abs/1803.06904",
+    "status": 2
+  },
+  {
+    "id": "96306f84-160d-4dd5-90b4-2d4bd04754df",
+    "title": "[Mission planner] no heartbeat packets received - ArduPilot Discourse",
+    "type": "web_page",
+    "url": "https://discuss.ardupilot.org/t/mission-planner-no-heartbeat-packets-received/124052",
+    "status": 2
+  },
+  {
+    "id": "59a1425d-f8d4-44a2-b272-e31baf3027da",
+    "title": "aerial-autonomy-stack—a Faster-than-real-time, Autopilot-agnostic, ROS2 Framework to Simulate and Deploy Perception-based Drones - arXiv",
+    "type": "web_page",
+    "url": "https://arxiv.org/html/2602.07264v1",
+    "status": 2
+  },
+  {
+    "id": "57ef5264-5c8a-4422-90ad-d35cbacba2cc",
+    "title": "ardupilot/ArduPlane/quadplane.h at master - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot/blob/master/ArduPlane/quadplane.h",
+    "status": 2
+  },
+  {
+    "id": "46608619-8936-481b-adc3-66e42e421965",
+    "title": "ardupilot/ArduPlane/tailsitter.cpp at master - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot/blob/master/ArduPlane/tailsitter.cpp",
+    "status": 2
+  },
+  {
+    "id": "21e58399-d0a8-4709-bbf5-3849038d3c45",
+    "title": "ardupilot/ArduPlane/tiltrotor.cpp at master - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot/blob/master/ArduPlane/tiltrotor.cpp",
+    "status": 2
+  },
+  {
+    "id": "385f5a1f-794b-4a59-970c-ba3db9e5c158",
+    "title": "ardupilot/libraries/AC_AttitudeControl/AC_AttitudeControl.cpp at master - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ardupilot/ardupilot/blob/master/libraries/AC_AttitudeControl/AC_AttitudeControl.cpp",
+    "status": 2
+  },
+  {
+    "id": "bb9f946d-b531-4d04-bc81-b6cef7df3f9d",
+    "title": "ardupilot/libraries/AP_Motors/AP_MotorsMatrix.cpp at master - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Motors/AP_MotorsMatrix.cpp",
+    "status": 2
+  },
+  {
+    "id": "f842f587-c6fd-4b05-8b6c-6b8717f27140",
+    "title": "ardupilot/libraries/AP_Motors/AP_Motors_Class.h at master - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Motors/AP_Motors_Class.h",
+    "status": 2
+  },
+  {
+    "id": "b4dd1ab9-a9d0-4a24-9bc0-e44777617b68",
+    "title": "ardupilot_wiki/plane/source/docs/assisted_fixed_wing_flight.rst at master - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot_wiki/blob/master/plane/source/docs/assisted_fixed_wing_flight.rst",
+    "status": 2
+  },
+  {
+    "id": "8e8bcd80-f534-48f4-9965-e19790626f55",
+    "title": "ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-process.rst at master - GitHub",
+    "type": "web_page",
+    "url": "https://github.com/ArduPilot/ardupilot_wiki/blob/master/plane/source/docs/quadplane-vtol-tuning-process.rst",
+    "status": 2
+  },
+  {
+    "id": "56883b95-ad70-4298-a692-ea29c7767f37",
+    "title": "e-GNSS 三維坐標轉換服務—服務說明 — 國土測繪中心",
+    "type": "generated_text",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "c99a19fd-ebb0-45c7-9477-4cdd22dda619",
+    "title": "e-GNSS 坐標系統說明（e-GNSS【2025】框架）— 國土測繪中心",
+    "type": "generated_text",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "2937679c-b47b-4fef-b154-cfd7f52de271",
+    "title": "e-GNSS 衛星資料供應服務—服務說明 — 國土測繪中心",
+    "type": "generated_text",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "22010974-a131-4699-8369-17600def9c81",
+    "title": "rolling-shutter-readout — OpenDroneMap 3.6.0 documentation",
+    "type": "web_page",
+    "url": "https://docs.opendronemap.org/arguments/rolling-shutter-readout/",
+    "status": 2
+  },
+  {
+    "id": "3d4dd22e-f423-473e-a285-9afc1d56bf71",
+    "title": "u-blox F9 HPG 1.32 Interface Description (UBX-22008968)",
+    "type": "pdf",
+    "url": "https://content.u-blox.com/sites/default/files/documents/u-blox-F9-HPG-1.32_InterfaceDescription_UBX-22008968.pdf",
+    "status": 2
+  },
+  {
+    "id": "d20eb429-1813-4397-83fa-8631c3fab757",
+    "title": "u-blox ZED-F9P Integration Manual (UBX-18010802)",
+    "type": "pdf",
+    "url": "https://cdn.sparkfun.com/assets/learn_tutorials/2/7/8/1/ZED-F9P_IntegrationManual_UBX-18010802.pdf",
+    "status": 2
+  },
+  {
+    "id": "0cfc9983-0bea-40d2-942f-fceaada9d99d",
+    "title": "u-blox ZED-F9P-04B Data Sheet (UBX-21044850)",
+    "type": "pdf",
+    "url": "https://cdn.sparkfun.com/assets/a/8/5/f/5/ZED-F9P-04B_DataSheet_UBX-21044850.pdf",
+    "status": 2
+  },
+  {
+    "id": "48041229-a76a-4c51-be99-ff43e917a072",
+    "title": "【自編進度報告・非文獻】AeroPlan_HARVEST 高精地圖與風場進度_2026-10-16.md",
+    "type": "generated_text",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "0e264230-56ab-4db0-a580-ddd1781a1f30",
+    "title": "【自編關鍵字索引・非文獻】航拍測繪_PPK_高精地圖與路徑規劃_2026-10-15.md",
+    "type": "generated_text",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "2eedff7c-e51d-4410-8c3f-74aa9f259546",
+    "title": "內政部 103年臺灣地區大地起伏模型成果說明（TWHYGEO2014）",
+    "type": "pdf",
+    "url": "https://ws.moi.gov.tw/001/Upload/OldFile_NLSC/Images/103%E5%B9%B4%E8%87%BA%E7%81%A3%E5%9C%B0%E5%8D%80%E5%A4%A7%E5%9C%B0%E8%B5%B7%E4%BC%8F%E6%A8%A1%E5%9E%8B%E6%88%90%E6%9E%9C%E8%AA%AA%E6%98%8E.pdf",
+    "status": 2
+  },
+  {
+    "id": "05613bee-b58d-4245-80d3-2f4091167dca",
+    "title": "內政部 一千分之一數值航測地形圖測製作業規定（111年12月）",
+    "type": "pdf",
+    "url": "https://ws.moi.gov.tw/001/Upload/407/relfile/9273/4292/68613d27-6602-4815-abe3-2aea41cdd541.pdf",
+    "status": 2
+  },
+  {
+    "id": "34b10149-f175-481a-825e-be9992f88f11",
+    "title": "內政部 建築物耐風設計規範及解說（2014 修正，風速垂直分布 α）",
+    "type": "pdf",
+    "url": "https://www.nlma.gov.tw/uploads/files/ed1498837647323cbd8cd287ce939972.pdf",
+    "status": 2
+  },
+  {
+    "id": "0f4bd09c-7f97-41d8-89ca-a77368054358",
+    "title": "國土測繪中心 114年度定翼型無人機系統航拍及影像處理作業 工作總報告（NLSC-114-43）",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "b6ce7438-70da-4815-9458-88883dad8e52",
+    "title": "國土測繪中心 採用 e-GNSS 辦理控制測量作業手冊（110年12月）",
+    "type": "pdf",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "fb3c3c9c-2365-4386-be64-250206489ff9",
+    "title": "國土測繪中心全球資訊網-中文網-無人機系統介紹",
+    "type": "web_page",
+    "url": "https://www.nlsc.gov.tw/cp.aspx?n=13658",
+    "status": 2
+  },
+  {
+    "id": "6a03659b-a55f-443e-b50e-6d82a4ac3cc8",
+    "title": "國土測繪法-全國法規資料庫",
+    "type": "web_page",
+    "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0060090",
+    "status": 2
+  },
+  {
+    "id": "68e302a2-2870-4188-bb9a-24f856a9b87e",
+    "title": "垂直起降無人機群協同偵查與多維度路徑規劃技術報告",
+    "type": "generated_text",
+    "url": null,
+    "status": 2
+  },
+  {
+    "id": "53e46aca-232a-4254-b18c-cc1a821625d1",
+    "title": "實施航空測量攝影及遙感探測管理規則-全國法規資料庫",
+    "type": "web_page",
+    "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0060110",
+    "status": 2
+  },
+  {
+    "id": "e6719c56-53ff-43ed-9f1a-5795432836cd",
+    "title": "民用航空法-全國法規資料庫",
+    "type": "web_page",
+    "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090001",
+    "status": 2
+  },
+  {
+    "id": "4742e58d-3d8d-4a9f-b1a1-1d07ca4a6fb7",
+    "title": "民航局 民航通告 AC 107-006D 遙控無人機作業手冊（DOM，2024.12.01）",
+    "type": "pdf",
+    "url": "https://www.caa.gov.tw/FileAtt.ashx?lang=1&id=36471",
+    "status": 2
+  },
+  {
+    "id": "f4b60f5d-289b-4ecd-a101-c1b551884839",
+    "title": "遙控無人機管理規則-全國法規資料庫",
+    "type": "web_page",
+    "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090083",
+    "status": 2
+  },
+  {
+    "id": "46f4475e-9fb7-4702-b240-c15925464426",
+    "title": "（空來源，待刪）Autonomous Mission Planning for Fixed-Wing Unmanned Aerial Vehicles in Multiscenario Reconnaissance - PMC",
+    "type": "web_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11859647/",
+    "status": 2
+  },
+  {
+    "id": "543903a3-58ab-4f6c-8276-4b80ad0459a5",
+    "title": "（空來源，待刪）Collective Perception Using UAVs: Autonomous Aerial Reconnaissance in a Complex Urban Environment - PMC",
+    "type": "web_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7284828/",
+    "status": 2
+  },
+  {
+    "id": "8313e411-6257-4f0f-b871-4819b3be8e62",
+    "title": "（空來源，待刪）Coverage Path Planning and Point-of-Interest Detection Using Autonomous Drone Swarms - PMC",
+    "type": "web_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9571681/",
+    "status": 2
+  },
+  {
+    "id": "792d8eee-a6cd-4b14-88c0-bf93d0d98ff2",
+    "title": "（空來源，待刪）Robust trajectory maneuvering of VTOL aircraft using higher-order sliding mode control (HOSMC) - PMC",
+    "type": "web_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12647624/",
+    "status": 2
+  },
+  {
+    "id": "df6dec0a-9175-4334-979c-ef511f25aa31",
+    "title": "（空來源，待刪）Three-Dimensional Path Planning for UAV Based on Multi-Strategy Dream Optimization Algorithm - PMC",
+    "type": "web_page",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12383324/",
+    "status": 2
+  }
+]

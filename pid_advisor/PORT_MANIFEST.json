@@ -1,0 +1,782 @@
+{
+ "ported": "2026-10-28",
+ "source_project": "C:\\Users\\joy46\\Documents\\Projects\\vtol-hil-studio",
+ "n_files": 101,
+ "files": [
+  {
+   "dst": "pid_advisor/aircraft/airframe_profile.yaml",
+   "src": "pid_advisor/aircraft/airframe_profile.yaml",
+   "src_sha256": "0303061782db89f7677826dd5b1e9ffbd4a1c467c1e5bb85e8c9ba958593dec8",
+   "dst_sha256": "0303061782db89f7677826dd5b1e9ffbd4a1c467c1e5bb85e8c9ba958593dec8",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/aircraft/hero.candidate.yaml",
+   "src": "pid_advisor/aircraft/hero.candidate.yaml",
+   "src_sha256": "9a5442aef3dfcbb52588f74eabc56814c934dfe1c7df6945842e3a54fd7d2894",
+   "dst_sha256": "9a5442aef3dfcbb52588f74eabc56814c934dfe1c7df6945842e3a54fd7d2894",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/aircraft/hero.yaml",
+   "src": "pid_advisor/aircraft/hero.yaml",
+   "src_sha256": "818083d31be4d86eeedb5778828beb592446333e3f5ab9a34a16781d5d373691",
+   "dst_sha256": "ada68cad5ed8a8a099c007c7701163a6fa5c72c42ea50770bcca2dfe9fc3733e",
+   "transform": "copy",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "818083d31be4d86eeedb5778828beb592446333e3f5ab9a34a16781d5d373691"
+  },
+  {
+   "dst": "pid_advisor/aircraft/pioneer.candidate.yaml",
+   "src": "pid_advisor/aircraft/pioneer.candidate.yaml",
+   "src_sha256": "92df91d7b4d55cf572ed0cbc3a88aa876d16b732374c8e65d648a84a17fff111",
+   "dst_sha256": "92df91d7b4d55cf572ed0cbc3a88aa876d16b732374c8e65d648a84a17fff111",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/experiments/experiment_index.csv",
+   "src": "pid_advisor/experiments/experiment_index.csv",
+   "src_sha256": "087788b733c7972d5e2d4f06caf3edbfb0da41db35410cd4e8c8ac80c7ca3e4f",
+   "dst_sha256": "48bb468ca7b32c5a30a376a5dce3be32e95edae242717b5e13a37114e1971d37",
+   "transform": "copy",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "087788b733c7972d5e2d4f06caf3edbfb0da41db35410cd4e8c8ac80c7ca3e4f"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/pmap_final.json",
+   "src": "pid_advisor/knowledge/data/pmap_final.json",
+   "src_sha256": "28f46dcc47cd6e3c2880dea6bb3102dce60096ec2671d337015c7f76a66a80ef",
+   "dst_sha256": "28f46dcc47cd6e3c2880dea6bb3102dce60096ec2671d337015c7f76a66a80ef",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/raw_sha256.txt",
+   "src": "pid_advisor/knowledge/data/raw_sha256.txt",
+   "src_sha256": "04d04cbe5759a231574fbd9c6825fdf010fe8182ade9f47b44fae511cb8534f2",
+   "dst_sha256": "04d04cbe5759a231574fbd9c6825fdf010fe8182ade9f47b44fae511cb8534f2",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/README.md",
+   "src": "pid_advisor/knowledge/data/README.md",
+   "src_sha256": "37f13ff8e28d1a113e75a5f9218e590a267f5073a02868880c03d83cf524b745",
+   "dst_sha256": "79b4772fc970790fd581034b35ab738ddd14ca5d1c5ad106473e7157e30f3255",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/renames.json",
+   "src": "pid_advisor/knowledge/data/renames.json",
+   "src_sha256": "0e7be834c10d3583c0b8cc500c4b75eb51c6c04d63c0a7df60f12b4537989f4c",
+   "dst_sha256": "0e7be834c10d3583c0b8cc500c4b75eb51c6c04d63c0a7df60f12b4537989f4c",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/renames.md",
+   "src": "pid_advisor/knowledge/data/renames.md",
+   "src_sha256": "61d328dfe35ae7bdb8defca42162817a6741110bdc4451037e789461d838b93e",
+   "dst_sha256": "537e738caab9c049de44a0bc8e26be01b9f43023d1a4364147d1d1a872f3da8f",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/S1.json",
+   "src": "pid_advisor/knowledge/data/S1.json",
+   "src_sha256": "95e49432dae75aa8e639a6b363e9422e5b5e175661864636233aa1bb86547291",
+   "dst_sha256": "95e49432dae75aa8e639a6b363e9422e5b5e175661864636233aa1bb86547291",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/S1.md",
+   "src": "pid_advisor/knowledge/data/S1.md",
+   "src_sha256": "2fff0a290d5c959b39d7bc3e6569e20d5a7083f478b5477cc723031ef0c35bbe",
+   "dst_sha256": "84d1cc74e4eb9cec73fb49c85d3f0a5327f67bf919ca56ceeca0a1f8c955c9ca",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/S2.json",
+   "src": "pid_advisor/knowledge/data/S2.json",
+   "src_sha256": "e99a774986a6663469dab781aac68ba888f87bd0292bb81d3c5af0ba560c16f1",
+   "dst_sha256": "e99a774986a6663469dab781aac68ba888f87bd0292bb81d3c5af0ba560c16f1",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/S2.md",
+   "src": "pid_advisor/knowledge/data/S2.md",
+   "src_sha256": "432b7455d3db850b1e5430c4e8e6b984069a90f09e296b65181e0b78bc8e61b1",
+   "dst_sha256": "31695939a1cc8dd8cbead97223ac776cb149ce09658f9557c350df9142daeef3",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/S3.json",
+   "src": "pid_advisor/knowledge/data/S3.json",
+   "src_sha256": "85bcf8ca35d3fe47c7b678360067abd43b239ba09b9b3d770d41680d0f131f84",
+   "dst_sha256": "85bcf8ca35d3fe47c7b678360067abd43b239ba09b9b3d770d41680d0f131f84",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/data/S3.md",
+   "src": "pid_advisor/knowledge/data/S3.md",
+   "src_sha256": "c20fa9e192264be8c8740976da007650bd383d731aef2cb2b96ce86e791a546c",
+   "dst_sha256": "8a071dcd4abab3d0b13c09def13f9c8eb42a5bf21441904a067e0be7c41f15d0",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/experience_table.md",
+   "src": "pid_advisor/knowledge/experience_table.md",
+   "src_sha256": "553a83b24f059c5de31039f5c83977564a3bf3b4254c5d04a48d3c568181e49f",
+   "dst_sha256": "20d52b657f24a8a9c8a8d6f616623ddc6154d799813e92ab47d9cefc5c75bb26",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/official_docs_notes.md",
+   "src": "pid_advisor/knowledge/official_docs_notes.md",
+   "src_sha256": "73f960f59f184148ecce8ab90c08972762146c6a5457fbd41a343107c03ef572",
+   "dst_sha256": "33e95b75491f819ff4482761a38c0dc29730bd99e1b0e6f26032e45ded4664b9",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/parameter_version_map.md",
+   "src": "pid_advisor/knowledge/parameter_version_map.md",
+   "src_sha256": "e3dfe8352c2b733bf24caf1e25928145cc27ba834cd7cd5ca4fcb7d8c9a01a83",
+   "dst_sha256": "86d5517aece08cf5bee6170ad4a542fba70653fcc5d35f576fd8518591568f51",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/quadplane_tuning_rules.md",
+   "src": "pid_advisor/knowledge/quadplane_tuning_rules.md",
+   "src_sha256": "b821a0b8d88a5ff0964632eccff5446ab2b076f83aaea97dc8d4b87e068e5b56",
+   "dst_sha256": "597758f8833e08be916f2b9759078db47e5c199d4da879993b95abfd601247e8",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/source_registry.md",
+   "src": "pid_advisor/knowledge/source_registry.md",
+   "src_sha256": "8350f696b2d0a162528b89dc4f551f4dfc7898098d432bc4683c1ec4ad8a7967",
+   "dst_sha256": "3434cf7f7f03b63df2ab2425c3133070e742b3674ce9b32cdcd5dd1a58b734a3",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/video_notes.md",
+   "src": "pid_advisor/knowledge/video_notes.md",
+   "src_sha256": "83df0db6e0c4a46b0babfc983e0bc4046fbd4432a71b369de294bf3bcd9a6889",
+   "dst_sha256": "08bb644df3d2f141e4711d2316a8d6a07847d5ed7e42ebaef4f20161bf8eb7b6",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/README.md",
+   "src": "pid_advisor/README.md",
+   "src_sha256": "89c49553b7e6f6214fb47d05126c35078041ec44d4f6dda2bc3c58667f0b1d99",
+   "dst_sha256": "8808d2fe6b8b2ea72748c5b4a98d21cef774abfc36704f484f278973f2f38cd4",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "ee79ac97ff3ba65c1d117bde967599ad1a1fa8840628aca78166e04b6ca84ab3"
+  },
+  {
+   "dst": "pid_advisor/reports/20261026_hero_01_first_look.md",
+   "src": "pid_advisor/reports/20261026_hero_01_first_look.md",
+   "src_sha256": "5fd14e5096ddbb6335710b3acc30909424316c1f02b3e35e6b6a5fb5ded91b35",
+   "dst_sha256": "822e1b25ae8420212263dd604d43bc7d352cb08a4cb1532fbf7db603fbae774d",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "9e8aa0df8f82e7ef332e8aecbd602a21b56aa01ad65834d896f2e53d6496cb65"
+  },
+  {
+   "dst": "pid_advisor/reports/20261027_hero_02_yaw_hunting.md",
+   "src": "pid_advisor/reports/20261027_hero_02_yaw_hunting.md",
+   "src_sha256": "4ae74fdaec8cd427190390ac26562248e6192e28aea840d5da937bd44366e278",
+   "dst_sha256": "4b689378d680cde6e1e874ce5b5847285112f9f60cb7f08e7c5121427bd26bf1",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "ff597b1700bdf66b4a7d73c9efbe34bc734f1f11b24eec5d27ab53ce828ba5d4"
+  },
+  {
+   "dst": "pid_advisor/reports/20261027_hero_CP01_draft.md",
+   "src": "pid_advisor/reports/20261027_hero_CP01_draft.md",
+   "src_sha256": "70ea875c4955e6d5c95ad00719e9fcae6498d754d6ca110ab056435eb10e5172",
+   "dst_sha256": "4e0b74b202d9086a19f62a00489c5114b38de51dd663e9ab3e5e79070661ca63",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "1344c4e2820200f06a6800359ccdb0475184d8927abffcc693d2643e219c9f4f"
+  },
+  {
+   "dst": "pid_advisor/reports/baseline_vendor_params_20261027.md",
+   "src": "pid_advisor/reports/baseline_vendor_params_20261027.md",
+   "src_sha256": "f9dfa63cd21095ad7e8d2a4e18a5de3a149120c71bcd71d12b1ab4fb83d4c56f",
+   "dst_sha256": "b87e0a686043ed276a992e8280c910940885d831585e0c601771db3bae6475ab",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "e3b3f2855fcf3c823bce85942a6b4322ad25fc402c2642dc00ed6ed820d777d7"
+  },
+  {
+   "dst": "pid_advisor/reports/README.md",
+   "src": "pid_advisor/reports/README.md",
+   "src_sha256": "4ba40837a4689415fe4af84c35347fc824b3c55ad2d4d958ba3a51c00acd98c1",
+   "dst_sha256": "eec2b1c804b98dac1d094ab841ecef2138149de323b24ccc88f4b8999af6615c",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "ed2efb024c58814c32fc21b6348da23078691d4a325085515947be3d0a266675"
+  },
+  {
+   "dst": "pid_advisor/templates/change_proposal.md",
+   "src": "pid_advisor/templates/change_proposal.md",
+   "src_sha256": "cc43523fe215d054ad903324505f8e41a072bca37a3fc18f2b404be5fbdcfd53",
+   "dst_sha256": "a060f0a4eb7d6cf7620ccfa0cb5af9f07f9982c2da906c872322842579169d22",
+   "transform": "copy",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "cc43523fe215d054ad903324505f8e41a072bca37a3fc18f2b404be5fbdcfd53"
+  },
+  {
+   "dst": "pid_advisor/templates/flight_intake.md",
+   "src": "pid_advisor/templates/flight_intake.md",
+   "src_sha256": "aa7c6ca781ee7395358774a64237b1678723d63e64a50350990d87c4540eb473",
+   "dst_sha256": "aa7c6ca781ee7395358774a64237b1678723d63e64a50350990d87c4540eb473",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/templates/flight_test_card.md",
+   "src": "pid_advisor/templates/flight_test_card.md",
+   "src_sha256": "c5d010b39ca1cc19ff59925bd62449d9e0362991e52c037202af3f5f2aa64844",
+   "dst_sha256": "c5d010b39ca1cc19ff59925bd62449d9e0362991e52c037202af3f5f2aa64844",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/templates/tuning_report.md",
+   "src": "pid_advisor/templates/tuning_report.md",
+   "src_sha256": "90fa8c375f418b1534a4c7a1350738ae0e71692d6dcbbad8861bcc2155e6d6cd",
+   "dst_sha256": "5dac77859a3c29eb668b8f0b1160ff49631bc6b66c990b764c1b414fc01f264e",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/PID_ADVISOR_NLM_zh.md",
+   "src": "docs/nlm/PID_ADVISOR_NLM_zh.md",
+   "src_sha256": "7acb62b25d88fd025b59b337f3df9ab1c87e34bfb1cd71f70dd84b8b69059b3e",
+   "dst_sha256": "fb633bc158ddef0c92777bb708352112ba3b3d693104bbdb3f88426389fbc8c8",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/questions/P1.txt",
+   "src": "docs/nlm/pid_advisor_round9/questions/P1.txt",
+   "src_sha256": "1934a8aaaa22888cca4777569f3c4d8b1201d46c4e9f581422781ab947f6ce5f",
+   "dst_sha256": "1934a8aaaa22888cca4777569f3c4d8b1201d46c4e9f581422781ab947f6ce5f",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/questions/P2.txt",
+   "src": "docs/nlm/pid_advisor_round9/questions/P2.txt",
+   "src_sha256": "51693e3e46eaaa6f39fc5aeef6b29f68590286997cca8cb9d62bd3bde1707dd6",
+   "dst_sha256": "51693e3e46eaaa6f39fc5aeef6b29f68590286997cca8cb9d62bd3bde1707dd6",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/questions/P3.txt",
+   "src": "docs/nlm/pid_advisor_round9/questions/P3.txt",
+   "src_sha256": "49a58ab5ae3024666a8a1eca6938ead2059191f7f715afe11ebab5b047811d42",
+   "dst_sha256": "49a58ab5ae3024666a8a1eca6938ead2059191f7f715afe11ebab5b047811d42",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/questions/P4.txt",
+   "src": "docs/nlm/pid_advisor_round9/questions/P4.txt",
+   "src_sha256": "2dafe0f002cd72cbb00e10a217fba9cd993572b2e88fa3fad6fc914ebc9701d7",
+   "dst_sha256": "2dafe0f002cd72cbb00e10a217fba9cd993572b2e88fa3fad6fc914ebc9701d7",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/questions/P5.txt",
+   "src": "docs/nlm/pid_advisor_round9/questions/P5.txt",
+   "src_sha256": "22c8bfbdf37b94a86b21502c0b5e2564d32bcf62170c3a75fa67f56c245fbe34",
+   "dst_sha256": "22c8bfbdf37b94a86b21502c0b5e2564d32bcf62170c3a75fa67f56c245fbe34",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/questions/P6.txt",
+   "src": "docs/nlm/pid_advisor_round9/questions/P6.txt",
+   "src_sha256": "4e99063451d2c60689aaf60b6d8797a4a8dbf6b2fb80e6402f3342e66e24b7ce",
+   "dst_sha256": "4e99063451d2c60689aaf60b6d8797a4a8dbf6b2fb80e6402f3342e66e24b7ce",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/chats_list_after_round9.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/chats_list_after_round9.json",
+   "src_sha256": "aa710da161769d85ec275e97ba934820e164cb0124e15d1a1193c0ba605959a6",
+   "dst_sha256": "aa710da161769d85ec275e97ba934820e164cb0124e15d1a1193c0ba605959a6",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/conversation.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/conversation.json",
+   "src_sha256": "e1b9f25adee8af8d1198200ba4eeb9dc2341745cd535fc4214c1c810a7bc1bf4",
+   "dst_sha256": "e1b9f25adee8af8d1198200ba4eeb9dc2341745cd535fc4214c1c810a7bc1bf4",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/notebook_sources_20261027.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/notebook_sources_20261027.json",
+   "src_sha256": "ca486cee96a676510673ff6f834a6c4295c9d360d10906e11c0fedea06feb9f6",
+   "dst_sha256": "ca486cee96a676510673ff6f834a6c4295c9d360d10906e11c0fedea06feb9f6",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P1.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P1.json",
+   "src_sha256": "c83e5bee2cc9b8aafee01d26b521044747022f14c6764a24edae6201435d58fa",
+   "dst_sha256": "c83e5bee2cc9b8aafee01d26b521044747022f14c6764a24edae6201435d58fa",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P1.verify.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P1.verify.json",
+   "src_sha256": "b1485609310e5e12411d14406a94a495c1be10e21876f993a411de0578a0905a",
+   "dst_sha256": "b1485609310e5e12411d14406a94a495c1be10e21876f993a411de0578a0905a",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P1.verify_backtick.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P1.verify_backtick.json",
+   "src_sha256": "f0324fced6e23c50f1bdb106a0e540523055c512e0868df4f5582693adb7ae4b",
+   "dst_sha256": "f0324fced6e23c50f1bdb106a0e540523055c512e0868df4f5582693adb7ae4b",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P2.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P2.json",
+   "src_sha256": "6846da65df31cfe3a164fab2e626314cab2584d68e7317a4a98f27fb5a4d4751",
+   "dst_sha256": "6846da65df31cfe3a164fab2e626314cab2584d68e7317a4a98f27fb5a4d4751",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P2.verify.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P2.verify.json",
+   "src_sha256": "2273cd5519860962d8a72a33870ee092391df1da96bae78069b837eb4ff1f212",
+   "dst_sha256": "2273cd5519860962d8a72a33870ee092391df1da96bae78069b837eb4ff1f212",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P2.verify_backtick.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P2.verify_backtick.json",
+   "src_sha256": "efbd7c6605ba0ea1594565d591e14e8622227f38002df42f277230e560bb73eb",
+   "dst_sha256": "efbd7c6605ba0ea1594565d591e14e8622227f38002df42f277230e560bb73eb",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P3.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P3.json",
+   "src_sha256": "e9fd20d2620279494ecebef246652e0122d86b729e62800cb0972f1f8049ecd2",
+   "dst_sha256": "e9fd20d2620279494ecebef246652e0122d86b729e62800cb0972f1f8049ecd2",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P3.verify.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P3.verify.json",
+   "src_sha256": "52de438e47090b51a0bba054c8ec8b743609a1a8e1f986696a1f7c2c679856f3",
+   "dst_sha256": "52de438e47090b51a0bba054c8ec8b743609a1a8e1f986696a1f7c2c679856f3",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P3.verify_backtick.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P3.verify_backtick.json",
+   "src_sha256": "92287c0de8284a762dcd1c9981187cbaa176ddb29a906fd1acb058f3408bc052",
+   "dst_sha256": "92287c0de8284a762dcd1c9981187cbaa176ddb29a906fd1acb058f3408bc052",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P4.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P4.json",
+   "src_sha256": "ac4309c802d02a41124c3f781d25885cc085becea2f19ced04a1242fe19415d6",
+   "dst_sha256": "ac4309c802d02a41124c3f781d25885cc085becea2f19ced04a1242fe19415d6",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P4.verify.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P4.verify.json",
+   "src_sha256": "9d8f4b6b69fbd3741248addc94c33946409f792283127d5ad6830ddd107c4d64",
+   "dst_sha256": "9d8f4b6b69fbd3741248addc94c33946409f792283127d5ad6830ddd107c4d64",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P4.verify_backtick.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P4.verify_backtick.json",
+   "src_sha256": "f0324fced6e23c50f1bdb106a0e540523055c512e0868df4f5582693adb7ae4b",
+   "dst_sha256": "f0324fced6e23c50f1bdb106a0e540523055c512e0868df4f5582693adb7ae4b",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P5.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P5.json",
+   "src_sha256": "0f26a682741f1bff4670331611086f89fb836d6264df89b4df441636ed065016",
+   "dst_sha256": "0f26a682741f1bff4670331611086f89fb836d6264df89b4df441636ed065016",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P5.verify.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P5.verify.json",
+   "src_sha256": "7b7d24e146518496d073152cf6f7b68bcc4cb275de35434a944990bc7110d429",
+   "dst_sha256": "7b7d24e146518496d073152cf6f7b68bcc4cb275de35434a944990bc7110d429",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P5.verify_backtick.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P5.verify_backtick.json",
+   "src_sha256": "f0324fced6e23c50f1bdb106a0e540523055c512e0868df4f5582693adb7ae4b",
+   "dst_sha256": "f0324fced6e23c50f1bdb106a0e540523055c512e0868df4f5582693adb7ae4b",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P6.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P6.json",
+   "src_sha256": "2ef97aa3d2097de0f5dfec4ab94ba249f185dcc64c52f163193018b59e1e145e",
+   "dst_sha256": "2ef97aa3d2097de0f5dfec4ab94ba249f185dcc64c52f163193018b59e1e145e",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P6.verify.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P6.verify.json",
+   "src_sha256": "f861d172bf420598663ef0aedf41359b1451a8d7ebcea8414cd4668188dfb8ed",
+   "dst_sha256": "f861d172bf420598663ef0aedf41359b1451a8d7ebcea8414cd4668188dfb8ed",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P6.verify_backtick.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/P6.verify_backtick.json",
+   "src_sha256": "e76134e6abab5049cb40d9c0c85e6c476979d10107a9f378be4505ccd197eb56",
+   "dst_sha256": "e76134e6abab5049cb40d9c0c85e6c476979d10107a9f378be4505ccd197eb56",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/round9_thread.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/round9_thread.json",
+   "src_sha256": "daba4823d294be8e6c5c55e3b9d2aba1cfd48ea005d3ef96df196ef0144b5040",
+   "dst_sha256": "daba4823d294be8e6c5c55e3b9d2aba1cfd48ea005d3ef96df196ef0144b5040",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/user_thread_after_round9.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/user_thread_after_round9.json",
+   "src_sha256": "31390ae351a511c956d794a174b9ff9352e4b5efb4674642d29c8c700315e9e6",
+   "dst_sha256": "31390ae351a511c956d794a174b9ff9352e4b5efb4674642d29c8c700315e9e6",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/raw/user_thread_before_round9.json",
+   "src": "docs/nlm/pid_advisor_round9/raw/user_thread_before_round9.json",
+   "src_sha256": "31390ae351a511c956d794a174b9ff9352e4b5efb4674642d29c8c700315e9e6",
+   "dst_sha256": "31390ae351a511c956d794a174b9ff9352e4b5efb4674642d29c8c700315e9e6",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/source_scope.json",
+   "src": "docs/nlm/pid_advisor_round9/source_scope.json",
+   "src_sha256": "8adc8a8fd4dc8df0e649e11cfd00343c9aaf9bd81557578afe00b380811caaa2",
+   "dst_sha256": "8adc8a8fd4dc8df0e649e11cfd00343c9aaf9bd81557578afe00b380811caaa2",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/text_layers.json",
+   "src": "docs/nlm/pid_advisor_round9/text_layers.json",
+   "src_sha256": "9284df4098d4fab79de51848f1b8f42500f4d45c213a404ca4d97d8d2d8bb86d",
+   "dst_sha256": "9284df4098d4fab79de51848f1b8f42500f4d45c213a404ca4d97d8d2d8bb86d",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/tools/ask.py.txt",
+   "src": "docs/nlm/pid_advisor_round9/tools/ask.py",
+   "src_sha256": "93e2dea5dc90df86020dac1b1f300d25b6665e2a00671b4781521a3de44ffce2",
+   "dst_sha256": "2f9b3d6e171bb54807959286e0df9c4c75d0e9ae04cd4528be11d4afc3c75d7d",
+   "transform": "copy",
+   "note": "封存成 .py.txt 並加 raise SystemExit(1)（審查後）",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "93e2dea5dc90df86020dac1b1f300d25b6665e2a00671b4781521a3de44ffce2"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/tools/text_layers.py.txt",
+   "src": "docs/nlm/pid_advisor_round9/tools/text_layers.py",
+   "src_sha256": "e5938e03453337d5ecaebe83365eba8b9b3ad1e684febfec9c7862bbd6f26c55",
+   "dst_sha256": "99fe1fa8479ace8535fb28d586f0260095ae83b8817c7f4f71913bf84c029802",
+   "transform": "copy",
+   "note": "封存成 .py.txt 並加 raise SystemExit(1)（審查後）",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "e5938e03453337d5ecaebe83365eba8b9b3ad1e684febfec9c7862bbd6f26c55"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/tools/verify.py.txt",
+   "src": "docs/nlm/pid_advisor_round9/tools/verify.py",
+   "src_sha256": "a193dd446c167dc4b201c46a459c4d2efb6a3817116b08ebaa485bc81ea08f0e",
+   "dst_sha256": "b06b5e107bc68957c9e4bb342e79f0bcb8bd6074b3b62eed91a654264bb67403",
+   "transform": "copy",
+   "note": "封存成 .py.txt 並加 raise SystemExit(1)（審查後）",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "a193dd446c167dc4b201c46a459c4d2efb6a3817116b08ebaa485bc81ea08f0e"
+  },
+  {
+   "dst": "pid_advisor/knowledge/nlm/pid_advisor_round9/tools/verify_backtick.py.txt",
+   "src": "docs/nlm/pid_advisor_round9/tools/verify_backtick.py",
+   "src_sha256": "1842888f50d2e09a9559e608a463138b21abe943258b87d7b0072502505acf70",
+   "dst_sha256": "cbe2ac4bfe7e1ef14c1df55ce231a01a4362b37e8e7c82974a2b164fec1ae34d",
+   "transform": "copy",
+   "note": "封存成 .py.txt 並加 raise SystemExit(1)（審查後）",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "1842888f50d2e09a9559e608a463138b21abe943258b87d7b0072502505acf70"
+  },
+  {
+   "dst": "pid_advisor/__init__.py",
+   "src": "vtol_hil/pid_advisor/__init__.py",
+   "src_sha256": "04e5a873b9f89a6492d25e5df7a42e96f59515628f2d2f6d85d63f4621186f45",
+   "dst_sha256": "04e5a873b9f89a6492d25e5df7a42e96f59515628f2d2f6d85d63f4621186f45",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/__main__.py",
+   "src": "vtol_hil/pid_advisor/__main__.py",
+   "src_sha256": "a73cc820461b38394b0e64a38b5a50113c2854fc2579dfdc926d0a076aa5eb31",
+   "dst_sha256": "51c225746f94bb2417029bf7a4ddcf3186eb21ceeaa978d64980b9e31201dfc9",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "241e627c69e5d8eef1827581a4d2e4c1c95897e129b9609a4181efb60f42a0bf"
+  },
+  {
+   "dst": "pid_advisor/balance.py",
+   "src": "vtol_hil/pid_advisor/balance.py",
+   "src_sha256": "06576dabed39190921926b65178209ffec8b71356b38119c1218a9b3201fe840",
+   "dst_sha256": "a58fd7ec27de84b2a0b86d7b4ab2d0b8da41a06dcb121fe88bd94a4588b390ce",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/compare.py",
+   "src": "vtol_hil/pid_advisor/compare.py",
+   "src_sha256": "cf5af2209f332781c91e7a20734da37e4f09797bbcb5904a27ce65da6a11e6e8",
+   "dst_sha256": "2d7b4fba0a1c8dd128b94151917474638ce373765f5ff6b6d5939b73c53f821b",
+   "transform": "copy",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "cf5af2209f332781c91e7a20734da37e4f09797bbcb5904a27ce65da6a11e6e8"
+  },
+  {
+   "dst": "pid_advisor/dflog.py",
+   "src": "vtol_hil/pid_advisor/dflog.py",
+   "src_sha256": "606cb70b2e3805cdb8971917c0547b89417ac118d4f8acb245081878acaead03",
+   "dst_sha256": "606cb70b2e3805cdb8971917c0547b89417ac118d4f8acb245081878acaead03",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/firmware.py",
+   "src": "vtol_hil/pid_advisor/firmware.py",
+   "src_sha256": "95382fd36110c17a4eb091e79401a77d0361714e921856b0a9831d1b11d264ac",
+   "dst_sha256": "dda993ff8e62e84ceb2e9a6b7e0263748bd6b47088776473a68211055e41a973",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/inventory.py",
+   "src": "vtol_hil/pid_advisor/inventory.py",
+   "src_sha256": "d6cd39ba64be398919c70a9cfeec0e754e1fc3cf1eafa95a7df41be08359652b",
+   "dst_sha256": "b9b0b0981c6ece5af9dabfd452d9dc621e7462148d7881f2048a475510f58cfb",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/metrics.py",
+   "src": "vtol_hil/pid_advisor/metrics.py",
+   "src_sha256": "00310070d3a543c4452dccab709804fcec2ba3530b3147588dfcdc5caaf36b9e",
+   "dst_sha256": "d76124f4cb75ea0e54b401aee3c7155359bdbe3997c13a90d2455dcf89c8b210",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/paramfile.py",
+   "src": "vtol_hil/pid_advisor/paramfile.py",
+   "src_sha256": "238e6e92b84fec4d184286acf34c3b84f2c72ce7e8190324f68b66ccc02ba5a2",
+   "dst_sha256": "c9e410d9f755aeed86001a1d66f535957f7bd02c96533cf1a118543e87d1dff9",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/rate.py",
+   "src": "vtol_hil/pid_advisor/rate.py",
+   "src_sha256": "7f562cd473effec5e53fbb565a50ca036b37a28f2e99bec1ed908e6d0988c9e3",
+   "dst_sha256": "7c7a6fd9987338b84e62272ad407c91885cdd68728ed148443f18a4eee3d8cca",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "a7e89d60787a5166f6fe106d6450f1f147d648ae11b0a0edbd8aee4551f1a8b2"
+  },
+  {
+   "dst": "pid_advisor/segments.py",
+   "src": "vtol_hil/pid_advisor/segments.py",
+   "src_sha256": "4d167edf1a1318aae9a22fd0b890e0e2f41ac741ddfbf4d25f679b59e95dfba4",
+   "dst_sha256": "fd21ca9cde4bef9597c381b10d92be71e066a7944a65b21d39b93bb6136580bc",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "pid_advisor/yawloop.py",
+   "src": "vtol_hil/pid_advisor/yawloop.py",
+   "src_sha256": "563e441d1cef85ff76c63d2b7f04d6e2e34d8d9c3d6da43fce85d73457099a5a",
+   "dst_sha256": "25230f1a744fe882eeb3b881526431ec84ded581e548cd3d94ca7c9bae0c09ec",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "6485fa654340a752b775cdca04e669843ef4634f7ae559c37f8d19bd583799d5"
+  },
+  {
+   "dst": "pid_advisor/data/param_renames.json",
+   "src": "vtol_hil/pid_advisor/data/param_renames.json",
+   "src_sha256": "ca578ff8ea5a7d45158345e4914c191e03a28c37facc06d18137abea648a36ac",
+   "dst_sha256": "bb806373bbd569480ed366f74341069f6711907841bad50ea3547a3cbcdc5599",
+   "transform": "copy",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "ca578ff8ea5a7d45158345e4914c191e03a28c37facc06d18137abea648a36ac"
+  },
+  {
+   "dst": "pid_advisor/data/param_names_A8_874611a.txt",
+   "src": "vtol_hil/sitl/data/param_names_A8_874611a.txt",
+   "src_sha256": "a2eaf35fa1b4a4e7fb459351be617aedbf83db8867c0be6991655951b7cffcb7",
+   "dst_sha256": "a2eaf35fa1b4a4e7fb459351be617aedbf83db8867c0be6991655951b7cffcb7",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/f32.py",
+   "src": "vtol_hil/params/values.py（as_f32、fmt_param、_INT_EXACT_LIMIT 最小子集）",
+   "src_sha256": "d28eac6519d30c075c98a74351f29837ed76dc71c61408203cf9ab75f407c6f7",
+   "dst_sha256": "af2ee18ea85017789c7eea3ed218d05feb7b4c5f28a8009d59f824a167ca6137",
+   "transform": "new"
+  },
+  {
+   "dst": "pid_advisor/scripts/run_isolated.py",
+   "src": "scripts/pid_advisor_run.py",
+   "src_sha256": "33d9f37a2a35048d43d503a5b07cd717c3d20b6f3ff1846f98611b3bb380886b",
+   "dst_sha256": "3d9373502654156c4a538161b9856f8e5f0d25776eb45176b66bdca2fc9f2171",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "7f95f887874742338159999f9a618a774f14549b0e4f219101b53688280a75ae"
+  },
+  {
+   "dst": "pid_advisor/scripts/build_renames.py",
+   "src": "scripts/pid_advisor_build_renames.py",
+   "src_sha256": "e557caa39aec302245a8fa1e155ff2f9a4dabf08b0d5e1fe036e68aba8ed20e9",
+   "dst_sha256": "10d4cc1f26a151039ef529c0a5e3f78864dfbe56440e5c6ef84f4c730b97f1be",
+   "transform": "rewrite"
+  },
+  {
+   "dst": "docs/pid_advisor.md",
+   "src": "docs/pid_advisor.md",
+   "src_sha256": "91fe381d24870482a693ae88f5536c08af2e85fda1247822c008d9ebd7fedd1e",
+   "dst_sha256": "e0750ec143dd67987e9e96f04cffd0cb7e1529de0faeb247721426303cdb8ec2",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "3b961206aecd4cda9241959910a4a6a042ee52f8e4dbae408b54afdc8e8758e8"
+  },
+  {
+   "dst": "tests/pid_dfsynth.py",
+   "src": "tests/pid_advisor/dfsynth.py",
+   "src_sha256": "d9cbe9f8afd74d4edacee5798fce650ee1daedc4bba34d639b106b4175694fce",
+   "dst_sha256": "22bb9ba8653109b76351aadaa8515650d99a9d3ef020765acff19409c83236a1",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "90cbaee697ae8fceb1618490517a5a03e06bb58dda143484b8492eacb79e435b"
+  },
+  {
+   "dst": "tests/test_pid_balance.py",
+   "src": "tests/pid_advisor/test_pid_balance.py",
+   "src_sha256": "7cec1ccfd3368a76221675d2a9e6c85d3b4066529cc01c761e07f0898f7d3110",
+   "dst_sha256": "b6857f80c3cc5eb77d111076f9fb41649c09978cae3bd16ff3455c42c420b6d0",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "70998347ad7da56485dca21dbb77f27456a14a9ead4a7033efc547863ce79402"
+  },
+  {
+   "dst": "tests/test_pid_metrics.py",
+   "src": "tests/pid_advisor/test_pid_metrics.py",
+   "src_sha256": "c2bb4954075b6027f4c59150852bde6728115ac726e2217c30c0e110d9f8abe6",
+   "dst_sha256": "1e9ba6015782698eebc10d8e02119f5dff1de97eb3579eb09984486891f0f5ef",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "8f5b9404320e731018096266026221f39ebb240eba5f126712223f667e3f7d32"
+  },
+  {
+   "dst": "tests/test_pid_offline_guard.py",
+   "src": "tests/pid_advisor/test_pid_offline_guard.py",
+   "src_sha256": "32226a835c89c5169dc693e966fa4dc00e6f7fae1beb323326de71ae0eb68c61",
+   "dst_sha256": "4ea30e40adabfeeadbb2d0038500012a160054972d754cc7bc097f73e1495453",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "9e3ec37cc52a943240222c74674faf5fe7a28447d209aef3c99f99eabb70715c"
+  },
+  {
+   "dst": "tests/test_pid_paramfile.py",
+   "src": "tests/pid_advisor/test_pid_paramfile.py",
+   "src_sha256": "22b55c0f1591ef3b1149ed4ea17d4df7ad7fcb04260b2dd26822bce3b5ff3d7d",
+   "dst_sha256": "d60097966b031c668f5e6d45595e94e524a4a89abfd8c7893118f3da0f0fd6bb",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "d3fe52223df6db4c794298f5b7041c80f4ff840d5e401ecbc72c90de482dd6c0"
+  },
+  {
+   "dst": "tests/test_pid_pipeline.py",
+   "src": "tests/pid_advisor/test_pid_pipeline.py",
+   "src_sha256": "a1291732ad9ba54db2d77547b098aa7af4743a15539129b0f1301cf24db355bd",
+   "dst_sha256": "0f827f97e2873702959b0c747b7f9e304735ceb7b8587e666bb904dcd0e124c7",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "1f9cea7cff6d7fda3572d81cc489ce73f1d853076b403aecd0a42248e78f0a96"
+  },
+  {
+   "dst": "tests/test_pid_yawloop.py",
+   "src": "tests/pid_advisor/test_yawloop.py",
+   "src_sha256": "8a925eb8bd440ef977ac2d1e713d3aa03650e19721507602e92484d63335c8aa",
+   "dst_sha256": "e49701a39a21815979ac4d34c489b5545888f6615c35cfd8558f46e0fbce7566",
+   "transform": "rewrite",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "7a6d4a7d92aa91d0b0fc95997542f8548575ff6c4472fe9fa65bbb200422bd25"
+  },
+  {
+   "dst": "var/pid_advisor/flights/20261026_hero_01/raw/2026-10-26 15-32-54.bin",
+   "src": "var/pid_advisor/flights/20261026_hero_01/raw/2026-10-26 15-32-54.bin",
+   "src_sha256": "d1d9c093abce994671012560a474f4dd9b5021d359320c3c34c3892d2458da52",
+   "dst_sha256": "d1d9c093abce994671012560a474f4dd9b5021d359320c3c34c3892d2458da52",
+   "transform": "copy"
+  },
+  {
+   "dst": "var/pid_advisor/flights/20261026_hero_01/raw/hero.param",
+   "src": "var/pid_advisor/flights/20261026_hero_01/raw/hero.param",
+   "src_sha256": "a83fdc08ecabd6f28a69cfc1675252c34e3d7b23239172c1dbfa6e44dbb76639",
+   "dst_sha256": "a83fdc08ecabd6f28a69cfc1675252c34e3d7b23239172c1dbfa6e44dbb76639",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/aircraft/vendor/Hero_VTOL_V4.6.3.param",
+   "src": "aeroplan-studio/runs/artifacts/AIRFRAME_PARAMS/vendor/Hero_VTOL_V4.6.3.param（唯讀複製）",
+   "src_sha256": "ff346bca70e84ccd6e4f3967b60390b9390c33b9584a7ac2bed99ad816fc87f6",
+   "dst_sha256": "ff346bca70e84ccd6e4f3967b60390b9390c33b9584a7ac2bed99ad816fc87f6",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/aircraft/vendor/Pioneer_VTOL_V4.6.3.param",
+   "src": "aeroplan-studio/runs/artifacts/AIRFRAME_PARAMS/vendor/Pioneer_VTOL_V4.6.3.param（唯讀複製）",
+   "src_sha256": "f3098af9d8623420d82871227d9d310b934848bb935e485c9c196fbcb6995c7f",
+   "dst_sha256": "f3098af9d8623420d82871227d9d310b934848bb935e485c9c196fbcb6995c7f",
+   "transform": "copy"
+  },
+  {
+   "dst": "pid_advisor/PORTING.md",
+   "src": "（新寫，非來源專案檔案）",
+   "src_sha256": "",
+   "dst_sha256": "36e4d6532b885db9c0369b0d9f48b858694c19b1a7a3d424bb06e329833c297f",
+   "transform": "new",
+   "note": "移植後新寫",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "9c8f0c83b53afaa6f22ebb96f88a7f0f2a9fb7615224cadc29df4c236f9c0097"
+  },
+  {
+   "dst": "docs/HANDOFF_pid_advisor_zh.md",
+   "src": "（新寫，非來源專案檔案）",
+   "src_sha256": "",
+   "dst_sha256": "2162faf269689749e93472b74c98e5de52b8a05408b1fc25b8128f80c606e12d",
+   "transform": "new",
+   "note": "移植後新寫（交接文件）",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "c51bd47979fdbbddb806c4a97b9576c124eecaacf22ab5c5250cc9369259dacb"
+  },
+  {
+   "dst": "tests/pid_guard.py",
+   "src": "（新寫，非來源專案檔案）",
+   "src_sha256": "",
+   "dst_sha256": "66ab2a6f17c368fd5d8b212bba0752f94418813f215e1f49c0e07b40a25fb104",
+   "transform": "new",
+   "note": "審查後新寫（共用硬體攔截）",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "45c606307780b24d36717ee654a9f2025382473f20533a5979fc18a1848e1b89"
+  }
+ ],
+ "note": "dst_sha256 是 2026-10-28 審查後的現況；post_port_edit=true 的檔在移植腳本跑完之後又改過（修匯入殘留、重寫離線守門測試、重新產生 param_renames.json、審查後的高度更正與其他修正…），dst_sha256_at_port 是剛移植完的雜湊；src_sha256 是移植當時來源檔的雜湊，來源專案的副本之後有些被改過，所以不一定還相等。"
+}

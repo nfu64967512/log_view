@@ -1,0 +1,87 @@
+# Hero 實機資料（2026-10-27）。只放「使用者提供的 Log 與參數檔直接證實」的欄位（confirmed: true）；
+# 手冊與專案紀錄來的、還沒經使用者確認的值留在 hero.candidate.yaml，這裡維持 null。
+# 證據檔：var/pid_advisor/flights/20261026_hero_01/raw/
+#   2026-10-26 15-32-54.bin  sha256 d1d9c093abce994671012560a474f4dd9b5021d359320c3c34c3892d2458da52
+#   hero.param               sha256 a83fdc08ecabd6f28a69cfc1675252c34e3d7b23239172c1dbfa6e44dbb76639
+schema: 1
+profile_id: hero_001
+aircraft_name: Hero（逆行者 PNP）
+updated: 2026-10-28
+confirmed_by_user: false   # 整份還沒經使用者逐欄確認；下面的 confirmed: true 只表示「Log／參數檔直接證實」或「使用者提供了規格圖（lift_motor、lift_propeller）」，不是實測
+
+configuration:
+  value: "QuadPlane 4+1：Q_FRAME_CLASS 1（Quad）、Q_FRAME_TYPE 1（X）、Q_TILT_ENABLE 0、Q_TAILSIT_ENABLE 0（Log 開機訊息「QuadPlane Frame: QUAD/X」）；升力馬達 SERVO9–12＝Motor1–4（RCOU.C9–C12）；前推 SERVO3_FUNCTION 70；V 尾（SERVO2_FUNCTION 79、SERVO4_FUNCTION 80）"
+  source: "hero.param；Log MSG"
+  confirmed: true
+firmware_version:
+  value: "ArduPlane V4.6.3（stable）"
+  source: "Log VER／開機訊息 2026-10-26 15:32"
+  confirmed: true
+firmware_hash:
+  value: "3fc7011a"
+  source: "Log VER（GH）"
+  confirmed: true
+flight_controller:
+  value: "Cube Orange+（CubeOrangePlus，APJ board id 1063）；GPS 為 DroneCAN（GPS1_TYPE 9、DroneCAN1-125）；遙控接收 SBUS；AHRS_EKF_TYPE 3"
+  source: "Log MSG「CubeOrangePlus 00340028 30345102 30393834」、hero.param"
+  confirmed: true   # 注意：專案紀錄裡 Hero 的 HIL 板是 CubeBlack，與這架實機的飛控不同
+takeoff_mass_kg:
+  value: "小於約 7 kg（使用者概略說明，沒有實測數字）"
+  source: "使用者 2026-10-27 對話：「起飛重量大概小於七公斤」；專案紀錄有 6.65／7.0 kg 兩組，仍未實測。HERO-B1 前請稱重並記下"
+  confirmed: false   # 只有上限的概略值；調參用的重量要實測
+cg_description:
+  value: null
+  source: "手冊：機翼翼根塑料件下凸起處（廠商建議位置）；實機重心未量測"
+  confirmed: false
+wing_span_m:
+  value: 2.18
+  source: "手冊（見 hero.candidate.yaml）"
+  confirmed: false
+lift_motor:
+  value: "M4112 KV460（12N14P、49.8×27 mm、177 g、6S 額定、最大拉力 4100 g、最大扭矩 1.2 N·m、最大電流 39 A、建議電調 50 A；規格圖標示的建議槳是 1550 碳纖槳）"
+  source: "使用者 2026-10-27 貼的馬達規格圖（未存進 repo，廠商資料）；解決手冊 M4112／電裝圖 5008 的矛盾，以使用者為準"
+  confirmed: true   # 使用者提供；沒有拆機實測
+lift_propeller:
+  value: "1550 全碳纖維正反槳，長度 15 吋（中心孔 4 mm、兩側小孔 3 mm、孔距 12 mm）；正槳＋反槳各一對裝法"
+  source: "使用者 2026-10-27 貼的槳規格圖（未存進 repo，廠商資料）；與手冊的 15 吋一致"
+  confirmed: true   # 使用者提供；沒有拆機實測
+motor_tilt:
+  value: "後面（兩顆）升力馬達往外偏移約 2°（使用者說明）；方向（從機尾看是否上端外張）、前兩顆有沒有傾、左右是否同為 2°、怎麼量的、10-26 那次飛行時就有還是之後才加，都還沒確認"
+  source: "使用者 2026-10-27 對話"
+  confirmed: false   # 定性說明；沒有量測值。官方 Step 8：大型 QuadPlane 常刻意傾斜馬達幾度增加航向權限，X 型向外傾
+flight_conditions_20261026:
+  value: "風況平穩（使用者說明；沒有風速數字，EKF 風估測全程 0 所以 Log 看不出）"
+  source: "使用者 2026-10-27 對話（回答第二份報告 §7 第 3 題）"
+  confirmed: false   # 定性說明，沒有量測
+forward_motor:
+  value: null
+  source: "手冊 X3520 KV500；前推槳 15／16 吋矛盾"
+  confirmed: false
+battery:
+  value: "6S 22000 mAh（電裝圖）；BATT_MONITOR 0（沒有電池監控、Log 沒有電壓）"
+  source: "電裝圖（未確認）；hero.param（BATT_MONITOR）"
+  confirmed: false
+esc_protocol:
+  value: "Normal PWM：Q_M_PWM_TYPE 0、Q_M_PWM_MIN 1000／MAX 2000、Q_RC_SPEED 490；沒有 DShot／BLHeli 設定"
+  source: "hero.param"
+  confirmed: true
+rpm_telemetry:
+  value: "沒有：RPM1_TYPE 0、Log 沒有 ESC／RPM message、INS_HNTCH_ENABLE 0、INS_LOG_BAT_MASK 0（沒有 batch sampler 資料）"
+  source: "hero.param；Log 普查"
+  confirmed: true
+airspeed_sensor:
+  value: "有：ARSPD_TYPE 1、ARSPD_USE 1、ARSPD_BUS 1；Log 有 ARSP（懸停時讀約 3 m/s＝旋翼下洗氣流）"
+  source: "hero.param；Log"
+  confirmed: true
+payload:
+  value: null
+  source: "未提供"
+  confirmed: false
+known_issues:
+  value:
+    - "懸停時機頭一直轉來轉去（yaw 擺動）——使用者 2026-10-27 回報的主要異常。2026-10-26 Log：0.195–0.244 Hz（週期 4.1–5.1 s）的輕阻尼振鈴（近地段；飛行 2 爬升到約 10.5 m，≥ 3 m 段也有 0.195 Hz 的窄帶振盪，阻尼在那段沒量準）（窄帶功率 67–76%，合併 ζ≈0.18），QSTABILIZE／QHOVER／QLOITER、兩次飛行都有；飛手桿脈衝量到 yaw 速率內環一階時間常數約 2.2 s（頻寬約 0.45 1/s），外環有效增益 2.8–3.8 1/s。最佳解釋：內外環不匹配（假說 H1，簡化模型，非證實）。見 reports/20261027_hero_02_yaw_hunting.md；變更提案草案 reports/20261027_hero_CP01_draft.md（未批准）。第一次報告的『yaw 延遲約 1 s』已撤回（運動學假象）"
+    - "2026-10-26 Log：roll／pitch／yaw I 項長期偏離零（約 −0.15／−0.19／−0.09），四顆升力馬達懸停輸出最大差約 270 µs（M4 後右最高）——觀察，原因未判定（重心／馬達／槳／ESC／安裝角都可能）"
+    - "hero.param 的 rate 增益、加速度限制與 Q_A_SLEW_YAW 等等於 4.6.3 韌體預設，與原廠檔 Hero_VTOL_V4.6.3.param 有 40 項不同"
+    - "ARMING_CHECK 0（所有解鎖前檢查關閉）、Q_ASSIST_SPEED 0、BATT_MONITOR 0、THR_FAILSAFE／FS_GCS_ENABL／FS_SHORT_ACTN／FS_LONG_ACTN／FENCE_ENABLE 皆 0（FS_EKF_THRESH 是 0.8，EKF 失效保護有開）（原廠檔：ARMING_CHECK 1、Q_ASSIST_SPEED 14）——使用者的設定，待使用者決定"
+  source: "Log 與 hero.param 分析；見報告"
+  confirmed: false

@@ -1,0 +1,346 @@
+{
+ "stats": {
+  "quotes_counted": 21,
+  "pass": 21,
+  "fail": 0,
+  "short": 2,
+  "attribution_mismatch": 0
+ },
+ "quote_checks": [
+  {
+   "i": 0,
+   "quote": "You should check the amount of thrust being used to maintain yaw by looking at the RATE YOut value in your hover logs.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 1,
+   "quote": "If it is over 10% (a value of 0.1) when hovering in no wind with no pilot input,then you have a problem with yaw asymmetry that should be fixed.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 2,
+   "quote": "for an X frame type ( Q_FRAME_TYPE = 1), the motors should be tilted outwards. For an H frame ( Q_FRAME_TYPE = 3) they should be tilted inwards.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 3,
+   "quote": "Fixing yaw asymmetry can involve mechanical improvements such as stiffening the airframe to resist twisting, making sure prop flow is unobstructed by the wings on TVBS frames,or correcting/adjusting motor tilt angles",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 4,
+   "quote": "Some QuadPlanes will benefit from being setup as H frames instead of X frames. Which works best depends on the way the motor mounts twist when under thrust.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    3
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 5,
+   "quote": "QAUTOTUNE Mode (no longer the recommended method, and is not compiled into most firmware).",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    4
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 6,
+   "quote": "The advantage over QAUTOTUNE is that QUICKTUNE is safer because the vehicle does not need to move or twitch and QAUTOTUNE can occasionally result in instablity. Therefore QAUTOTUNE is not longer recommended for use, except by experts.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 7,
+   "quote": "Most QuadPlanes need some manual tuning of roll and pitch before they can handle an autotune. If you jump straight to an autotune then your aircraft may become unstable enough to crash.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    6
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 8,
+   "quote": "If the aircraft appears stable enough to attempt autotuning and you have sufficient battery to last through an autotuning session then you can autotune using one of two methods:",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    4
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 9,
+   "quote": "be sure that you have prepared the vehicle for tuning by setting up parameters discussed here: Tuning Process Instructions Steps 1 to 11 and then use this mechanism in Step 12.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    7
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 10,
+   "quote": "If you do not have enough battery for at least 8 minutes of vertical flight then QAUTOTUNE is not recommended.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    8
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 11,
+   "quote": "You should use QAUTOTUNE on one axis at a time (setting Q_AUTOTUNE_AXES for the axis you want to tune).",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    8
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 12,
+   "quote": "The script attempts to automatically tune the P/I and D gain of each axis enabled for tuning when an two or three position RC switch, whose RCx_OPTION is “181”, is moved to the “tune” position.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 13,
+   "quote": "Set QWIK_AXES to which axes (Roll/Pitch/Yaw).",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    9
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 14,
+   "quote": "Arm and takeoff in QLOITER mode and climb to a height of about 3m",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    10
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 15,
+   "quote": "位置、等待 `QWIK_AUTO_SAVE` 超時，或點擊地面站（MP）Aux Function 的",
+   "level": "short",
+   "alnum": 25
+  },
+  {
+   "i": 16,
+   "quote": "Once the tune has completed accept the new gains by moving the RC aux switch to the “save” position, wait for the QWIK_AUTO_SAVE timeout, OR push MP's Aux Function's “High” button",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    10
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 17,
+   "quote": "If it is a two position switch set QWIK_OPTIONS bit 0 to “1”, and you probably want to set the QWIK_AUTO_SAVE parameter to autosave the tune once completed.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    9
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 18,
+   "quote": "It will, by default, also adjust some PID loop filter values based on the INS_GYRO_FILTER setting.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 19,
+   "quote": "）或按 MP 的 Aux Function",
+   "level": "short",
+   "alnum": 13
+  },
+  {
+   "i": 20,
+   "quote": "With a two position switch, “high” is the “tune” position, and “low” stops/reverts tuning.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    9
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 21,
+   "quote": "If necessary reposition the vehicle using the RC transmitter. This will temporarily pause tuning.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    10
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 22,
+   "quote": "If the vehicle begins oscillating violently you can cancel the tune by moving the RC switch to the low position OR push MP's Aux Function's “Low” button. If the vehicle rocks or pitches more than QWIK_ANGLE_MAX the tune will automatically abort.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    10
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  }
+ ]
+}

@@ -1,0 +1,554 @@
+{
+ "file": "output\\00000124.BIN",
+ "sha256": "23817f07b8dfe28e359d31efa581af415b6d055b4bc6d2557441b41eaca012f9",
+ "firmware": "ArduCopter V4.6.1 (57591cb8)",
+ "firmware_verified": false,
+ "time_span_s": [
+  8.124047,
+  1297.979041
+ ],
+ "config": {
+  "hover_min_s": 5.0,
+  "hover_rate_rms_dps": 10.0,
+  "hover_climb_mps": 0.5,
+  "hover_min_thr_frac": 0.7,
+  "maneuver_des_dps": 15.0,
+  "maneuver_merge_s": 1.0,
+  "maneuver_min_s": 0.3,
+  "volt_sag_v": 1.0,
+  "ekf_test_ratio": 1.0,
+  "limit_min_s": 0.2
+ },
+ "segments": [
+  {
+   "kind": "mode",
+   "start_s": 8.239488999999999,
+   "end_s": 8.301879999999999,
+   "detail": {
+    "num": 0,
+    "name": "MANUAL?（非 ArduPlane，編號對照不適用）",
+    "reason": 26,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 0.06239099999999986
+  },
+  {
+   "kind": "mode",
+   "start_s": 8.301879999999999,
+   "end_s": 343.40015999999997,
+   "detail": {
+    "num": 5,
+    "name": "FBWA?（非 ArduPlane，編號對照不適用）",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 335.09828
+  },
+  {
+   "kind": "armed",
+   "start_s": 343.399944,
+   "end_s": 627.299838,
+   "detail": {},
+   "fields": [
+    "ARM.ArmState"
+   ],
+   "duration_s": 283.899894
+  },
+  {
+   "kind": "mode",
+   "start_s": 343.40015999999997,
+   "end_s": 881.3001429999999,
+   "detail": {
+    "num": 5,
+    "name": "FBWA?（非 ArduPlane，編號對照不適用）",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 537.899983
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 343.476547,
+   "end_s": 345.39903899999996,
+   "detail": {
+    "peak_des_dps": 119.99772644042969
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 1.922491999999977
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 348.49992599999996,
+   "end_s": 348.999977,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 3.6446151733398438,
+    "min_v": 46.745277404785156,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 0.5000510000000418
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 349.199883,
+   "end_s": 350.999849,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 2.107107162475586,
+    "min_v": 48.20207977294922,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 1.7999659999999835
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 616.9840389999999,
+   "end_s": 618.5415399999999,
+   "detail": {
+    "peak_des_dps": 26.026201248168945
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 1.557501000000002
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 623.736538,
+   "end_s": 624.286538,
+   "detail": {
+    "peak_des_dps": 35.02389144897461
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 0.5499999999999545
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 624.919041,
+   "end_s": 625.854039,
+   "detail": {
+    "peak_des_dps": 119.9949722290039
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 0.9349979999999505
+  },
+  {
+   "kind": "ekf_test_ratio_high",
+   "start_s": 760.741668,
+   "end_s": 761.301693,
+   "detail": {
+    "core": 0,
+    "max_ratio": 2.33,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "XKF4.SV",
+    "XKF4.SP",
+    "XKF4.SH",
+    "XKF4.SM"
+   ],
+   "duration_s": 0.560024999999996
+  },
+  {
+   "kind": "ekf_test_ratio_high",
+   "start_s": 761.74168,
+   "end_s": 782.101688,
+   "detail": {
+    "core": 0,
+    "max_ratio": 3.27,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "XKF4.SV",
+    "XKF4.SP",
+    "XKF4.SH",
+    "XKF4.SM"
+   ],
+   "duration_s": 20.360007999999993
+  },
+  {
+   "kind": "armed",
+   "start_s": 881.299982,
+   "end_s": 1270.284653,
+   "detail": {},
+   "fields": [
+    "ARM.ArmState"
+   ],
+   "duration_s": 388.98467099999993
+  },
+  {
+   "kind": "mode",
+   "start_s": 881.3001429999999,
+   "end_s": 1297.979041,
+   "detail": {
+    "num": 5,
+    "name": "FBWA?（非 ArduPlane，編號對照不適用）",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 416.6788980000001
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 881.376541,
+   "end_s": 883.299039,
+   "detail": {
+    "peak_des_dps": 119.99568176269531
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 1.9224980000000187
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 886.899994,
+   "end_s": 887.399951,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 3.8140392303466797,
+    "min_v": 45.360252380371094,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 0.4999569999999949
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 887.5998529999999,
+   "end_s": 889.2999599999999,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 2.2325820922851562,
+    "min_v": 46.805519104003906,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 1.7001070000000027
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 898.439038,
+   "end_s": 899.2065389999999,
+   "detail": {
+    "peak_des_dps": 36.89472579956055
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.7675009999999247
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 1056.2565379999999,
+   "end_s": 1057.184039,
+   "detail": {
+    "peak_des_dps": 21.02383804321289
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 0.9275010000001203
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 1060.614038,
+   "end_s": 1062.696538,
+   "detail": {
+    "peak_des_dps": 80.3482666015625
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 2.082499999999982
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 1065.4965399999999,
+   "end_s": 1068.8515419999999,
+   "detail": {
+    "peak_des_dps": 58.88772964477539
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 3.355002000000013
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 1129.629041,
+   "end_s": 1130.494038,
+   "detail": {
+    "peak_des_dps": 31.47637176513672
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.8649970000001304
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 1138.814038,
+   "end_s": 1139.126538,
+   "detail": {
+    "peak_des_dps": 20.117374420166016
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.3125
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 1160.6215379999999,
+   "end_s": 1160.9490389999999,
+   "detail": {
+    "peak_des_dps": 24.06886863708496
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 0.32750099999998383
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 1263.394039,
+   "end_s": 1297.979041,
+   "detail": {
+    "peak_des_dps": 270.698974609375
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 34.58500200000003
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 1264.026539,
+   "end_s": 1297.979041,
+   "detail": {
+    "peak_des_dps": 251.50146484375
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 33.952502000000095
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 1265.87404,
+   "end_s": 1270.4115379999998,
+   "detail": {
+    "peak_des_dps": 186.4887237548828
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 4.537497999999914
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 1267.4999109999999,
+   "end_s": 1267.699897,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 3.6405410766601562,
+    "min_v": 42.37725067138672,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 0.19998600000008082
+  },
+  {
+   "kind": "ekf_test_ratio_high",
+   "start_s": 1267.861643,
+   "end_s": 1267.941673,
+   "detail": {
+    "core": 0,
+    "max_ratio": 1.1300000000000001,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "XKF4.SV",
+    "XKF4.SP",
+    "XKF4.SH",
+    "XKF4.SM"
+   ],
+   "duration_s": 0.08003000000007887
+  },
+  {
+   "kind": "vibe_clip_increase",
+   "start_s": 1267.900306,
+   "end_s": 1267.900306,
+   "detail": {
+    "imu": 0,
+    "clip_total": 12,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "VIBE.Clip"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "vibe_clip_increase",
+   "start_s": 1267.900306,
+   "end_s": 1267.900306,
+   "detail": {
+    "imu": 1,
+    "clip_total": 12,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "VIBE.Clip"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "vibe_clip_increase",
+   "start_s": 1267.900306,
+   "end_s": 1267.900306,
+   "detail": {
+    "imu": 2,
+    "clip_total": 1,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "VIBE.Clip"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "ekf_test_ratio_high",
+   "start_s": 1268.061663,
+   "end_s": 1270.341655,
+   "detail": {
+    "core": 0,
+    "max_ratio": 3.4,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "XKF4.SV",
+    "XKF4.SP",
+    "XKF4.SH",
+    "XKF4.SM"
+   ],
+   "duration_s": 2.279991999999993
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 1268.0997889999999,
+   "end_s": 1268.0997889999999,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 1.3271598815917969,
+    "min_v": 44.69063186645508,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 1268.499809,
+   "end_s": 1268.499809,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 1.3584747314453125,
+    "min_v": 44.65931701660156,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 1268.999789,
+   "end_s": 1269.499846,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 1.6243400573730469,
+    "min_v": 44.16191101074219,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 0.5000569999999698
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 1270.299841,
+   "end_s": 1270.299841,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 1.1607170104980469,
+    "min_v": 44.27543258666992,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 1297.5998049999998,
+   "end_s": 1297.899791,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 26.376789093017578,
+    "min_v": 21.149349212646484,
+    "in_flight": "未知（沒有 STAT.isFlying）"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 0.29998600000021725
+  }
+ ],
+ "limitations": [
+  "沒有 STAT.isFlying：離地／落地只能從高度推估，本版未做",
+  "沒有 QTUN.CRt：懸停判斷沒有用爬升率",
+  "沒有 QTUN.ThO／ThH：懸停判斷沒有用油門，地面怠速可能被當成懸停"
+ ],
+ "unchanged_after_read": true
+}

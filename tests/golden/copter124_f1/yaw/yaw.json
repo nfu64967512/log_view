@@ -1,0 +1,397 @@
+{
+ "file": "output\\00000124.BIN",
+ "sha256": "23817f07b8dfe28e359d31efa581af415b6d055b4bc6d2557441b41eaca012f9",
+ "firmware": "ArduCopter V4.6.1 (57591cb8)",
+ "firmware_verified": false,
+ "params_used": {
+  "Q_A_RAT_YAW_P": null,
+  "Q_A_ANG_YAW_P": null,
+  "Q_A_RAT_YAW_I": null,
+  "Q_A_RAT_YAW_FF": null
+ },
+ "constants": {
+  "dt_s": 0.005,
+  "min_window_s": 15.0,
+  "ring_band_hz": [
+   0.08,
+   1.5
+  ],
+  "min_cycles": 6.0,
+  "min_cycles_pooled": 20.0,
+  "min_band_frac": 0.35,
+  "hover_thr_frac": 0.7,
+  "edge_margin_s": [
+   4.0,
+   2.0
+  ],
+  "pulse_min_dev_us": 80.0,
+  "pulse_min_r2": 0.5,
+  "note": "MIN_*、HOVER_THR_FRAC、EDGE_MARGIN_S、PULSE_* 是報告提示值或找區段用的設定，沒有文獻依據"
+ },
+ "windows": [
+  {
+   "label": "FBWA（VTOL 段 1）",
+   "t0": 8.301879999999999,
+   "t1": 343.40015999999997,
+   "duration_s": 335.1,
+   "trim_note": "沒有 QTUN：沒修掉起飛前的地面怠速與降落尾段",
+   "window_before_trim": [
+    8.301879999999999,
+    343.40015999999997
+   ],
+   "yaw_stick": {
+    "channel": "RCIN.C4",
+    "median_us": 1513.0,
+    "deadzone_us": 20.0,
+    "active_frac": 0.016144434497165027
+   },
+   "error": {
+    "mean_deg": -6.306654778460292e-09,
+    "std_deg": 4.143089987220234e-06,
+    "ptp_deg": 3.924865706039782e-05,
+    "p1_deg": -7.62939453125e-06,
+    "p99_deg": 7.62939453125e-06
+   },
+   "heading_target": {
+    "desyaw_std_deg": 6.402827167707135
+   },
+   "ringing": {
+    "f_hz": 0.1708984375,
+    "band_power_frac": 0.11323158027849733,
+    "freq_resolution_hz": 0.05,
+    "period_s": 5.851428571428571,
+    "cycles_in_window": 57.26806640625001,
+    "error_band_rms_deg": 5.193516633932124e-07,
+    "single_tone": false,
+    "acf": {
+     "zeta": null,
+     "valley": -0.07105759326659973,
+     "valley_lag_s": 4.62,
+     "reason": "負谷之後沒有可用的正峰（衰減太快或資料太短）",
+     "reliable": true
+    }
+   },
+   "outer_loop": {
+    "effective_gain": {
+     "gain": 23086.77064246803,
+     "band_hz": [
+      0.05,
+      0.3
+     ]
+    },
+    "param_K": null
+   },
+   "quadrature": {
+    "stick_free_frac": 0.9704267382870785,
+    "lag_s": 0.3649999999997977,
+    "corr": 0.03985501500627221,
+    "reliable": false,
+    "quarter_period_s": 1.4628571428571429,
+    "matches_quarter_period": false,
+    "meaning": "matches＝True：YDes→Y 的延遲≈擺動週期 1/4，是外環運動學造成的，不含內迴圈資訊（容許 ±30%，提示用）"
+   },
+   "authority": {
+    "bias_note": "閉迴路估計，合成測試偏低 5–30%；真值可能更高",
+    "regression": {
+     "k_dps2": 49.902680501556844,
+     "corr": 0.06850362704238011
+    },
+    "k_used_dps2": 49.902680501556844
+   },
+   "cascade": {
+    "error": "缺 P、外環增益或 k，不做模型比對"
+   },
+   "altitude": {
+    "median_m": 0.7437460422515869,
+    "p90_m": 0.8182301878929138,
+    "min_m": -1.9876623153686523,
+    "max_m": 0.8790185451507568,
+    "range_m": 2.866680860519409,
+    "frac_above_split": 0.0,
+    "steady": false,
+    "source": "POS.RelHomeAlt"
+   }
+  },
+  {
+   "label": "FBWA（VTOL 段 1） #2",
+   "t0": 343.40015999999997,
+   "t1": 881.3001429999999,
+   "duration_s": 537.9,
+   "trim_note": "沒有 QTUN：沒修掉起飛前的地面怠速與降落尾段",
+   "window_before_trim": [
+    343.40015999999997,
+    881.3001429999999
+   ],
+   "yaw_stick": {
+    "channel": "RCIN.C4",
+    "median_us": 1511.0,
+    "deadzone_us": 20.0,
+    "active_frac": 0.011414761108012641
+   },
+   "error": {
+    "mean_deg": 0.05782533444032864,
+    "std_deg": 2.4423710218342904,
+    "ptp_deg": 88.51370293902714,
+    "p1_deg": -1.1953484380650767,
+    "p99_deg": 1.17305648611674
+   },
+   "heading_target": {
+    "desyaw_std_deg": 2.3658900913280405
+   },
+   "ringing": {
+    "f_hz": 0.1708984375,
+    "band_power_frac": 0.20481467493232527,
+    "freq_resolution_hz": 0.05,
+    "period_s": 5.851428571428571,
+    "cycles_in_window": 91.92626953125,
+    "error_band_rms_deg": 1.9093063181634393,
+    "single_tone": false,
+    "acf": {
+     "zeta": null,
+     "valley": -0.22063886600737945,
+     "valley_lag_s": 1.6500000000000001,
+     "reason": "負谷之後沒有可用的正峰（衰減太快或資料太短）",
+     "reliable": true
+    }
+   },
+   "outer_loop": {
+    "effective_gain": {
+     "gain": 4.30676460170314,
+     "band_hz": [
+      0.05,
+      0.3
+     ]
+    },
+    "param_K": null
+   },
+   "quadrature": {
+    "stick_free_frac": 0.9774307492098903,
+    "lag_s": 0.5250000000054911,
+    "corr": 0.35918257581364754,
+    "reliable": true,
+    "quarter_period_s": 1.4628571428571429,
+    "matches_quarter_period": false,
+    "meaning": "matches＝True：YDes→Y 的延遲≈擺動週期 1/4，是外環運動學造成的，不含內迴圈資訊（容許 ±30%，提示用）"
+   },
+   "authority": {
+    "bias_note": "閉迴路估計，合成測試偏低 5–30%；真值可能更高",
+    "regression": {
+     "k_dps2": 5.694302195611174,
+     "corr": 0.09846152475919027
+    },
+    "k_used_dps2": 5.694302195611174
+   },
+   "cascade": {
+    "error": "缺 P、外環增益或 k，不做模型比對"
+   },
+   "altitude": {
+    "median_m": 7.675220966339111,
+    "p90_m": 44.05458641052246,
+    "min_m": -0.3610433042049408,
+    "max_m": 44.14657211303711,
+    "range_m": 44.50761541724205,
+    "frac_above_split": 0.5201581027667984,
+    "steady": false,
+    "source": "POS.RelHomeAlt"
+   }
+  },
+  {
+   "label": "FBWA（VTOL 段 1） #3",
+   "t0": 881.3001429999999,
+   "t1": 1297.979041,
+   "duration_s": 416.68,
+   "trim_note": "沒有 QTUN：沒修掉起飛前的地面怠速與降落尾段",
+   "window_before_trim": [
+    881.3001429999999,
+    1297.979041
+   ],
+   "yaw_stick": {
+    "channel": "RCIN.C4",
+    "median_us": 1511.0,
+    "deadzone_us": 20.0,
+    "active_frac": 0.011915618700201594
+   },
+   "error": {
+    "mean_deg": 0.3401168144491346,
+    "std_deg": 9.867885374583475,
+    "ptp_deg": 158.8789120681945,
+    "p1_deg": -6.329849272151485,
+    "p99_deg": 30.244915503505702
+   },
+   "heading_target": {
+    "desyaw_std_deg": 20.927893816394967
+   },
+   "ringing": {
+    "f_hz": 0.146484375,
+    "band_power_frac": 0.4219826820641223,
+    "freq_resolution_hz": 0.05,
+    "period_s": 6.826666666666667,
+    "cycles_in_window": 61.037109375,
+    "error_band_rms_deg": 5.9946207033954755,
+    "single_tone": true,
+    "acf": {
+     "zeta": 0.4282567857575547,
+     "rho_at_period": 0.05090995831260928,
+     "period_from_acf_s": 7.45,
+     "valley": -0.49639634777866454,
+     "valley_lag_s": 2.86,
+     "method": "第一個負谷之後的第一個正峰 ρ；ζ = δ/√(4π²+δ²)，δ = −ln ρ（白雜訊激勵的二階系統）",
+     "reliable": true
+    }
+   },
+   "outer_loop": {
+    "effective_gain": {
+     "gain": 0.28220765053054486,
+     "band_hz": [
+      0.05,
+      0.3
+     ]
+    },
+    "param_K": null
+   },
+   "quadrature": {
+    "stick_free_frac": 0.9616492272247288,
+    "lag_s": 0.0,
+    "corr": 0.45651204073853746,
+    "reliable": true,
+    "quarter_period_s": 1.7066666666666668,
+    "matches_quarter_period": false,
+    "meaning": "matches＝True：YDes→Y 的延遲≈擺動週期 1/4，是外環運動學造成的，不含內迴圈資訊（容許 ±30%，提示用）"
+   },
+   "authority": {
+    "bias_note": "閉迴路估計，合成測試偏低 5–30%；真值可能更高",
+    "regression": {
+     "k_dps2": 82.2293372424444,
+     "corr": 0.26470435544328874
+    },
+    "cross_spectral": {
+     "k_dps2": 38.99837595792543,
+     "f_hz": 0.146484375,
+     "gain": 42.37164753073467,
+     "phase_deg": -121.30276851267217,
+     "coherence": 0.07406673677329643,
+     "phase_ok": true,
+     "note": "k = |Y/YOut|·ω；相位應接近 −90°（積分器）"
+    },
+    "k_used_dps2": 60.61385660018492
+   },
+   "cascade": {
+    "error": "缺 P、外環增益或 k，不做模型比對"
+   },
+   "altitude": {
+    "median_m": 41.8313045501709,
+    "p90_m": 41.89702186584473,
+    "min_m": -2.5965569019317627,
+    "max_m": 41.94778060913086,
+    "range_m": 44.54433751106262,
+    "frac_above_split": 0.9258684863523573,
+    "steady": false,
+    "source": "POS.RelHomeAlt"
+   }
+  }
+ ],
+ "pooled": {
+  "zeta": null,
+  "valley": -0.21349043248813088,
+  "valley_lag_s": 2.865,
+  "reason": "負谷之後沒有可用的正峰（衰減太快或資料太短）",
+  "n_windows": 3,
+  "total_s": 1289.68,
+  "cycles_total": null,
+  "reliable": false
+ },
+ "stick_pulses": {
+  "n_events": 7,
+  "n_used": 2,
+  "events": [
+   {
+    "t_on_s": 153.400352,
+    "peak_dev_us": 422.0,
+    "omega_r_1ps": 0.0500036314085099,
+    "tau_s": 19.9985475420854,
+    "r2": -7.583325580259942,
+    "ydes_swing_dps": 0.4132219944149256,
+    "alt_m": 0.79562908411026
+   },
+   {
+    "t_on_s": 341.300069,
+    "peak_dev_us": 422.0,
+    "omega_r_1ps": 0.0500036314085099,
+    "tau_s": 19.9985475420854,
+    "r2": -2274.4745133545416,
+    "ydes_swing_dps": 119.99481870001182,
+    "alt_m": 0.7379419803619385
+   },
+   {
+    "t_on_s": 625.0003889999999,
+    "peak_dev_us": -418.0,
+    "omega_r_1ps": 0.0500036314085099,
+    "tau_s": 19.9985475420854,
+    "r2": -2.832976656813204,
+    "ydes_swing_dps": 120.2519790828228,
+    "alt_m": -0.26378628611564636
+   },
+   {
+    "t_on_s": 879.2002709999999,
+    "peak_dev_us": 421.0,
+    "omega_r_1ps": 0.0500036314085099,
+    "tau_s": 19.9985475420854,
+    "r2": -3498.8518325756777,
+    "ydes_swing_dps": 119.98647628724575,
+    "alt_m": 0.04179356247186661
+   },
+   {
+    "t_on_s": 1060.900148,
+    "peak_dev_us": -117.0,
+    "omega_r_1ps": 2.1538446586764635,
+    "tau_s": 0.4642860365865473,
+    "r2": 0.9788665893411082,
+    "ydes_swing_dps": 114.2764892578125,
+    "alt_m": 41.83577346801758
+   },
+   {
+    "t_on_s": 1067.500112,
+    "peak_dev_us": 98.0,
+    "omega_r_1ps": 2.2152013403242927,
+    "tau_s": 0.45142623462551973,
+    "r2": 0.9915353516071282,
+    "ydes_swing_dps": 87.77887916564941,
+    "alt_m": 41.92405128479004
+   },
+   {
+    "t_on_s": 1265.9004029999999,
+    "peak_dev_us": 95.0,
+    "omega_r_1ps": 0.0500036314085099,
+    "tau_s": 19.9985475420854,
+    "r2": -0.03541413228471857,
+    "ydes_swing_dps": 319.12322998046875,
+    "alt_m": -0.1512344628572464
+   }
+  ],
+  "min_r2": 0.5,
+  "method": "每次脈衝窗口（起點前 0.3 s～後 3.0 s）擬合 dY/dt = ω_r·(YDes − Y)，YDes 當輸入；R² 低於門檻的不採用（門檻是提示值）",
+  "omega_r_median_1ps": 2.184522999500378,
+  "omega_r_q25_1ps": 2.169183829088421,
+  "omega_r_q75_1ps": 2.1998621699123353,
+  "tau_median_s": 0.4577658373149241,
+  "by_altitude": {
+   "split_m": 3.0,
+   "note": "依脈衝時的離地高度分組；樣本數常常很少，只能當線索；爬升或下降中的脈衝也算在內",
+   "unassigned": 0,
+   "below": {
+    "n": 0,
+    "omega_r_median_1ps": null
+   },
+   "above": {
+    "n": 2,
+    "omega_r_median_1ps": 2.184522999500378
+   }
+  }
+ },
+ "segment_limitations": [
+  "沒有 STAT.isFlying：離地／落地只能從高度推估，本版未做",
+  "沒有 QTUN.CRt：懸停判斷沒有用爬升率",
+  "沒有 QTUN.ThO／ThH：懸停判斷沒有用油門，地面怠速可能被當成懸停"
+ ],
+ "unchanged_after_read": true
+}

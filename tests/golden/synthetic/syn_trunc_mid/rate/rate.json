@@ -1,0 +1,305 @@
+{
+ "file": "syn_trunc_mid.BIN",
+ "sha256": "d754e2a0f07c664464258479e0068e076dbcf4382d9cd3dc6612f250c37677ef",
+ "firmware": "ArduPlane V4.8.0-dev (874611aa)",
+ "firmware_verified": true,
+ "definitions": "docs/pid_advisor.md §9",
+ "params": {
+  "min_target_rms_dps": 3.0,
+  "step_min_jump_dps": 20.0,
+  "max_lag_s": 0.5
+ },
+ "windows": [
+  {
+   "label": "QSTABILIZE",
+   "t0": 15.0,
+   "t1": 39.4,
+   "duration_s": 24.4,
+   "sampling": {
+    "n": 4881,
+    "dt_median_s": 0.004999999999999005,
+    "rate_hz": 200.0000000000398,
+    "dt_p99_s": 0.005000000000002558,
+    "gaps": 0,
+    "non_monotonic": 0
+   },
+   "conditions": {
+    "bat_volt_mean": 49.93265306122449,
+    "bat_volt_min": 48.5,
+    "qtun_tho_mean": 0.4000000059604645,
+    "qtun_thh_mean": 0.3799999952316284,
+    "roll_target_rms_dps": 18.105294262040044,
+    "roll_target_main_hz": 0.49170251997551273,
+    "pitch_target_rms_dps": 0.0,
+    "pitch_target_main_hz": null,
+    "yaw_target_rms_dps": 0.0,
+    "yaw_target_main_hz": null
+   },
+   "attitude": {
+    "att_error_rms_deg": {
+     "roll": 0.3510517351095412,
+     "pitch": 0.3510517351095412,
+     "yaw": 9.295922047100074
+    },
+    "yaw_change_deg": {
+     "att_yaw": 12.199999809265137,
+     "att_desyaw": 0.0,
+     "integral_rate_y": -0.7586558785894888,
+     "integral_rate_ydes": 0.0
+    },
+    "att_rate_hz": 19.999999999999716
+   },
+   "axes": {
+    "roll": {
+     "fields": [
+      "RATE.RDes",
+      "RATE.R",
+      "RATE.ROut"
+     ],
+     "units": "deg/s（RATE 的 FMTU；874611a 原始碼 AC_AttitudeControl_Logging.cpp:33-47 以 RAD_TO_DEG 換算）",
+     "tracking": {
+      "n": 4881,
+      "rmse": 2.3356691332108213,
+      "mae": 1.6891421792624968,
+      "peak_abs_err": 5.0232415199279785,
+      "bias": 0.031016608174104923,
+      "target_rms": 18.105294262040044,
+      "actual_rms": 18.11355760807562,
+      "corr": 0.9916842400420525,
+      "rel_rmse": 0.12900475956957166
+     },
+     "lag": {
+      "lag_s": 0.03999999999999204,
+      "corr_at_lag": 0.9995452686464356,
+      "dt_s": 0.004999999999999005,
+      "chunks_used": 1,
+      "max_lag_s": 0.5,
+      "at_search_edge": false,
+      "reliable": true,
+      "min_corr_for_reliable": 0.3,
+      "method": "連續段線性內插到固定間隔、去平均、正規化互相關取峰值；正值＝實際落後目標",
+      "target_main_hz": 0.48828125,
+      "quarter_period_s": 0.512,
+      "near_quarter_period": false
+     },
+     "steps": "不適用（沒有偵測到乾淨階躍：連續操控不硬當 step response）",
+     "output": {
+      "field": "RATE.ROut",
+      "mean": 0.0,
+      "abs_percentiles": {
+       "p50": 0.0,
+       "p95": 0.09822872281074524,
+       "p99": 0.09995065629482269
+      },
+      "note": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。"
+     },
+     "bands": {
+      "edges_hz": [
+       0.05,
+       1.0,
+       3.0,
+       10.0,
+       30.0,
+       100.0
+      ],
+      "unit": "deg/s（Welch 功率譜在帶內積分的 RMS；只到取樣率一半，不是完整陀螺頻譜）",
+      "actual": [
+       19.157706646413658,
+       0.8454145284506117,
+       0.1659283102921278,
+       0.028005546554892357,
+       0.006857575133238598
+      ],
+      "target": [
+       19.194364815468738,
+       0.8277376164996099,
+       0.16255299843603893,
+       0.02750572681810129,
+       0.006407742209842751
+      ],
+      "error": [
+       2.451419264278287,
+       0.3115344971106947,
+       0.17033693720653795,
+       0.050607123427081194,
+       0.010269485152715913
+      ]
+     },
+     "pid": {
+      "n": 1221,
+      "rate_hz": 50.000000000001066,
+      "P_rms": 0.009999999776482582,
+      "I_rms": 0.0020000000949949026,
+      "D_rms": 0.0010000000474974513,
+      "FF_rms": 0.0,
+      "I_mean": 0.0020000000949949026,
+      "limit_frac": 0.04176904176904177,
+      "pd_sum_limit_frac": 0.0,
+      "reset_count": 0,
+      "flags_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）"
+     }
+    },
+    "pitch": {
+     "fields": [
+      "RATE.PDes",
+      "RATE.P",
+      "RATE.POut"
+     ],
+     "units": "deg/s（RATE 的 FMTU；874611a 原始碼 AC_AttitudeControl_Logging.cpp:33-47 以 RAD_TO_DEG 換算）",
+     "tracking": {
+      "n": 4881,
+      "rmse": 0.7100483529887587,
+      "mae": 0.6397505423803583,
+      "peak_abs_err": 1.0,
+      "bias": 0.031086083941384495,
+      "target_rms": 0.0,
+      "actual_rms": 0.7100483529887587,
+      "corr": null,
+      "rel_rmse": null
+     },
+     "lag": {
+      "lag_s": null,
+      "reason": "目標 RMS < 3.0 deg/s，延遲估計不穩定，不報"
+     },
+     "steps": "不適用（沒有偵測到乾淨階躍：連續操控不硬當 step response）",
+     "output": {
+      "field": "RATE.POut",
+      "mean": 0.0,
+      "abs_percentiles": {
+       "p50": 0.0,
+       "p95": 0.0,
+       "p99": 0.0
+      },
+      "note": null
+     },
+     "bands": {
+      "edges_hz": [
+       0.05,
+       1.0,
+       3.0,
+       10.0,
+       30.0,
+       100.0
+      ],
+      "unit": "deg/s（Welch 功率譜在帶內積分的 RMS；只到取樣率一半，不是完整陀螺頻譜）",
+      "actual": [
+       0.6415427882631966,
+       0.0021565271247412686,
+       0.00011688116023589582,
+       5.698666003657345e-06,
+       3.7019112359279776e-07
+      ],
+      "target": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "error": [
+       0.6415427882631966,
+       0.0021565271247412686,
+       0.00011688116023589582,
+       5.698666003657345e-06,
+       3.7019112359279776e-07
+      ]
+     },
+     "pid": {
+      "n": 1221,
+      "rate_hz": 50.000000000001066,
+      "P_rms": 0.009999999776482582,
+      "I_rms": 0.0020000000949949026,
+      "D_rms": 0.0010000000474974513,
+      "FF_rms": 0.0,
+      "I_mean": 0.0020000000949949026,
+      "limit_frac": 0.04176904176904177,
+      "pd_sum_limit_frac": 0.0,
+      "reset_count": 0,
+      "flags_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）"
+     }
+    },
+    "yaw": {
+     "fields": [
+      "RATE.YDes",
+      "RATE.Y",
+      "RATE.YOut"
+     ],
+     "units": "deg/s（RATE 的 FMTU；874611a 原始碼 AC_AttitudeControl_Logging.cpp:33-47 以 RAD_TO_DEG 換算）",
+     "tracking": {
+      "n": 4881,
+      "rmse": 0.7100483529887587,
+      "mae": 0.6397505423803583,
+      "peak_abs_err": 1.0,
+      "bias": 0.031086083941384495,
+      "target_rms": 0.0,
+      "actual_rms": 0.7100483529887587,
+      "corr": null,
+      "rel_rmse": null
+     },
+     "lag": {
+      "lag_s": null,
+      "reason": "目標 RMS < 3.0 deg/s，延遲估計不穩定，不報"
+     },
+     "steps": "不適用（沒有偵測到乾淨階躍：連續操控不硬當 step response）",
+     "output": {
+      "field": "RATE.YOut",
+      "mean": 0.0,
+      "abs_percentiles": {
+       "p50": 0.0,
+       "p95": 0.0,
+       "p99": 0.0
+      },
+      "note": null
+     },
+     "bands": {
+      "edges_hz": [
+       0.05,
+       1.0,
+       3.0,
+       10.0,
+       30.0,
+       100.0
+      ],
+      "unit": "deg/s（Welch 功率譜在帶內積分的 RMS；只到取樣率一半，不是完整陀螺頻譜）",
+      "actual": [
+       0.6415427882631966,
+       0.0021565271247412686,
+       0.00011688116023589582,
+       5.698666003657345e-06,
+       3.7019112359279776e-07
+      ],
+      "target": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "error": [
+       0.6415427882631966,
+       0.0021565271247412686,
+       0.00011688116023589582,
+       5.698666003657345e-06,
+       3.7019112359279776e-07
+      ]
+     },
+     "pid": {
+      "n": 1221,
+      "rate_hz": 50.000000000001066,
+      "P_rms": 0.009999999776482582,
+      "I_rms": 0.0020000000949949026,
+      "D_rms": 0.0010000000474974513,
+      "FF_rms": 0.0,
+      "I_mean": 0.0020000000949949026,
+      "limit_frac": 0.04176904176904177,
+      "pd_sum_limit_frac": 0.0,
+      "reset_count": 0,
+      "flags_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）"
+     }
+    }
+   }
+  }
+ ],
+ "segment_limitations": [],
+ "unchanged_after_read": true
+}

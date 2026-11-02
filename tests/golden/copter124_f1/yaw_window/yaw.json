@@ -1,0 +1,162 @@
+{
+ "file": "output\\00000124.BIN",
+ "sha256": "23817f07b8dfe28e359d31efa581af415b6d055b4bc6d2557441b41eaca012f9",
+ "firmware": "ArduCopter V4.6.1 (57591cb8)",
+ "firmware_verified": false,
+ "params_used": {
+  "Q_A_RAT_YAW_P": null,
+  "Q_A_ANG_YAW_P": null,
+  "Q_A_RAT_YAW_I": null,
+  "Q_A_RAT_YAW_FF": null
+ },
+ "constants": {
+  "dt_s": 0.005,
+  "min_window_s": 15.0,
+  "ring_band_hz": [
+   0.08,
+   1.5
+  ],
+  "min_cycles": 6.0,
+  "min_cycles_pooled": 20.0,
+  "min_band_frac": 0.35,
+  "hover_thr_frac": 0.7,
+  "edge_margin_s": [
+   4.0,
+   2.0
+  ],
+  "pulse_min_dev_us": 80.0,
+  "pulse_min_r2": 0.5,
+  "note": "MIN_*、HOVER_THR_FRAC、EDGE_MARGIN_S、PULSE_* 是報告提示值或找區段用的設定，沒有文獻依據"
+ },
+ "windows": [
+  {
+   "label": "指定區間",
+   "t0": 340.0,
+   "t1": 600.0,
+   "duration_s": 260.0,
+   "trim_note": null,
+   "window_before_trim": [
+    340.0,
+    600.0
+   ],
+   "yaw_stick": {
+    "channel": "RCIN.C4",
+    "median_us": 1511.0,
+    "deadzone_us": 20.0,
+    "active_frac": 0.01173076923076923
+   },
+   "error": {
+    "mean_deg": 0.18604999163583932,
+    "std_deg": 3.123919001888906,
+    "ptp_deg": 45.615336744781374,
+    "p1_deg": -1.4356237627323334,
+    "p99_deg": 1.4963545235465703
+   },
+   "heading_target": {
+    "desyaw_std_deg": 2.97019115868151
+   },
+   "ringing": {
+    "f_hz": 0.1708984375,
+    "band_power_frac": 0.4114111160872765,
+    "freq_resolution_hz": 0.05,
+    "period_s": 5.851428571428571,
+    "cycles_in_window": 44.43359375,
+    "error_band_rms_deg": 2.5007428937719554,
+    "single_tone": true,
+    "acf": {
+     "zeta": 0.4036233988896003,
+     "rho_at_period": 0.06254583526666847,
+     "period_from_acf_s": 6.37,
+     "valley": -0.36935622531673706,
+     "valley_lag_s": 1.7850000000000001,
+     "method": "第一個負谷之後的第一個正峰 ρ；ζ = δ/√(4π²+δ²)，δ = −ln ρ（白雜訊激勵的二階系統）",
+     "reliable": true
+    }
+   },
+   "outer_loop": {
+    "effective_gain": {
+     "gain": 2.101944057477387,
+     "band_hz": [
+      0.05,
+      0.3
+     ]
+    },
+    "param_K": null
+   },
+   "quadrature": {
+    "stick_free_frac": 0.9781153846153846,
+    "lag_s": 0.5249999999995225,
+    "corr": 0.3552460427077441,
+    "reliable": true,
+    "quarter_period_s": 1.4628571428571429,
+    "matches_quarter_period": false,
+    "meaning": "matches＝True：YDes→Y 的延遲≈擺動週期 1/4，是外環運動學造成的，不含內迴圈資訊（容許 ±30%，提示用）"
+   },
+   "authority": {
+    "bias_note": "閉迴路估計，合成測試偏低 5–30%；真值可能更高",
+    "regression": {
+     "k_dps2": 8.47105650374612,
+     "corr": 0.12376537921739257
+    },
+    "cross_spectral": {
+     "k_dps2": 18.629653280649432,
+     "f_hz": 0.1708984375,
+     "gain": 17.349493951362202,
+     "phase_deg": -94.71090739359317,
+     "coherence": 0.404527331206404,
+     "phase_ok": true,
+     "note": "k = |Y/YOut|·ω；相位應接近 −90°（積分器）"
+    },
+    "k_used_dps2": 13.550354892197776
+   },
+   "cascade": {
+    "error": "缺 P、外環增益或 k，不做模型比對"
+   },
+   "altitude": {
+    "median_m": 44.018070220947266,
+    "p90_m": 44.072061920166014,
+    "min_m": -0.0029087308794260025,
+    "max_m": 44.14657211303711,
+    "range_m": 44.149480843916535,
+    "frac_above_split": 0.9482145617560674,
+    "steady": false,
+    "source": "POS.RelHomeAlt"
+   }
+  }
+ ],
+ "pooled": {
+  "zeta": 0.40362339888949544,
+  "rho_at_period": 0.06254583526672232,
+  "period_from_acf_s": 6.37,
+  "valley": -0.36935622531649176,
+  "valley_lag_s": 1.7850000000000001,
+  "method": "第一個負谷之後的第一個正峰 ρ；ζ = δ/√(4π²+δ²)，δ = −ln ρ（白雜訊激勵的二階系統）",
+  "n_windows": 1,
+  "total_s": 260.0,
+  "cycles_total": 40.816326530612244,
+  "reliable": true
+ },
+ "stick_pulses": {
+  "n_events": 1,
+  "n_used": 0,
+  "events": [
+   {
+    "t_on_s": 341.300069,
+    "peak_dev_us": 424.0,
+    "omega_r_1ps": 0.0500036314085099,
+    "tau_s": 19.9985475420854,
+    "r2": -2274.4745133545416,
+    "ydes_swing_dps": 119.99481870001182,
+    "alt_m": 0.7379419803619385
+   }
+  ],
+  "min_r2": 0.5,
+  "method": "每次脈衝窗口（起點前 0.3 s～後 3.0 s）擬合 dY/dt = ω_r·(YDes − Y)，YDes 當輸入；R² 低於門檻的不採用（門檻是提示值）"
+ },
+ "segment_limitations": [
+  "沒有 STAT.isFlying：離地／落地只能從高度推估，本版未做",
+  "沒有 QTUN.CRt：懸停判斷沒有用爬升率",
+  "沒有 QTUN.ThO／ThH：懸停判斷沒有用油門，地面怠速可能被當成懸停"
+ ],
+ "unchanged_after_read": true
+}

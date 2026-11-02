@@ -1,0 +1,75 @@
+{
+ "turn": "P2",
+ "notebook_id": "66502048-873d-4890-abba-e36dab184d12",
+ "asked_at_utc": "2026-10-26T17:17:38+00:00",
+ "elapsed_s": 50.7,
+ "conversation_id_in": "722074e9-5f23-4ba8-a3b8-eccb13663242",
+ "source_scope_count": 194,
+ "question": "背景（本專案自己的整理，不是文獻）：我們主張 notch 濾波（Step 9）要放在 QHOVER 已經能穩定懸停、沒有振盪之後，roll／pitch 手調（Step 10）之前；收 notch 資料的那一趟要無桿量懸停一段時間，並把 INS_LOG_BAT_MASK 設成只記主 IMU；Step 10 開始前要確認 notch 已經設好，理由是濾波先調好，D 才調得到最好。陷波完成後再把陀螺低通 INS_GYRO_FILTER 往上推，是一位 ArduCopter 小機影片作者的步驟（那些影片不在筆記本裡），我們認為官方 QuadPlane 頁沒有這一步。沒有 ESC 轉速遙測時，我們認為油門型（throttle-based）陷波仍是官方支援的選項。\n\n問題二：\n(1) 來源對 notch 濾波在調參流程中的位置、前提條件、收資料的飛行方式與 log 設定怎麼寫？\n(2) 來源有沒有說「濾波要在 rate／D 細調之前完成」或類似的理由？原文是什麼？\n(3) 來源有沒有在 notch 設好之後再調高 INS_GYRO_FILTER（或其他低通）的步驟？\n(4) 對沒有 ESC 轉速遙測的 QuadPlane，來源建議用哪一種 notch 模式（油門型、FFT、ESC 遙測、RPM 感測器）？有沒有提到前推馬達的 ESC 轉速會影響平均轉速、或 QuadPlane 在 VTOL 模式與固定翼模式下陷波的差別？\n(5) 有沒有來源說 QuadPlane 的振盪可能從外觀看不出來、要靠 log 檢查？\n\n【逐字】的原文請保留來源本來的英文，不要翻譯。\n\n回答規則：(1) 每一條意見都附上支撐它的來源標題與一句逐字原文，標【逐字】；(2) 沒有來源逐字支撐的意見標【推論】；(3) 來源沒有討論的就說「來源中沒有」，不要補；(4) 不要把我摘要裡的數字當成文獻內容引用；(5) 用繁體中文回答。",
+ "answer": "針對您提出的問題，以下依據筆記本內相關文獻來源進行逐一解答：\n\n---\n\n### (1) 來源對 notch 濾波在調參流程中的位置、前提條件、收資料的飛行方式與 log 設定怎麼寫？\n\n* **調參流程位置與前提條件**：\n  在官方 QuadPlane 調參指引中，notch 濾波基於 Step 9。其前提條件為 **QHOVER 模式已能無振盪穩定懸停**，且位置必須在 **Roll/Pitch 手動細調（Step 10）之前** [1, 2]。\n  * **來源標題**：`Tuning Process Instructions — Plane documentation` [1, 2]\n  * **【逐字】** \"After your have QHOVER flying without oscillations the next step is to get get a good notch filter setup to reduce noise to the VTOL PID controllers.\" [1]\n  * **【逐字】** \"Before starting the manual tune you should go back and check you have fully completed the steps above, and ensure you have a good notch filter setup to remove noise from the gyros.\" [2]\n\n* **收資料的飛行方式與 Log 設定**：\n  收資料時，需讓飛行器在無飛手桿量輸入的情況下**懸停 2 分鐘**，並將參數 **`INS_LOG_BAT_MASK` 設為 1** 以開啟 FFT 記錄 [3]。\n  * **來源標題**：`Tuning Process Instructions — Plane documentation` [3]\n  * **【逐字】** \"To get a notch filter setup you need to hover your QuadPlane for 2 minutes with no pilot input and with INS_LOG_BAT_MASK set to 1. This will enable FFT logging which will guide the correct setup of the notch filters.\" [3]\n\n---\n\n### (2) 來源有沒有說「濾波要在 rate／D 細調之前完成」或類似的理由？原文是什麼？\n\n**有。** 來源明確指出先將濾波優化好，是獲得最佳 D 項（D terms）增益與調校結果的前提 [4-6]。主要理由如下：\n\n1. **先優化濾波才能獲得最佳 D 項調校**：\n   * **來源標題**：`QuadPlane VTOL Tuning Overview — Plane documentation` [4]\n   * **【逐字】** \"A optimum tune will be obtained on the D terms, below, if the filtering has been optimized first.\" [4]\n\n2. **良好的陷波濾波能顯著提升 D 增益上限（甚至達到預設值的 10 倍）**：\n   * **來源標題**：`Tuning Process Instructions — Plane documentation` [5]\n   * **【逐字】** \"Note that it is common that once you have properly setup notch filtering that you will be able to increase the D value a lot from the default value. Increases of 10x over the default are not uncommon. Being able to use a larger D gain is one of the main advantages of good notch filtering, and can produce a much better tune.\" [5]\n\n3. **確保獲得最佳調校效果**：\n   * **來源標題**：`VTOL QUICKTUNE — Plane documentation` [6]\n   * **【逐字】** \"Also to assure the best tune, setup the noise notch filtering, see Managing Gyro Noise with the Dynamic Harmonic Notch Filters.\" [6]\n\n---\n\n### (3) 來源有沒有在 notch 設好之後再調高 INS_GYRO_FILTER（或其他低通）的步驟？\n\n**來源中沒有。** \n文獻中的 `INS_GYRO_FILTER` 僅出現在初期設定階段（Step 3: PID Controller Initial Setup）作為與槳葉尺寸相對應的初始參考值（例如 5 吋槳 80Hz、10 吋槳 40Hz、20 吋槳 20Hz）[7]；在完成 Step 9 notch 濾波設定後，**來源中並沒有提及調高 `INS_GYRO_FILTER` 或其他陀螺儀低通濾波器截止頻率的步驟**。\n\n---\n\n### (4) 對沒有 ESC 轉速遙測的 QuadPlane，來源建議用哪一種 notch 模式？是否有提到前推馬達與模式差異？\n\n* **陷波模式建議**：\n  針對沒有 ESC 遙測的飛行器，來源建議使用**油門型（throttle-based）諧波陷波濾波器**來消除馬達雜訊 [8]。\n  * **來源標題**：`Tailsitter VTOL Tuning — Plane documentation` [8]\n  * **【逐字】** \"Its important to remove as much motor noise as possible in order to get a good tune using a throttle based harmonic notch filter.\" [8]\n\n* **前推馬達轉速與 VTOL／固定翼模式陷波差異**：\n  **來源中沒有。** 文獻中並未討論前推馬達 ESC 轉速是否會影響平均轉速，亦未提及 QuadPlane 在 VTOL 模式與固定翼模式之間陷波濾波設定的具體差別。\n\n---\n\n### (5) 有沒有來源說 QuadPlane 的振盪可能從外觀看不出來、要靠 log 檢查？\n\n**有。** 來源明確提到，由於 QuadPlane 的結構特性，部分振盪在視覺／外觀上可能觀察不到（hidden oscillation），必須透過去檢查 Log 檔案中的 `RATE`、`PIQR` 與 `PIQP` 消息來確認 [9]。\n\n* **來源標題**：`Tuning Process Instructions — Plane documentation` [9]\n* **【逐字】** \"After you have gone through the above steps you should carefully look at your logs to ensure you don't have a hidden oscillation. The structure of QuadPlanes sometimes means that oscillations may not be externally visible. You should use the RATE, PIQR and PIQP messages to look for oscillations.\" [9]\n\n---\n\n🚁 如果您需要進一步探討 **`INS_LOG_BAT_MASK` 的詳細參數配置**，或是了解 **如何利用 MAVExplorer 分析 `PIQR` / `PIQP` log 消息中的隱藏振盪**，隨時告訴我！",
+ "conversation_id": "722074e9-5f23-4ba8-a3b8-eccb13663242",
+ "sources_used": [
+  "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+  "6853b8e6-a1c7-4918-a990-e2e93c14029a",
+  "2ee5f32b-1fc7-44e2-89db-e6263effa58c"
+ ],
+ "citations": {
+  "1": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "2": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "3": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "4": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+  "5": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "6": "6853b8e6-a1c7-4918-a990-e2e93c14029a",
+  "7": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "8": "2ee5f32b-1fc7-44e2-89db-e6263effa58c",
+  "9": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf"
+ },
+ "references": [
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 1,
+   "cited_text": "Some QuadPlanes will benefit from being setup as H frames instead of X frames. Which works best depends on the way the motor mounts twist when under thrust. If you have a persistent problem with yaw control then consider trying to change the frame type between X and H, however a quadplane with motors mounted on booms secured to the wings would normally be setup as an X frame. Step 9: Notch Filtering ¶ After your have QHOVER flying without oscillations the next step is to get get a good notch filter setup to reduce noise to the VTOL PID controllers. A good set of notch filtering parameters is critical to a good tune."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 2,
+   "cited_text": "Step 10: Manual tuning of Roll and Pitch ¶ While you may be tempted to jump straight to autotuning, this is not recommended. Most QuadPlanes need some manual tuning of roll and pitch before they can handle an autotune. If you jump straight to an autotune then your aircraft may become unstable enough to crash. A good manual tune will also reduce the amount of time an autotune will take, which can be critical given the small VTOL hover times of many QuadPlanes. Before starting the manual tune you should go back and check you have fully completed the steps above, and ensure you have a good notch filter setup to remove noise from the gyros."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 3,
+   "cited_text": "To get a notch filter setup you need to hover your QuadPlane for 2 minutes with no pilot input and with INS_LOG_BAT_MASK set to 1. This will enable FFT logging which will guide the correct setup of the notch filters. You should then carefully read the Managing Gyro Noise with the Dynamic Harmonic Notch Filters documentation and setup a harmonic notch to remove the noise from your gyros. When setting up your filtering you should consider the cause of any oscillation you find. On most aircraft the vibrations you find will be directly caused by a multiple of the RPM, but on some aircraft a frame resonance or resonance in the autopilot mount may be the cause. Understanding the cause of any resonances is critical to reducing noise enough to get a good tune."
+  },
+  {
+   "source_id": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+   "citation_number": 4,
+   "cited_text": "Note for Tailsitter QuadPlanes, some axes need a slightly different PID tuning approach depending on the exact frame configuration used. Be sure to also read TailSitter Tuning . Filter tuning ¶ QuadPlanes are often affected by vibration and tuning the various software filters available is critical to achieving an optimum overall tune. A guide on tuning the various notch filters available can be found on the Notch Filtering wiki page . A optimum tune will be obtained on the D terms, below, if the filtering has been optimized first. However, in many circumstances reasonable performance can be obtained with just PID tuning the P terms."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 5,
+   "cited_text": "Each time the P term is changed in the above steps you should set the corresponding I term equal to the P term. Those parameters can be changed on ground and preferably disarmed. Alternatively, a confident pilot could set them in flight with a GCS, or use the transmitter tuning option. See Transmitter Based Tuning Note that it is common that once you have properly setup notch filtering that you will be able to increase the D value a lot from the default value. Increases of 10x over the default are not uncommon. Being able to use a larger D gain is one of the main advantages of good notch filtering, and can produce a much better tune."
+  },
+  {
+   "source_id": "6853b8e6-a1c7-4918-a990-e2e93c14029a",
+   "citation_number": 6,
+   "cited_text": "Individual Partners SWAG Shop Plane QuadPlanes QuadPlane Setup QuadPlane Flight modes VTOL QUICKTUNE Edit on GitHub VTOL QUICKTUNE ¶ ArduPlane provides a quick means of obtaining a good tune for Quadplanes in VTOL modes. The process slowly increases the relevant gains until it detects an oscillation. It then reduces the gains by 60% and moves onto the next gain. Once all the gains have been tuned the tune completes and the user can decide to save or discard the new gains. Note be sure that you have prepared the vehicle for tuning by setting up parameters discussed here: Tuning Process Instructions Steps 1 to 11 and then use this mechanism in Step 12. Also to assure the best tune, setup the noise notch filtering, see Managing Gyro Noise with the Dynamic Harmonic Notch Filters . You may run QUICKTUNE without this step to obtain initial fine tune, see Manual tuning of Roll and Pitch if the vehicle can't do an initial hover stably. Then setup the filters and retune for best results."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 7,
+   "cited_text": "INS_ACCEL_FILTER : 10Hz to 20Hz INS_GYRO_FILTER : 80Hz for 5 inch props, 40Hz for 10 inch props, 20Hz for 20 inch props Q_A_ACC_P_MAX : 1100 for 10 inch props, 500 for 20 inch props, 200 for 30 inch props Q_A_ACC_R_MAX : 1100 for 10 inch props, 500 for 20 inch props, 200 for 30 inch props Q_A_ACC_Y_MAX : 75 for 6 inch props, 67.5 for 10 inch props, 45 for 20 inch props, 22.5 for 30 inch props Q_A_RAT_YAW_P : 0.5 x Q_A_ACC_Y_MAX / 45 Q_A_RAT_PIT_FLTD : INS_GYRO_FILTER / 2 Q_A_RAT_PIT_FLTT : INS_GYRO_FILTER / 2 Q_A_RAT_RLL_FLTD : INS_GYRO_FILTER / 2 Q_A_RAT_RLL_FLTT : INS_GYRO_FILTER / 2 Q_A_RAT_YAW_FLTE : 0 for vectored yaw; 2.5 for other types of QuadPlanes Q_A_RAT_YAW_FLTT : INS_GYRO_FILTER / 2"
+  },
+  {
+   "source_id": "2ee5f32b-1fc7-44e2-89db-e6263effa58c",
+   "citation_number": 8,
+   "cited_text": "Pitch and Yaw Tuning ¶ For pitch and yaw, control is provided by the fixed wing control surfaces, sometimes in conjunction with motor tilt, depending on type of tailsitter. These axes required a tuning approach more similar to normal fixed wing manual tuning, since the FF (Feed-Forward) component of the PID loop is the primary control path, with P and D PID terms providing disturbance corrections. The tuning process is as follows, starting from the default PID values: First, follow Steps 1 - 4 of the normal QuadPlane Tuning Process Setup . Normally, the vehicle is stable enough with the default PIDs to do a first test hover in QSTABILIZE or QHOVER. Do a short hover flight with logging enabled such that the Harmonic Notch Filters can be setup. Its important to remove as much motor noise as possible in order to get a good tune using a throttle based harmonic notch filter. Once the notch filters are set, do another hover flight but briefly do short, but sharp pitch stick movements in both directions. Do not endanger the vehicle, but try to get several short full stick movements to the front and to the back. Do the same for yaw, but you should be able to hold full yaw stick each direction for a second or so, returning to neutral for a second in-between direction reversals. Download the dataflash log for analysis. In order to determine the Q_A_RAT_PIT_FF and Q_A_RAT_YAW_FF terms, use a log analyzer like https://plot.ardupilot.org and setup the following plots on the same scale, using the “Add Expression” button:"
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 9,
+   "cited_text": "After you have gone through the above steps you should carefully look at your logs to ensure you don't have a hidden oscillation. The structure of QuadPlanes sometimes means that oscillations may not be externally visible. You should use the RATE, PIQR and PIQP messages to look for oscillations. Step 11: Evaluating the aircraft tune ¶ You need to evaluate the aircraft's tune to see if the previous steps have resulted in a tune which is good enough for a transition flight or for autotuning. Take off in QHOVER or QSTABILIZE Apply small roll and pitch inputs. Start with 5 degree inputs and releasing the stick to centre, pitch, left, right, roll forward back, then all 4 points on the diagonal Increase inputs gradually to full stick deflection Go to full stick deflection, quickly momentarily, and let the sticks spring back to centre"
+  }
+ ]
+}

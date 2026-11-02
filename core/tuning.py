@@ -31,6 +31,13 @@ from typing import NamedTuple
 
 import numpy as np
 
+from .flightwin import (FLIGHT_ALT_MIN_M, FLIGHT_THR_FRAC, FLIGHT_THR_MIN, Interval, event_airborne, throttle_airborne)  # noqa: F401  FLIGHT_* 原本定義在這裡,維持可從 core.tuning 取用
+from .flightwin import bool_intervals as _bool_intervals  # noqa: F401  舊的私有名稱仍可從 core.tuning 取用(原本定義在這裡)
+from .flightwin import in_intervals as _in_intervals
+from .flightwin import intersect as _intersect
+from .flightwin import merge as _merge
+from .flightwin import subtract as _subtract
+from .flightwin import total as _total
 from .tuning_model import (AXES, AXIS_LABEL, AXIS_PARAM, DIR_CHECK, DIR_DOWN, DIR_SET, DIR_UP,
                            SEV_BAD, SEV_INFO, SEV_LABEL, SEV_OK, SEV_ORDER, SEV_WARN,
                            AxisAnalysis, Finding, FreqResponse, Spectrum, StepResponse,
@@ -68,9 +75,7 @@ TRIM_LAND_S = 2.0           # 落地前裁掉 2 s
 MIN_PIECE_S = 2.0           # 短於此的連續片段不納入(頻譜 / 互相關需要長度)
 GAP_FACTOR = 3.0            # 相鄰樣本間隔 > 3 × 中位 dt(且 > GAP_MIN_S)視為資料空洞,分段
 GAP_MIN_S = 0.02            # 400 Hz 時連掉 2–7 筆(< 20 ms)只內插、不切段
-FLIGHT_THR_FRAC = 0.5       # 沒有起降事件時:CTUN.ThO > 0.5 × MOT_THST_HOVER 視為在空中
-FLIGHT_THR_MIN = 0.08       # …且至少 0.08
-FLIGHT_ALT_MIN_M = 0.5      # …且 CTUN.Alt 比該段最低點高 0.5 m
+# FLIGHT_THR_FRAC / FLIGHT_THR_MIN / FLIGHT_ALT_MIN_M(沒有起降事件時用油門 + 高度判斷空中)已搬到 core/flightwin.py(單一空中判斷核心),上面 import 進來
 EXCLUDE_MODES = ("AUTOTUNE", "FLIP", "QAUTOTUNE")   # 增益在變 / 刻意的特技動作:不納入
 
 # ---- 頻譜 ----
@@ -761,67 +766,7 @@ def _step_core(x, y, fs, win_s, resp_s, min_input, f_cut, reg, hop_frac, min_inp
 # 時間區間工具
 # =====================================================================
 
-Interval = tuple[float, float]
-
-
-def _merge(iv: list[Interval], gap: float = 0.0) -> list[Interval]:
-    out: list[list[float]] = []
-    for a, b in sorted((float(a), float(b)) for a, b in iv if b > a):
-        if out and a <= out[-1][1] + gap:
-            out[-1][1] = max(out[-1][1], b)
-        else:
-            out.append([a, b])
-    return [(a, b) for a, b in out]
-
-
-def _intersect(a: list[Interval], b: list[Interval]) -> list[Interval]:
-    out = []
-    for x0, x1 in a:
-        for y0, y1 in b:
-            lo, hi = max(x0, y0), min(x1, y1)
-            if hi > lo:
-                out.append((lo, hi))
-    return _merge(out)
-
-
-def _subtract(a: list[Interval], b: list[Interval]) -> list[Interval]:
-    out = list(a)
-    for y0, y1 in b:
-        nxt = []
-        for x0, x1 in out:
-            if y1 <= x0 or y0 >= x1:
-                nxt.append((x0, x1))
-                continue
-            if y0 > x0:
-                nxt.append((x0, y0))
-            if y1 < x1:
-                nxt.append((y1, x1))
-        out = nxt
-    return _merge(out)
-
-
-def _bool_intervals(t: np.ndarray, m: np.ndarray, max_gap: float) -> list[Interval]:
-    """布林遮罩 → 連續為真的時間區間(相鄰樣本間隔 > max_gap 也切開)。"""
-    t = np.asarray(t, float)
-    m = np.asarray(m, bool)
-    if not t.size or not m.any():
-        return []
-    idx = np.flatnonzero(m)
-    brk = np.flatnonzero((np.diff(idx) > 1) | (np.diff(t[idx]) > max_gap)) + 1
-    return [(float(t[idx[s]]), float(t[idx[e - 1]]))
-            for s, e in zip(np.r_[0, brk], np.r_[brk, idx.size]) if e - 1 >= s]
-
-
-def _in_intervals(t: np.ndarray, iv: list[Interval]) -> np.ndarray:
-    t = np.asarray(t, float)
-    m = np.zeros(t.shape, bool)
-    for a, b in iv:
-        m |= (t >= a) & (t <= b)
-    return m
-
-
-def _total(iv: list[Interval]) -> float:
-    return float(sum(b - a for a, b in iv))
+# 區間代數(Interval / _merge / _intersect / _subtract / _bool_intervals / _in_intervals / _total)已搬到 core/flightwin.py,上面以原名 import 進來
 
 
 # =====================================================================
@@ -860,24 +805,12 @@ def _thr_table(index, quadplane: bool = False):
 
 def _throttle_airborne(index, a: float, b: float, hover: float | None,
                        quadplane: bool = False) -> list[Interval] | None:
-    """沒有起降事件時:油門 + 高度判斷在空中。沒有油門表(CTUN / QuadPlane 的 QTUN)→ None(無法判斷)。"""
+    """沒有起降事件時:油門 + 高度判斷在空中。沒有油門表(CTUN / QuadPlane 的 QTUN)→ None(無法判斷)。
+    取出整欄陣列後交給 ``core.flightwin.throttle_airborne``(PID 顧問共用的同一份判斷)。"""
     tbl, _ = _thr_table(index, quadplane)
     if tbl is None:
         return None
-    t = tbl["t"]
-    m = (t >= a) & (t <= b)
-    if m.sum() < 3:
-        return []
-    tt = t[m]
-    tho = np.asarray(tbl["ThO"], float)[m]
-    thr = max(FLIGHT_THR_MIN, FLIGHT_THR_FRAC * hover) if hover else FLIGHT_THR_MIN
-    air = tho > thr
-    if "Alt" in tbl:
-        alt = np.asarray(tbl["Alt"], float)[m]
-        if np.isfinite(alt).any():
-            air &= (alt - np.nanmin(alt)) > FLIGHT_ALT_MIN_M
-    iv = _bool_intervals(tt, air, max_gap=1.0)
-    return [(x, y) for x, y in _merge(iv, gap=1.0) if y - x >= 1.0]
+    return throttle_airborne(tbl["t"], tbl["ThO"], tbl["Alt"] if "Alt" in tbl else None, a, b, hover)
 
 
 def flight_intervals(logdata, t0: float, t1: float, quadplane: bool = False,
@@ -909,21 +842,7 @@ def flight_intervals(logdata, t0: float, t1: float, quadplane: bool = False,
     for a, b in segs:
         inside = [e for e in evs if a <= e.t <= b]
         if inside:
-            start = None
-            first = True
-            for e in inside:
-                if e.label in _TAKEOFF_EV:
-                    if start is None:
-                        start = e.t
-                elif e.label in _LAND_EV:
-                    if start is not None:
-                        air.append((start, e.t))
-                        start = None
-                    elif first:                    # 第一個事件就是落地:之前已在空中(log 從空中開始)
-                        air.append((a, e.t))
-                first = False
-            if start is not None:
-                air.append((start, b))
+            air.extend(event_airborne([(e.t, e.label in _TAKEOFF_EV) for e in inside], a, b))
             continue
         thr = _throttle_airborne(index, a, b, hover, quadplane)
         if thr is None:

@@ -1,0 +1,77 @@
+# Hero（逆行者 PNP）候選資料——**全部是專案既有紀錄，尚未經使用者確認就是要調參的那架現況**。
+# 出處縮寫：
+#   SPECS ＝ aeroplan-studio/runs/artifacts/AIRFRAME_SIM_MODEL/airframe_specs_from_manuals.md（整理自原廠 PNP 手冊 V4.0，2026.03＋電裝圖；唯讀參照）
+#   VENDOR＝ aeroplan-studio/runs/artifacts/AIRFRAME_PARAMS/vendor/Hero_VTOL_V4.6.3.param（原廠差異參數檔，只列部分參數；唯讀參照）
+#   BOARD ＝ vtol_hil/sitl/data/wsl_copy/parm/board/board_COM38_37004A_hero.param（原廠 4.6.3 參數改名換算成 4.8 的 HIL 板上層）
+# 2026-10-27 使用者：主要使用 4+1；Pioneer 與 Hero 兩台都要調。逐欄 confirmed 仍是 false（使用者還沒逐欄確認）。
+schema: 1
+profile_id: hero_candidate
+aircraft_name: Hero（逆行者 PNP）
+updated: 2026-10-27
+confirmed_by_user: false
+
+configuration:
+  value: "QuadPlane 4+1：Q_FRAME_CLASS 1（Quad）、Q_FRAME_TYPE 1（X）；SERVO3_FUNCTION 70（前推油門）；SERVO9–12_FUNCTION 33–36（升力馬達 1–4）；V 尾（SERVO2 79 VTail Left、SERVO4 80 VTail Right）；Q_TILT_ENABLE／Q_TAILSIT_ENABLE 未出現在 BOARD 層（要看全表）"
+  source: "BOARD"
+  confirmed: false
+firmware_version:
+  value: null
+  source: "候選：VENDOR 檔名 V4.6.3；HIL 板現役 4.8.0-dev 874611aa（SimOnHW，不是飛行韌體）"
+  confirmed: false
+firmware_hash:
+  value: null
+  source: null
+  confirmed: false
+flight_controller:
+  value: null
+  source: "HIL 用的 Hero 板是 CubeBlack（兩顆，序號 37004A…、200034…）；實機飛控現況未知"
+  confirmed: false
+takeoff_mass_kg:
+  value: null
+  source: "兩組紀錄不一致：SPECS 一致性快算用 6.65 kg；CLAUDE.md 決定紀錄（R4D 原型）的專案現值 MTOW 7.0 kg。產品淨重（殼體）3.4 kg（手冊 p3）"
+  confirmed: false
+cg_description:
+  value: "手冊：機翼翼根塑料件下凸起處"
+  source: "SPECS（手冊 p5）"
+  confirmed: false
+wing_span_m:
+  value: 2.18
+  source: "SPECS（手冊 p3）"
+  confirmed: false
+lift_motor:
+  value: null   # 2026-10-27 使用者已確認 M4112 KV460（貼了馬達規格圖），見 hero.yaml；這裡保留當時的矛盾紀錄
+  source: "來源互相矛盾：手冊 V4.0 寫 M4112 KV460（177 g），電裝圖寫 5008 KV450（SPECS「待使用者確認」第 1 項）"
+  confirmed: false
+lift_propeller:
+  value: "15 吋（381 mm），正反各 2，28 g"
+  source: "SPECS（手冊 p11）"
+  confirmed: false
+forward_motor:
+  value: "定製 X3520 KV500，218 g；前推槳尺寸來源矛盾（中文 15 吋、英文 16 in）"
+  source: "SPECS（手冊 p11）"
+  confirmed: false
+battery:
+  value: "6S（22.2 V）；電裝圖 TATTU 6S 22000 mAh；VENDOR BATT_CAPACITY 22000"
+  source: "SPECS、VENDOR"
+  confirmed: false
+esc_protocol:
+  value: null
+  source: "VENDOR 沒列 Q_M_PWM_TYPE（差異檔只列改過的值）；升力電調 MFE650 6S 50A ×4、前推 MFE6100（SPECS）"
+  confirmed: false
+rpm_telemetry:
+  value: null
+  source: "未知"
+  confirmed: false
+airspeed_sensor:
+  value: null
+  source: "VENDOR 檔頭註記：電池監控、空速、相機快門要使用者自行設定"
+  confirmed: false
+payload:
+  value: null
+  source: "預計掛 XF D-80Pro 雲台（405 g，CLAUDE.md 決定紀錄 2026-10-06）；是否已安裝、位置未知"
+  confirmed: false
+known_issues:
+  value:
+    - "VENDOR：INS_GYRO_FILTER 30、Q_A_RAT_RLL_P 0.27、Q_M_HOVER_LEARN 2、Q_M_SPIN_MIN 0.15、Q_M_SPIN_ARM 0.1"
+  source: "VENDOR"
+  confirmed: false

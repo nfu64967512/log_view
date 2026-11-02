@@ -1,0 +1,9 @@
+背景（這是本專案知識庫自己的整理，不是文獻，請不要當成來源引用）：我們在做 ArduPilot Plane 一般 4+1 QuadPlane（4 顆升力馬達＋1 顆前推，非尾坐、非傾轉）的離線 PID 調參顧問，把 VTOL 調參的主幹整理成官方 Tuning Process Instructions 的 13 步：1 電池與推力 expo → 2 馬達設定 → 3 PID 控制器與濾波初值 → 4 首飛準備 → 5 首飛 → 6 初始穩定 → 7 QHOVER 測試與懸停推力學習 → 8 Yaw bias → 9 Notch 濾波 → 10 Roll／Pitch 手調 → 11 評估 → 12 自動調參 → 13 輸入整形參數。我們另外主張：(a) 重大變更後的飛行一律用 QSTABILIZE，高度控制器在空中測過之前不要用 QHOVER 起飛；(b) 不建議直接跳到自動調參，多數 QuadPlane 要先手調 roll／pitch；(c) 轉換與固定翼調參不在這 13 步之內，要等 Step 11 評估通過之後另外安排。
+
+問題一：
+(1) 依筆記本的來源，官方 QuadPlane VTOL 調參流程有哪些步驟、順序為何？我們列的 13 步名稱與順序有沒有錯、有沒有漏？
+(2) 每一步開始之前，來源要求先滿足哪些前提（例如 Step 10 開頭是否要求先完成前面所有步驟、初始調參要在什麼構型下做）？
+(3) 上面 (a)(b)(c) 三點，各有沒有來源原文支撐？有沒有來源與它們矛盾？
+(4) 《QuadPlane VTOL Tuning Overview》頁建議的調參順序（例如 roll／pitch、yaw、高度、Loiter、濾波）和《Tuning Process Instructions》的 13 步有沒有不一致的地方？
+
+【逐字】的原文請保留來源本來的英文，不要翻譯。

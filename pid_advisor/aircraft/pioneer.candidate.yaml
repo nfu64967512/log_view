@@ -1,0 +1,80 @@
+# Pioneer（开拓者 PNP）候選資料——**全部是專案既有紀錄，尚未經使用者確認就是要調參的那架現況**。
+# 用途：讓使用者逐欄確認或更正；確認後另存 pioneer.yaml 並把 confirmed 改成 true。
+# 出處縮寫：
+#   SPECS ＝ aeroplan-studio/runs/artifacts/AIRFRAME_SIM_MODEL/airframe_specs_from_manuals.md（整理自原廠 PNP 手冊 V1.0，2026.03；唯讀參照）
+#   VENDOR＝ aeroplan-studio/runs/artifacts/AIRFRAME_PARAMS/vendor/Pioneer_VTOL_V4.6.3.param（原廠差異參數檔，只列部分參數；唯讀參照）
+#   BOARD ＝ vtol_hil/sitl/data/wsl_copy/parm/board/board_COM36_1E0033_pioneer.param（原廠 4.6.3 參數改名換算成 4.8 的 HIL 板上層）
+#   HANDOFF＝ HANDOFF_zh.md
+# 2026-10-27 使用者：主要使用 4+1；Pioneer 與 Hero 兩台都要調。逐欄 confirmed 仍是 false（使用者還沒逐欄確認）。
+schema: 1
+profile_id: pioneer_candidate
+aircraft_name: Pioneer（开拓者 PNP）
+updated: 2026-10-27
+confirmed_by_user: false
+
+configuration:
+  value: "QuadPlane 4+1：Q_FRAME_CLASS 1（Quad）、Q_FRAME_TYPE 1（X）、Q_TILT_ENABLE 0、Q_TAILSIT_ENABLE 0；SERVO3_FUNCTION 70（前推油門）；SERVO9–12_FUNCTION 33–36（升力馬達 1–4）；傳統尾（SERVO2/6 升降舵、SERVO4 方向舵、SERVO1/5 副翼）"
+  source: "BOARD"
+  confirmed: false
+firmware_version:
+  value: null
+  source: "候選三個：VENDOR 檔名 V4.6.3；HANDOFF §3.1 記載這顆 Cube Orange+ 出廠是 ArduPlane 4.7.1；HIL 板現役是 4.8.0-dev 874611aa（SimOnHW，不是飛行韌體）"
+  confirmed: false
+firmware_hash:
+  value: null
+  source: "4.7.1 出廠 git dbe79216（HANDOFF §3.1）；HIL 874611aa——都不能代表實機現況"
+  confirmed: false
+flight_controller:
+  value: null
+  source: "HIL 用的 Pioneer 板是 Cube Orange+（HANDOFF §1.1、§3.1）；實機飛控現況未知"
+  confirmed: false
+takeoff_mass_kg:
+  value: null
+  source: "兩組紀錄不一致：SPECS 一致性快算用 24.6 kg；CLAUDE.md 決定紀錄（R4D 原型）的專案現值 MTOW 24.9 kg。產品淨重（殼體）9.2 kg（SPECS，手冊 p3）"
+  confirmed: false
+cg_description:
+  value: "手冊：機身塑料件重心掛環處"
+  source: "SPECS（手冊 p5）"
+  confirmed: false
+wing_span_m:
+  value: 3.2
+  source: "SPECS（手冊 p3）"
+  confirmed: false
+lift_motor:
+  value: "定製 M6518 KV200 ×4，423 g；運行約 1.2 kW、最大約 4.2 kW（手冊數字）"
+  source: "SPECS（手冊 p12）"
+  confirmed: false
+lift_propeller:
+  value: "22 吋（558.8 mm），正反各 2，55 g"
+  source: "SPECS（手冊 p12）"
+  confirmed: false
+forward_motor:
+  value: "定製 X6525 KV180，563 g；前推槳 21 吋（533.4 mm）"
+  source: "SPECS（手冊 p12）"
+  confirmed: false
+battery:
+  value: "12S（44.4 V）；容量手冊未列；VENDOR BATT_CAPACITY 60000（mAh）"
+  source: "SPECS、VENDOR"
+  confirmed: false
+esc_protocol:
+  value: "VENDOR：Q_M_PWM_TYPE 0（Normal PWM）、Q_M_PWM_MIN 1000、Q_M_PWM_MAX 2000；升力電調 MFE12100 12S 100A ×4、前推 MFE12160"
+  source: "VENDOR、SPECS"
+  confirmed: false
+rpm_telemetry:
+  value: null
+  source: "VENDOR 為 Normal PWM ⇒ 沒有 bidirectional DShot；有無其他 ESC telemetry／RPM 感測未知；VENDOR 沒有 INS_HNTCH_* ⇒ 原廠可能沒開 harmonic notch（差異檔只列改過的值，要看全表才能確定）"
+  confirmed: false
+airspeed_sensor:
+  value: null
+  source: "VENDOR 檔頭註記：電池監控、空速、相機快門要使用者自行設定"
+  confirmed: false
+payload:
+  value: null
+  source: "預計掛 XF D-80Pro 雲台（405 g，CLAUDE.md 決定紀錄 2026-10-06）；是否已安裝、位置未知"
+  confirmed: false
+known_issues:
+  value:
+    - "VENDOR：Q_M_BAT_VOLT_MAX 0、Q_M_BAT_VOLT_MIN 0（推力的電壓補償未啟用；是否刻意未知）"
+    - "VENDOR：Q_M_THST_HOVER 0.3733949、Q_M_HOVER_LEARN 2、Q_A_ANGLE_BOOST 1、Q_A_RAT_RLL_P 0.12、Q_P_ACCZ_P 0.3、Q_P_ACCZ_I 1（4.6.3 舊名）"
+  source: "VENDOR"
+  confirmed: false

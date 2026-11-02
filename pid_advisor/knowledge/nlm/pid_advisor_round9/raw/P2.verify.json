@@ -1,0 +1,141 @@
+{
+ "stats": {
+  "quotes_counted": 8,
+  "pass": 8,
+  "fail": 0,
+  "short": 1,
+  "attribution_mismatch": 0
+ },
+ "quote_checks": [
+  {
+   "i": 0,
+   "quote": "After your have QHOVER flying without oscillations the next step is to get get a good notch filter setup to reduce noise to the VTOL PID controllers.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 1,
+   "quote": "Before starting the manual tune you should go back and check you have fully completed the steps above, and ensure you have a good notch filter setup to remove noise from the gyros.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 2,
+   "quote": "To get a notch filter setup you need to hover your QuadPlane for 2 minutes with no pilot input and with INS_LOG_BAT_MASK set to 1. This will enable FFT logging which will guide the correct setup of the notch filters.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    3
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 3,
+   "quote": "濾波要在 rate／D 細調之前完成",
+   "level": "short",
+   "alnum": 5
+  },
+  {
+   "i": 4,
+   "quote": "A optimum tune will be obtained on the D terms, below, if the filtering has been optimized first.",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    4
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 5,
+   "quote": "Note that it is common that once you have properly setup notch filtering that you will be able to increase the D value a lot from the default value. Increases of 10x over the default are not uncommon. Being able to use a larger D gain is one of the main advantages of good notch filtering, and can produce a much better tune.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 6,
+   "quote": "Also to assure the best tune, setup the noise notch filtering, see Managing Gyro Noise with the Dynamic Harmonic Notch Filters.",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    6
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 7,
+   "quote": "Its important to remove as much motor noise as possible in order to get a good tune using a throttle based harmonic notch filter.",
+   "level": "verbatim",
+   "matched_source": [
+    "2ee5f32b Tailsitter VTOL Tuning — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    8
+   ],
+   "cited_source": [
+    "2ee5f32b Tailsitter VTOL Tuning — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 8,
+   "quote": "After you have gone through the above steps you should carefully look at your logs to ensure you don't have a hidden oscillation. The structure of QuadPlanes sometimes means that oscillations may not be externally visible. You should use the RATE, PIQR and PIQP messages to look for oscillations.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    9
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  }
+ ]
+}

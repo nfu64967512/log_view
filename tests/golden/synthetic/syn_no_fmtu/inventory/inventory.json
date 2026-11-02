@@ -1,0 +1,1153 @@
+{
+ "files": [
+  {
+   "kind": "dataflash_bin",
+   "path": "syn_no_fmtu.BIN",
+   "size": 1591866,
+   "sha256": "f296852f25994accc11e39ece82f1e628eebc3aadbe429f49e4077a4b407c595",
+   "firmware": {
+    "label": "ArduPlane V4.8.0-dev (874611aa)",
+    "vehicle": "ArduPlane",
+    "version": "4.8.0-dev",
+    "git": "874611aa",
+    "source": "VER",
+    "verified": true
+   },
+   "time_span_s": [
+    10.0,
+    69.0
+   ],
+   "duration_s": 59.0,
+   "n_params_in_log": 10,
+   "param_changes_in_log": [
+    {
+     "t": 41.0,
+     "name": "Q_A_RAT_RLL_P",
+     "old": 0.11999999731779099,
+     "new": 0.12999999523162842
+    }
+   ],
+   "modes": [
+    {
+     "t": 10.0,
+     "num": 17,
+     "name": "QSTABILIZE"
+    },
+    {
+     "t": 40.0,
+     "num": 18,
+     "name": "QHOVER"
+    }
+   ],
+   "messages": {
+    "ARM": {
+     "n": 2,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "ArmState": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "ArmChecks": {
+       "fmt": "I",
+       "unit": null,
+       "mult": null
+      },
+      "Forced": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Method": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 0.01694915254237288
+    },
+    "ATT": {
+     "n": 1181,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "DesRoll": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Roll": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "DesPitch": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Pitch": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "DesYaw": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Yaw": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "AEKF": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 20.0
+    },
+    "BAT": {
+     "n": 591,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "Inst": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Volt": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "VoltR": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Curr": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "CurrTot": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "EnrgTot": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Temp": {
+       "fmt": "c",
+       "unit": null,
+       "mult": null
+      },
+      "Res": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "RemPct": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "H": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "SH": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 10.0
+    },
+    "FMT": {
+     "n": 24,
+     "fields": {
+      "Type": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Length": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Name": {
+       "fmt": "n",
+       "unit": null,
+       "mult": null
+      },
+      "Format": {
+       "fmt": "N",
+       "unit": null,
+       "mult": null
+      },
+      "Columns": {
+       "fmt": "Z",
+       "unit": null,
+       "mult": null
+      }
+     }
+    },
+    "MODE": {
+     "n": 2,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "Mode": {
+       "fmt": "M",
+       "unit": null,
+       "mult": null
+      },
+      "ModeNum": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Rsn": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 40.0,
+     "rate_hz": 0.03333333333333333
+    },
+    "MSG": {
+     "n": 1,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "ID": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Seq": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Message": {
+       "fmt": "Z",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 1.0,
+     "t1": 1.0,
+     "rate_hz": null
+    },
+    "PARM": {
+     "n": 11,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "Name": {
+       "fmt": "N",
+       "unit": null,
+       "mult": null
+      },
+      "Value": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Default": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 2.0,
+     "t1": 41.0,
+     "rate_hz": 0.2564102564102564
+    },
+    "PIQA": {
+     "n": 2951,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "P": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "I": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "D": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 50.0
+    },
+    "PIQP": {
+     "n": 2951,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "P": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "I": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "D": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 50.0
+    },
+    "PIQR": {
+     "n": 2951,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "P": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "I": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "D": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 50.0
+    },
+    "PIQY": {
+     "n": 2951,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "P": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "I": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "D": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 50.0
+    },
+    "QTUN": {
+     "n": 591,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "ThI": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "ABst": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "ThO": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "ThH": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "DAlt": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Alt": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "BAlt": {
+       "fmt": "e",
+       "unit": null,
+       "mult": null
+      },
+      "DCRt": {
+       "fmt": "c",
+       "unit": null,
+       "mult": null
+      },
+      "CRt": {
+       "fmt": "c",
+       "unit": null,
+       "mult": null
+      },
+      "TMix": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Trn": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Ast": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 10.0
+    },
+    "RATE": {
+     "n": 11801,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "RDes": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "R": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "ROut": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "PDes": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "P": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "POut": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "YDes": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Y": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "YOut": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "ADes": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "A": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "AOut": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "AOutSlew": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 200.0
+    },
+    "RCOU": {
+     "n": 591,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "C1": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C2": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C3": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C4": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C5": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C6": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C7": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C8": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C9": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C10": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C11": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C12": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C13": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "C14": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 10.0
+    },
+    "STAT": {
+     "n": 296,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "isFlying": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "isFlyProb": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Armed": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Safety": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Crash": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Still": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Stage": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Hit": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Sup": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 5.0
+    },
+    "VER": {
+     "n": 1,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "BT": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "BST": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "Maj": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Min": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "Pat": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "FWT": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "GH": {
+       "fmt": "I",
+       "unit": null,
+       "mult": null
+      },
+      "FWS": {
+       "fmt": "Z",
+       "unit": null,
+       "mult": null
+      },
+      "APJ": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "BU": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "FV": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "IMI": {
+       "fmt": "I",
+       "unit": null,
+       "mult": null
+      },
+      "ICI": {
+       "fmt": "I",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 1.0,
+     "t1": 1.0,
+     "rate_hz": null
+    },
+    "VIBE": {
+     "n": 1476,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "IMU": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "VibeX": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "VibeY": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "VibeZ": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "Clip": {
+       "fmt": "I",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 25.0
+    },
+    "XKF4": {
+     "n": 1476,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": null,
+       "mult": null
+      },
+      "C": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "SV": {
+       "fmt": "c",
+       "unit": null,
+       "mult": null
+      },
+      "SP": {
+       "fmt": "c",
+       "unit": null,
+       "mult": null
+      },
+      "SH": {
+       "fmt": "c",
+       "unit": null,
+       "mult": null
+      },
+      "SM": {
+       "fmt": "c",
+       "unit": null,
+       "mult": null
+      },
+      "SVT": {
+       "fmt": "c",
+       "unit": null,
+       "mult": null
+      },
+      "errRP": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "OFN": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "OFE": {
+       "fmt": "f",
+       "unit": null,
+       "mult": null
+      },
+      "FS": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "TS": {
+       "fmt": "B",
+       "unit": null,
+       "mult": null
+      },
+      "SS": {
+       "fmt": "I",
+       "unit": null,
+       "mult": null
+      },
+      "GPS": {
+       "fmt": "H",
+       "unit": null,
+       "mult": null
+      },
+      "PI": {
+       "fmt": "b",
+       "unit": null,
+       "mult": null
+      }
+     },
+     "t0": 10.0,
+     "t1": 69.0,
+     "rate_hz": 25.0
+    }
+   },
+   "analyses": {
+    "模式與事件切段": {
+     "ok": true,
+     "missing": []
+    },
+    "VTOL rate 追蹤（C）": {
+     "ok": true,
+     "missing": []
+    },
+    "VTOL PID 各項與 LIMIT 旗標（C）": {
+     "ok": true,
+     "missing": []
+    },
+    "VTOL 姿態（D）": {
+     "ok": true,
+     "missing": []
+    },
+    "VTOL 垂直（E）": {
+     "ok": true,
+     "missing": []
+    },
+    "VTOL 水平（F）": {
+     "ok": false,
+     "missing": [
+      "PSCN（沒有）",
+      "PSCE（沒有）"
+     ]
+    },
+    "振動（A）": {
+     "ok": true,
+     "missing": []
+    },
+    "陀螺頻譜（B，需 batch sampler 或 raw IMU）": {
+     "ok": false,
+     "missing": [
+      "ISBH（沒有）",
+      "ISBD（沒有）"
+     ]
+    },
+    "馬達輸出與限制（A／E）": {
+     "ok": false,
+     "missing": [
+      "MOTB（沒有）"
+     ]
+    },
+    "電池與壓降（A）": {
+     "ok": true,
+     "missing": []
+    },
+    "轉換（H）": {
+     "ok": false,
+     "missing": [
+      "ARSP（沒有）",
+      "CTUN（沒有）"
+     ]
+    },
+    "估測（A）": {
+     "ok": true,
+     "missing": []
+    }
+   },
+   "field_unit_notes": [
+    {
+     "field": "RATE.ADes",
+     "note": "實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝−accel_target_ned_mss.z），但 LogStructure.h:202 的 FMTU mult 是 'B'（×0.01）⇒ 依 FMTU 換算會錯 100 倍；本工具不套 FMTU mult。"
+    },
+    {
+     "field": "RATE.A",
+     "note": "實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)），FMTU mult 同樣是 'B'。"
+    },
+    {
+     "field": "RATE.ROut",
+     "note": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "field": "PIQR.Tar",
+     "note": "rate PID 的輸入是 rad/s（AC_AttitudeControl_Multi.cpp:473 update_all(ang_vel_body.x, gyro_rads.x, …)）；FMTU 沒標單位。"
+    }
+   ],
+   "unchanged_after_read": true
+  }
+ ],
+ "n_files": 1
+}

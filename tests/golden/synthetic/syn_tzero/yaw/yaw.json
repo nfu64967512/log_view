@@ -1,0 +1,6 @@
+{
+ "file": "syn_tzero.BIN",
+ "error": "Log 有 ANG 的格式定義但 0 筆資料（可能 LOG_BITMASK 沒開或該模式沒跑到）",
+ "windows": [],
+ "unchanged_after_read": true
+}

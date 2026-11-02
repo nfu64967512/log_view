@@ -1,0 +1,48 @@
+raise SystemExit(1)  # ARCHIVED（2026-10-28 移植時封存）：NotebookLM 諮詢的歷史工具，會用 nlm CLI 呼叫使用者的 NotebookLM 帳號（筆記本 ID 寫死在裡面）。
+# 不要執行、不要改回 .py；留著只是當第九輪諮詢怎麼做的紀錄。仿照來源專案 legacy/ 的做法（*.py.txt＋第一行退出）。
+"""第九輪補充核對：verify.py 只抽直引號、彎引號、「」『』，不抽反引號。P5、P6 有些【逐字】放在反引號裡
+（例如 `Q_A_RAT_YAW_P: 0.5 x Q_A_ACC_Y_MAX / 45`），這支只核對那些反引號引文，判定等級與 verify.py 相同。
+
+用法：NLM6_SRC=<來源文字層目錄> python docs/nlm/pid_advisor_round9/tools/verify_backtick.py raw/P1.json ...
+結果寫在同目錄 <turn>.verify_backtick.json。
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import verify  # noqa: E402  同目錄的 verify.py（與第六輪逐位元相同）
+
+_BT = re.compile(r"`([^`\n]{8,}?)`")
+PASS = ("verbatim", "verbatim_formatting", "verbatim_ellipsis", "math_segments_ok")
+
+
+def main() -> None:
+    corpus = verify.Corpus(verify.load_sources())
+    for p in sys.argv[1:]:
+        path = Path(p)
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        answer = raw.get("answer") or ""
+        rows = []
+        for m in _BT.finditer(answer):
+            q = m.group(1).strip()
+            n = verify._alnum(q)
+            if n < 20:            # 反引號裡多半是單一參數名；20 個英數字以下不當引文
+                continue
+            level, hits, extra = corpus.find(q)
+            rows.append({"quote": q, "alnum": n, "level": level,
+                         "matched_source": [f"{h[:8]} {corpus.src[h]['title'][:60]}" for h in hits], **extra})
+        out = path.with_name(path.stem + ".verify_backtick.json")
+        out.write_text(json.dumps({"min_alnum": 20, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+        ok = sum(1 for r in rows if r["level"] in PASS)
+        print(f"{path.name}: 反引號引文 {len(rows)} 則，通過 {ok}")
+        for r in rows:
+            tag = "OK " if r["level"] in PASS else "!! "
+            print(f"  {tag}[{r['level']}] {r['quote'][:100]} → {r['matched_source']}")
+
+
+if __name__ == "__main__":
+    main()

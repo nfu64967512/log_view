@@ -1,0 +1,10 @@
+{
+ "files": [
+  {
+   "kind": "bin",
+   "path": "syn_fmt_char_x.BIN",
+   "error": "Exception: Unsupported format char: 'X' in message RATE"
+  }
+ ],
+ "n_files": 1
+}

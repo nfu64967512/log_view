@@ -1,0 +1,1285 @@
+{
+ "cases": {
+  "syn_dup_last": {
+   "bin": {
+    "sha256": "e978b001b0b1e14b11b73bc6edbf6b0e857876556995f1ebf2556a3cbe01899f",
+    "size": 1594010
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "9e2739aad9218bf60e9d9ffd5105f1521b668af94de71df58b9a6547e0b6b425",
+     "size": 8575
+    },
+    "balance/balance.md": {
+     "sha256": "b71319a9d773ff1af26e68b32a4619d2efbd7f2acdad2bce707594a9daba8054",
+     "size": 1961
+    },
+    "compare_self/compare.json": {
+     "sha256": "6a0c93abe836770c195fcd2e87c2d61a3ba4f9c0196fbe4f2a1d00fed12e89ed",
+     "size": 9555
+    },
+    "compare_self/compare.md": {
+     "sha256": "a997c1558f4d8e86ba4d191d8b04665b449565597d8a09ae5f13154791cf988b",
+     "size": 2462
+    },
+    "inventory/inventory.json": {
+     "sha256": "4660913c677c7d4c0d7c0bb3eb12ad03efe42677da97976e6b0b0f1db06ba0e1",
+     "size": 22042
+    },
+    "inventory/inventory.md": {
+     "sha256": "686f20cc3d8ff16d055e91c7c470341cf6c5966017426b95642e0098749214f1",
+     "size": 4046
+    },
+    "rate/rate.json": {
+     "sha256": "08a642ad5caa36d659f1e6aa0bf9d06dc312874ba2ff2941c41f30f6fb66d767",
+     "size": 17138
+    },
+    "rate/rate.md": {
+     "sha256": "0f9ac2c088ec49a16c329d897266a5277a80f9ed4ba331c2a8b413210f6267b2",
+     "size": 4126
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "f5e28f5584e1f282d336414a2fcb8cf5bc908632c6512c156dcc622801a6b7d0",
+     "size": 17138
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "0f9ac2c088ec49a16c329d897266a5277a80f9ed4ba331c2a8b413210f6267b2",
+     "size": 4126
+    },
+    "segments/segments.json": {
+     "sha256": "23164296882140f42befd84b04f70ccd1aafd5d38d3f612dd7f80cdf21320fa9",
+     "size": 6377
+    },
+    "segments/segments.md": {
+     "sha256": "a48770176ad1a9408ef971ec4681f86f4eb3b76f986ff32435b76aaf6cab63ce",
+     "size": 3614
+    },
+    "yaw/yaw.json": {
+     "sha256": "cc051b94f45cda984b6f990954e6bed2318baf9daa54f9cfc0b5adc0c6665eb7",
+     "size": 191
+    },
+    "yaw/yaw.md": {
+     "sha256": "84315c23cf4b465338660f33d040b7cb6d8f772f1ab1f2080f89e1465aee894a",
+     "size": 162
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "11e4e85f00342476db8aeb0f57ee3cf0581f35d22fb9acca4bb3634aa69764a9"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "791c5f78cc2c3fdda5a3bfbab61bd36470b5c28b50c1e2a1189aedeffb1f2c92"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "7115fd87b46fdd2d5995f6bd3c10ad5bd2e4f03837706eec8eae912afd977903"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "372b37dddb427a10e2f1e14556c2a9ddb7be467fbad85bd2f95877d43297d1e6"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "372b37dddb427a10e2f1e14556c2a9ddb7be467fbad85bd2f95877d43297d1e6"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "cefd8a6aeea29731815761a0cef3beaa6ba8f8a6b75f3a25461673a2b831fd43"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "45d9ad838a3ee01effa4b7b5f773c81d1f89fff2c56bdb9bf0ad709a04975bf7"
+    }
+   }
+  },
+  "syn_flight": {
+   "bin": {
+    "sha256": "59430b7f36727eebac8013f14749c03d7aa021b3be4d007ae53e949b235c3db0",
+    "size": 1593966
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "55fddd7dbdf3306bb82ec21d878aab21fb388c0d9ea9737fc955d714555ba913",
+     "size": 8573
+    },
+    "balance/balance.md": {
+     "sha256": "7684ff04874be2327436b7188486daa0812cea8ddc6e9aed6b213ea7b60b0a8b",
+     "size": 1959
+    },
+    "compare_self/compare.json": {
+     "sha256": "3b5e0c14fc9aff00b548f32ec37b813fbdec4f27badbd3267eb835b3fe059166",
+     "size": 9551
+    },
+    "compare_self/compare.md": {
+     "sha256": "1abab500327b0ebea82f0456c1e48a7000b136827177e9b01383dbacee7d8f97",
+     "size": 2458
+    },
+    "inventory/inventory.json": {
+     "sha256": "ba2f1ddfff5a6b8eb9e8ffbb544f5478808844c7f2c6830bb94d28c2b5fd5bd1",
+     "size": 22012
+    },
+    "inventory/inventory.md": {
+     "sha256": "484e77ffe1d35ed506d19e9583257991b0926c042c4eaa84826c113bff144150",
+     "size": 4042
+    },
+    "rate/rate.json": {
+     "sha256": "173936dca6298f0932c031afbc9d04f6f7392f8380233f91481583bd1f5ce386",
+     "size": 17136
+    },
+    "rate/rate.md": {
+     "sha256": "66d022f42b0178a35ecadde5c29095699a4d482b01b75ca51b53e1a184d697ca",
+     "size": 4124
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "2ab65d89a5508ca12815802a649682efa2177e35801c067aa25ced951a676f66",
+     "size": 17136
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "66d022f42b0178a35ecadde5c29095699a4d482b01b75ca51b53e1a184d697ca",
+     "size": 4124
+    },
+    "segments/segments.json": {
+     "sha256": "13d3ed9fa194ab23479500fb8c3773c6dddbab71063ddbf0c277b006b4fff46e",
+     "size": 6375
+    },
+    "segments/segments.md": {
+     "sha256": "7cca4cf795346af5982aac284d37c4483653276d40a9a317e90a543c91f15233",
+     "size": 3612
+    },
+    "yaw/yaw.json": {
+     "sha256": "1c8bd5d183897a2a30266e310711285081fa169c4179dbcf10d1107c05ec2c76",
+     "size": 189
+    },
+    "yaw/yaw.md": {
+     "sha256": "ed550c8d6c9bf71bd807f8fd99851822d26babe7584a5cece3fee77c7e5c3a5f",
+     "size": 160
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "f64ab774e61abd95ce47217ff35b4d3c71719dfb634a6132be2d8b9d49bbdc35"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "b5fdee416e50980326c3bdd19539ab6a32f33a4a6ed28627bc05871acdf1908c"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "2e1108afde13a1780525497383914ae702f8a2245564a9f7e1003e1e4a6201c5"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "18740037047760a81516586069ae94be0f62511afb93eb805ab25b7279afde88"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "18740037047760a81516586069ae94be0f62511afb93eb805ab25b7279afde88"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "cecdec8e21b580254df7e08547d6d91ed0cede7eae9410b89a44868b365f61d8"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "b3482cfaf5ee00fd9dfcf3523a7a78ba51762dc6cd823cc7fe444bb14fbdd0a2"
+    }
+   }
+  },
+  "syn_fmt_char_x": {
+   "bin": {
+    "sha256": "cb8f982d2b0bff58443e84483728996f8eee10b5357699e29df726392a975730",
+    "size": 1593966
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "inventory/inventory.json": {
+     "sha256": "4f8470ae0ec01699d31650e9519832eaf23b340b0b68541f40d88e217f6fe06e",
+     "size": 171
+    },
+    "inventory/inventory.md": {
+     "sha256": "e3b3d2f1eeee456c3a5d4c624b7d16e5c0d308b07879048d79474572f57e1fb9",
+     "size": 199
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": "Exception: Unsupported format char: 'X' in message RATE",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compare_self": {
+     "error": "來源 rate_lag3/rate.json 不存在",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": ""
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "fe0f669577df8fa24dfdfd2409000093a30480a321ef982eac43f946bcbe41ff"
+    },
+    "rate": {
+     "error": "Exception: Unsupported format char: 'X' in message RATE",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rate_lag3": {
+     "error": "Exception: Unsupported format char: 'X' in message RATE",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "segments": {
+     "error": "Exception: Unsupported format char: 'X' in message RATE",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "yaw": {
+     "error": "Exception: Unsupported format char: 'X' in message RATE",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   }
+  },
+  "syn_fmt_len_bad": {
+   "bin": {
+    "sha256": "bc365db43690263301248b2116c44f64e42417f68330ba5bfe272cbfe0b458b8",
+    "size": 1593966
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "inventory/inventory.json": {
+     "sha256": "5d613484f7d74df74fc09c4472dfe6ebb257d87a4908a7baad8f3496a2db7349",
+     "size": 196
+    },
+    "inventory/inventory.md": {
+     "sha256": "e3f03dcdd58f895a66d33bf81294552b3b83c1c8b0abbbae71bb84f0f6f11b82",
+     "size": 224
+    },
+    "yaw/yaw.json": {
+     "sha256": "75c363945f9d662a28bcfccbc8f4b25946a369a8309593b6c54277a9e256f9fb",
+     "size": 194
+    },
+    "yaw/yaw.md": {
+     "sha256": "f1745d7d887d65508ac13b8b2640c93aea134bbfef1d5194916b55c394e92b8d",
+     "size": 165
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": "ValueError: RATE：FMT 長度 65 與格式 'Qfffffffffffff' 推得的 63 不符",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compare_self": {
+     "error": "來源 rate_lag3/rate.json 不存在",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": ""
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "8d08a6bbc99b06e7b817e2bca45ddc1b7b3de92d6e9ba14e5837e7602f50fd51"
+    },
+    "rate": {
+     "error": "ValueError: RATE：FMT 長度 65 與格式 'Qfffffffffffff' 推得的 63 不符",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rate_lag3": {
+     "error": "ValueError: RATE：FMT 長度 65 與格式 'Qfffffffffffff' 推得的 63 不符",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "segments": {
+     "error": "ValueError: RATE：FMT 長度 65 與格式 'Qfffffffffffff' 推得的 63 不符",
+     "rc": null,
+     "stderr": [],
+     "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "a3677afd0475d3199d9af080a883e979deadd3d0160eef9b6c2f3c1177c50b2c"
+    }
+   }
+  },
+  "syn_garbage_tail": {
+   "bin": {
+    "sha256": "b8d9386e0b6f70196885d939aa2d0e5788f85600740a9bf2bdd322c154e0115c",
+    "size": 1594266
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "387f7e99ae15f2055a2181214948bb844bbef3a8a982735b907f035208170ae3",
+     "size": 8579
+    },
+    "balance/balance.md": {
+     "sha256": "7650ff096c99d012b369c8d380e7f233021c0572815c8c9a0de11491d97539e7",
+     "size": 1965
+    },
+    "compare_self/compare.json": {
+     "sha256": "93aac8154f254f538b25b30c2c0595dd52f2f19bf6d89337dd1871c323c24934",
+     "size": 9563
+    },
+    "compare_self/compare.md": {
+     "sha256": "8e51063974b3923b0be9195adbc26a794b1b1408c5ab5bfd3e128b286265f728",
+     "size": 2470
+    },
+    "inventory/inventory.json": {
+     "sha256": "b95dcb21d31607e754a65e5bd6741484be8ac6725d3cd47b1285525670885939",
+     "size": 22018
+    },
+    "inventory/inventory.md": {
+     "sha256": "4dd94d40ea96ba36acc90130d451b3dfb151c0917277af8d75516d2144c6da79",
+     "size": 4054
+    },
+    "rate/rate.json": {
+     "sha256": "393c02dcaa90c14e0c9f212b84a7713753355a926332ada9fe9ae1437d5102b1",
+     "size": 17142
+    },
+    "rate/rate.md": {
+     "sha256": "ec35fdbc458fc4c07e59bd00470b067ff4323cf0dc8ad26c03698f058be638e1",
+     "size": 4130
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "132304e94a14692e74bbb592369ceccc7e61b8c1e17d1ded8257d960e2840145",
+     "size": 17142
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "ec35fdbc458fc4c07e59bd00470b067ff4323cf0dc8ad26c03698f058be638e1",
+     "size": 4130
+    },
+    "segments/segments.json": {
+     "sha256": "b14cb1950044635344dcbd336e44dcbe1bbc0412dfa6c7a8ec47f988500a022f",
+     "size": 6381
+    },
+    "segments/segments.md": {
+     "sha256": "06b52d9690acadebd6b8a0a5520a147d3d2885b9bea8c76abbf148833e0fbbce",
+     "size": 3618
+    },
+    "yaw/yaw.json": {
+     "sha256": "939731cf9ed7b0b851343525300531199195e81021e65d37cb06c64d2267125d",
+     "size": 195
+    },
+    "yaw/yaw.md": {
+     "sha256": "70af61edb578742bdd80eb1ee84f0adf67c0bf47c64e9c5cbadc3e016b6d714a",
+     "size": 166
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "19cf0551e7a7bfebb94c228a30071fc6dd1d5d402640628432f2e196ffce1bb9"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "2c5d312d120c884371663e613c32e4b10cd243dbcc8f35feabc0126bb5892056"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "c21200cf14650b019a2413dc36d88f4dec42ee9edd94fa05fdd6f66aac328de8"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "e4df54575ce8c4d69845bfb8507a7cd5c38eec583838b175936361e28525881a"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "e4df54575ce8c4d69845bfb8507a7cd5c38eec583838b175936361e28525881a"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "05d94124b8733cdc464188dd29679ad006092008970c475c39096ca91b9d5c2b"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "c8d8e09d7542711cf8dde0ac26492d6d19b64c7460dadcce92d5859eedd5e4b5"
+    }
+   }
+  },
+  "syn_no_fmtu": {
+   "bin": {
+    "sha256": "f296852f25994accc11e39ece82f1e628eebc3aadbe429f49e4077a4b407c595",
+    "size": 1591866
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "0476c69f7f4f4dccbfef06a9329f7d6bf10bcea05e62d3129c64281f2d2764be",
+     "size": 8574
+    },
+    "balance/balance.md": {
+     "sha256": "16c30ed2513695156c495894b5a2d8015319088b05f8347405d8e0fed5d4606c",
+     "size": 1960
+    },
+    "compare_self/compare.json": {
+     "sha256": "ebd4bcfc046ebf345d2e47273dfcf8280c2a2e38064966e629b2175ae430f3d4",
+     "size": 9553
+    },
+    "compare_self/compare.md": {
+     "sha256": "d22aa6fb9966e9a283b2edfa1193bfaf80c381a25d6e44b398955c2e5bae4c26",
+     "size": 2460
+    },
+    "inventory/inventory.json": {
+     "sha256": "d22adeaa6672df15f2473b3a170de48ce221d3748d1031c8ee1b0132bf11b519",
+     "size": 21062
+    },
+    "inventory/inventory.md": {
+     "sha256": "37f0387d551623142b375f8dd1e91688cf8d59a5451493764a06bec214d431aa",
+     "size": 3451
+    },
+    "rate/rate.json": {
+     "sha256": "3ff6d51ce02557cf5ae01f4f29abd51d169814c803b6f90d7246fa60505c43b8",
+     "size": 17137
+    },
+    "rate/rate.md": {
+     "sha256": "78591a18139170573a1f3ed2ef16c4e30e56ebaa8a0e9eb1f9d725de1760adde",
+     "size": 4125
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "0682af74c1f028df4b88620a2baa3dac95745a056e80d4120d82ef1882e1f91c",
+     "size": 17137
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "78591a18139170573a1f3ed2ef16c4e30e56ebaa8a0e9eb1f9d725de1760adde",
+     "size": 4125
+    },
+    "segments/segments.json": {
+     "sha256": "ea9686bd776621710588ea8d2fad3114c49fb090525d0d05936bfd98b7ef212c",
+     "size": 6376
+    },
+    "segments/segments.md": {
+     "sha256": "95b8e895e023904627fcedf7c4bd9d63b22544741fd9a3814783d74ffd5e70ae",
+     "size": 3613
+    },
+    "yaw/yaw.json": {
+     "sha256": "294f164575d76f386804ae7aae7a2ffc93204ec5217c09262578e145d61a101f",
+     "size": 190
+    },
+    "yaw/yaw.md": {
+     "sha256": "7e4637d2da55a82e797917c35ec79427c92b528c668f22e1c8f8abbd478f1cbe",
+     "size": 161
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "2f5feafa5aeffe9c0d82f82ff8378b87750bc882c27bd4cc3875d733d90bac97"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "c799840b0e8522feec36d164c04c908657baf8cc113e9736b8cd7c574fdb87d8"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "6f067b1e068b8e90179fda1a9e6441e03c1a2c4d3dead25860f2836b4b5cebf7"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "7db236028ecfa5faffca40662881585000505da92eb481a521dff53be458885b"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "7db236028ecfa5faffca40662881585000505da92eb481a521dff53be458885b"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "b8d7bb04818be158db94fbc77d755b5ff0c5ec2bbcc0824cf84363e2a2035dc8"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "0464eed39f75bc375ec63a361ae6250843444af22a0af57d3bf3a4fb0584f5e1"
+    }
+   }
+  },
+  "syn_t_nonmono": {
+   "bin": {
+    "sha256": "a3ddce155a49d2a2d4f7d90a27b22a7579ef106d441a2e3d790f27a00d9904a5",
+    "size": 1593966
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "4fa57063e53d051242c973b6defd0f57cba50e94bbdcc86a11c32002cec0e0be",
+     "size": 8576
+    },
+    "balance/balance.md": {
+     "sha256": "2b26c547d4188c479cc99f4f918f8fc684143afb1bf6f506daf8ac5c699673fa",
+     "size": 1962
+    },
+    "compare_self/compare.json": {
+     "sha256": "3128f884108a73269ea9a9f4a5b773bdef53bc4c32077212f99526feae5c3f89",
+     "size": 9557
+    },
+    "compare_self/compare.md": {
+     "sha256": "c3a5b7b137ef89b459d69d39e2e8415ab7e799d9314fdc05925a9c2f6e7bd947",
+     "size": 2464
+    },
+    "inventory/inventory.json": {
+     "sha256": "20f719f0401975b806eaf49108477d71d42b32393c3728a9ffa066a3932b0ae3",
+     "size": 22015
+    },
+    "inventory/inventory.md": {
+     "sha256": "d64aac912ae402c4e53e6cd178f65b8d7fe032810ff6327d8dbb3f37d821d275",
+     "size": 4048
+    },
+    "rate/rate.json": {
+     "sha256": "076c1ac170ee6075a11b66d804a1e2c66040e3bf453440431ba74b804fbacb46",
+     "size": 17139
+    },
+    "rate/rate.md": {
+     "sha256": "14e8fc3b1c4318229afceb912c45b8ba34b3e3c8c4fd3d05346187b02f40f3ff",
+     "size": 4125
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "5568573e9b64866a3ac70c78264a7f12ea2d2ed68a0caa6ad73f290cd5051f89",
+     "size": 17139
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "14e8fc3b1c4318229afceb912c45b8ba34b3e3c8c4fd3d05346187b02f40f3ff",
+     "size": 4125
+    },
+    "segments/segments.json": {
+     "sha256": "e1d9d84c947c76c2a1925ef5e7d2a23e4c8fa1686b565b8968c20e33f0f50e6f",
+     "size": 6378
+    },
+    "segments/segments.md": {
+     "sha256": "fb3a8068f0e5ec831182b2ad0e2de39b81a1de191709b8181d840a0c51548aaf",
+     "size": 3615
+    },
+    "yaw/yaw.json": {
+     "sha256": "849e3422c7fd1f7c530229c01449d1c9639461a002e7b0393a344bd9c0d63431",
+     "size": 192
+    },
+    "yaw/yaw.md": {
+     "sha256": "20ab4150d1f7d42ed29063d7e36a60e63da21e8af703dee0b76e0cab376fe56a",
+     "size": 163
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "768d22ac209a239e2563f9a3e517855039ca5e200fec7ab99e6e10fe3488d694"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "3a5c9a2a067dd4a4ab3bf909755c3ed6b877c6278e076376bcc8210b663b3e79"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "d76a44e0ba03f0ddf8c6899a4d2d01a923d6646570d72d15c1450310c515d0f6"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "e74c86d4ab812b54ad91e00b62ba46b4930f3e65e82e91ccecedc48f161c7432"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "e74c86d4ab812b54ad91e00b62ba46b4930f3e65e82e91ccecedc48f161c7432"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "c615055f9ef7b730b05e542dda4e60eda0a9c4a3f53eae262296ed3b1d53c429"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "5c0504f99e549bc6c22d7a11ce9b965c7ab6d0b427cfbbcf92f9a5257bda7e43"
+    }
+   }
+  },
+  "syn_trunc_mid": {
+   "bin": {
+    "sha256": "d754e2a0f07c664464258479e0068e076dbcf4382d9cd3dc6612f250c37677ef",
+    "size": 799148
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "ccd3daa4af8019fbd52a10df4d5d32083804bff5bcc94fa06b12bdf6afb9aac1",
+     "size": 4159
+    },
+    "balance/balance.md": {
+     "sha256": "9952b7914f18810842af7e265b0b72658d082b1dad40fcd0a4f87bc66a6a9594",
+     "size": 1603
+    },
+    "compare_self/compare.json": {
+     "sha256": "f17c7f18751f39f757f03f02134c4f555ab6604cc257e94dd22bf31f5819cd6e",
+     "size": 5208
+    },
+    "compare_self/compare.md": {
+     "sha256": "0edc8c215da8ad64b78d9097a38aec9bc6cb0a76979923b8a509f6228cc50639",
+     "size": 1339
+    },
+    "inventory/inventory.json": {
+     "sha256": "d9e95a85326dfc5e469dbd78ac20d9f0fdc629e901a41acf4981dcef277ea4ad",
+     "size": 21932
+    },
+    "inventory/inventory.md": {
+     "sha256": "9aa0b11966af7d1f688040ba31cc64d81f64fd202b19dcfbf78568d3cac6af3f",
+     "size": 4021
+    },
+    "rate/rate.json": {
+     "sha256": "d2a44958a4027df080d7517dbdd2dc56985545d6955eedc63cf419624c8b416d",
+     "size": 8570
+    },
+    "rate/rate.md": {
+     "sha256": "8e8be92000bde901dec8985bedee3e37d5e33c512ff40a1c31474572bb49feb4",
+     "size": 2222
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "9fc26721355c5d8efa80c88e46276688c68687df9a0112887f1be80c85460f12",
+     "size": 8570
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "8e8be92000bde901dec8985bedee3e37d5e33c512ff40a1c31474572bb49feb4",
+     "size": 2222
+    },
+    "segments/segments.json": {
+     "sha256": "c704b064500f691451868a25c1394361e6a55786e33da42b64e6da5255f47e46",
+     "size": 5063
+    },
+    "segments/segments.md": {
+     "sha256": "6773161dbc8046aaeebdc63473f9af877c4017d910530e185961a3f35195d4e7",
+     "size": 2974
+    },
+    "yaw/yaw.json": {
+     "sha256": "eff53c5ace3e90e097e06a5d94400e04f095dbf7460bc362654443a4fca36ae5",
+     "size": 192
+    },
+    "yaw/yaw.md": {
+     "sha256": "8fdae9f763c6741889caa9b6f93681611e3d5760daa9ce92f44f941bbe170e29",
+     "size": 163
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "aa17f903f141382bd6c6d051ca2ab9f439e279fc9c5f59637d174c174bb21852"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "4d72f85be06b5d47809c01154fbf12932b70e2564d35277690a3303bd022bf2f"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "c0adffb6ff6af70d52b1afbc80d41404861730ba53fe77ca1b9011c2619c93ef"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "fc83b4b7cf35a1c1e84352e4f0e90189f84bc766e67802d4f1fb3b1065284643"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "fc83b4b7cf35a1c1e84352e4f0e90189f84bc766e67802d4f1fb3b1065284643"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "58f51ea1f1cb1110ba641a580cbdb1dfa6286d03773ef1ca17a3b021ed625161"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "548d547f6aa7ea09efe9dfa7ff299e2cce2fd5aa42e0ef8d22fe6c4a6e7e5919"
+    }
+   }
+  },
+  "syn_trunc_tail": {
+   "bin": {
+    "sha256": "27f50b7d598164dc213fc1b0ec8b9ded6ef974876dbdaec83ee5f79ff763c175",
+    "size": 1593961
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "07a324a2e16c135cde0660b905e4cdb0921b1c0864651b16d91feeac4eb816e3",
+     "size": 8577
+    },
+    "balance/balance.md": {
+     "sha256": "a5d4f3802a9a061653b4d30c986d2edca432128aa10d73192e64fa5bbe0f69f0",
+     "size": 1963
+    },
+    "compare_self/compare.json": {
+     "sha256": "16e588133930c4d7f20c989a81c0731c51fb69b03b62b40cdcbe0d06448f526f",
+     "size": 9559
+    },
+    "compare_self/compare.md": {
+     "sha256": "cf2f4691af7e866387d3cd697195556b22f27ee03b6386cefce3449b60c1a25e",
+     "size": 2466
+    },
+    "inventory/inventory.json": {
+     "sha256": "83d43cc0237f3cd9474714854ef2a5bd022247502f8e1e5ff8b5d33d1008edc8",
+     "size": 22045
+    },
+    "inventory/inventory.md": {
+     "sha256": "3376c25f5e8b81e640b7bc659f34095c05095c772437c0172ea58ce448ed3397",
+     "size": 4050
+    },
+    "rate/rate.json": {
+     "sha256": "63f57e315b6cd21d72b8260567c0ab3c2bd7ee1ba0efb8dc46115cc52986acfa",
+     "size": 17140
+    },
+    "rate/rate.md": {
+     "sha256": "f215da315c981c8d5a0aecbf090b7566688b5a6d7466ddc0d968b3a414fdc68c",
+     "size": 4128
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "e40982067d7c94fac0c21dd58511d3a58bcd4d9d979ca5fe299c5791a0ae322d",
+     "size": 17140
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "f215da315c981c8d5a0aecbf090b7566688b5a6d7466ddc0d968b3a414fdc68c",
+     "size": 4128
+    },
+    "segments/segments.json": {
+     "sha256": "27d4b20b511df3246084729bb88dafb6ce58e041cb1b9d902fc6d2dd116e6c2d",
+     "size": 6379
+    },
+    "segments/segments.md": {
+     "sha256": "5c61b3d3f865267252551e48595f7e5ef71af8e58b7445b53d99408421019509",
+     "size": 3616
+    },
+    "yaw/yaw.json": {
+     "sha256": "b55cf80b820b9c4b1d3c9bcafc6530c75544083cf48220276f23390fc65b4e79",
+     "size": 193
+    },
+    "yaw/yaw.md": {
+     "sha256": "f4546175988ed1de23cb67d23ecb19ffbfe819fa8cedc7510786b8f675f271c7",
+     "size": 164
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "9c33345e611c22a62efb5a89c36f452f346f97ac12840b121891e516975ba8eb"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "d2d4215bc4b7501f7d45b9e54edee58cab9ba72475bc71249f2ae17c3b012dd6"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "cedce82106fea951c5a69b9e28282f74d131050b45b3c8d1c34f1b445645113f"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "ce4f8835b11fc6fb90d58c9354a40cc549749788537109ab998a0f969e0e4297"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "ce4f8835b11fc6fb90d58c9354a40cc549749788537109ab998a0f969e0e4297"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "4b52232783f86b231e7c723a29d85ba4ca78635360a394eaf71bb7743e20cf5b"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "f21234b994910c307ab6b54a99b64d598ffd101771e6a9d777d15f97dd52e87b"
+    }
+   }
+  },
+  "syn_tzero": {
+   "bin": {
+    "sha256": "7684622aca49e95adbb74bd4e5afe5b532edce72699373461c55990b590a5df0",
+    "size": 1594029
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "4076cab43cb144b42a159c066a4a48c1c79c7221eded4934e38bdad3151023a3",
+     "size": 8572
+    },
+    "balance/balance.md": {
+     "sha256": "30ea865b70c2c84c2eec93959da78b341ee0b1c2f72060184fe3372195a72040",
+     "size": 1958
+    },
+    "compare_self/compare.json": {
+     "sha256": "83cf7e66486786e28b3d372772ceb87c72e0b1ffbc3c9e40f9afb3d8bd65ece8",
+     "size": 9549
+    },
+    "compare_self/compare.md": {
+     "sha256": "dc362e6d4941a650ff587bdbc4892145a4fd86f2754fd85f12d253fe6c18c8e9",
+     "size": 2456
+    },
+    "inventory/inventory.json": {
+     "sha256": "c4e7649f1125eb6958234f88debdeaaf55607260485d42da437b1f4766ec7b36",
+     "size": 22011
+    },
+    "inventory/inventory.md": {
+     "sha256": "16f3ced9c9c3acd9604914dfc513103681bc9f21a1adee8062d8bdd546a3b74b",
+     "size": 4040
+    },
+    "rate/rate.json": {
+     "sha256": "0860814fd5f471e2cf64c1536c829ed770a1110a10b491efba6960578438b73d",
+     "size": 17135
+    },
+    "rate/rate.md": {
+     "sha256": "a1a3d5fa5d987d44791873e1fc3226e4101cf2de56efb37b1a795a6e78859020",
+     "size": 4123
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "9fe659bf15835c24bffe3925c233d074eed729dc8fcce6055c4245747bdce11c",
+     "size": 17135
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "a1a3d5fa5d987d44791873e1fc3226e4101cf2de56efb37b1a795a6e78859020",
+     "size": 4123
+    },
+    "segments/segments.json": {
+     "sha256": "3a29b70eef1dfe8012e98851050315cb92e5ec5fa6209fc772c72fb5f80602e3",
+     "size": 6374
+    },
+    "segments/segments.md": {
+     "sha256": "f9128c443388e79db9ae45a50d032855f093a26d21ff54498097c0fe54fab666",
+     "size": 3611
+    },
+    "yaw/yaw.json": {
+     "sha256": "2ff4273535551cac695652f7cb6f0bdf8344f752255593cd6b819cae4d432015",
+     "size": 188
+    },
+    "yaw/yaw.md": {
+     "sha256": "97a00afd56d3ccba40e36854ce4d3a6eb303b762f11010b7a1e6a1e6adfe7bda",
+     "size": 159
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "f0153072c1bdf55d2f134a741c1e9e853a812b8d1e92b8f646cea39644eb0c30"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "26a54cba6be1af9591eda215cd09df6afc9b3e02c7fe956ecabc30aac8e5ecab"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "c9982b7da9026185f9a2341af664f828d587e9fbd6edf53673d1fa60d641b87c"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "1d69f58205721620a723fa55991ee84b18da49bf020e3fa2972659ef430a8702"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "1d69f58205721620a723fa55991ee84b18da49bf020e3fa2972659ef430a8702"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "2780147d1ba32f0eea92d95908c845525cb6ff69e5ce55cf1e7c5feda98aa4f4"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "8b95dacc4c6fa71c96c51fd08b51859df6090db3ec5d01e2826a9b27060d36a3"
+    }
+   }
+  },
+  "syn_vibe2": {
+   "bin": {
+    "sha256": "68f31b46ccc7bd9bebdfea5669573b696d1c183d18dfe5f3d051270c1129dc0c",
+    "size": 1653615
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "031b73d352532bf86ad57ef90e66643fa5f3b2ee75401a621842005fdf5aa8a8",
+     "size": 8572
+    },
+    "balance/balance.md": {
+     "sha256": "d93b0ee26d1afb23ad2e99e4ff0da51566582c1c4e7f4075e9e7fe06c1cfe889",
+     "size": 1958
+    },
+    "compare_self/compare.json": {
+     "sha256": "7d78b62556631b398249feea6e40ee6f8dce66ef06efe99bf359046bd3682794",
+     "size": 9467
+    },
+    "compare_self/compare.md": {
+     "sha256": "80a9e3771984d7625e8b399bbcb368004a1a765f8c4f317d307b45120f07b7f3",
+     "size": 2406
+    },
+    "inventory/inventory.json": {
+     "sha256": "917a6b4449b465c2862571b36b3ad73d942cdaab85e60458eee1754d7fbcdedd",
+     "size": 22702
+    },
+    "inventory/inventory.md": {
+     "sha256": "3b08969bc8852768671c5ddf78905d48a4bdb243f06c4b8da02723f95402a3a9",
+     "size": 4162
+    },
+    "rate/rate.json": {
+     "sha256": "f5a8dd2ce46fa93631975936a3dbf6556b36ff3352c76b46690894270720cda4",
+     "size": 17290
+    },
+    "rate/rate.md": {
+     "sha256": "df90a578ab021389435c5af789b4ffce291005074c3b8f726cf55866d18e422f",
+     "size": 4248
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "615d9b8909f207be67ee9b64455cc8f86c7cf23ab12b28b2c844711f5ff8bf54",
+     "size": 17290
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "df90a578ab021389435c5af789b4ffce291005074c3b8f726cf55866d18e422f",
+     "size": 4248
+    },
+    "segments/segments.json": {
+     "sha256": "c5cb1327498b34cf079a80facad7182da3e4dc1e8deef10c58be4daefb14daf9",
+     "size": 6605
+    },
+    "segments/segments.md": {
+     "sha256": "4a46575ccea081919dc1d2a607fc8d680ac1e5c842f9be4c96f708bad1e6f722",
+     "size": 3720
+    },
+    "yaw/yaw.json": {
+     "sha256": "04c6268ae081bd8b92032b54f882307b7434a4f6edc4b08bc921977e1b2748fc",
+     "size": 188
+    },
+    "yaw/yaw.md": {
+     "sha256": "da69ee4caf3c84f8c68652af91f491bfa031988fed510c259ad3d12911bf3b59",
+     "size": 159
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "4dc9425390242315506e12297f2073fc23e60f9a6a63cbca9ff6003eeff6d3df"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "4eeac203e3b1b03e42b75921fa73589ae59e0f29708cf0826f5eba38e6b58251"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "77e0e45d55031647fc5e5672260379fbcb14f90bb5f2acf75c49517f4d381d39"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "7129a5ec5243e88a0edf536ca9a41e89dd4035b3107b4a97242ec3493e159deb"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "7129a5ec5243e88a0edf536ca9a41e89dd4035b3107b4a97242ec3493e159deb"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "6ec4e7c623fbd0719b89564a7a2ab7bc8eadd8303209519c36ad3334a0aea643"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "b4dab783ef4c91e1e893e8d61a2bf168b955848092da3ee3431a1c88835a00b4"
+    }
+   }
+  },
+  "syn_yaw": {
+   "bin": {
+    "sha256": "efa95f64f7b722e4f541c7fe7bc9d3aa5ac73373a4ac7272759ae5b618cdc9e4",
+    "size": 1847990
+   },
+   "env": {
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "python": "3.14.3"
+   },
+   "files": {
+    "balance/balance.json": {
+     "sha256": "a3d675d83deaf5f2676729fe694e42004e58a5ff5cadb0acb09d4b3345358a22",
+     "size": 567
+    },
+    "balance/balance.md": {
+     "sha256": "6ea1e45592cc67f64077968413626b3cfc762c6b3a1341ff829e1e27605ed66a",
+     "size": 157
+    },
+    "compare_self/compare.json": {
+     "sha256": "0d0719b950c3662252f795907a14e8bdc1602641b6d8099df46226e7418797d8",
+     "size": 4867
+    },
+    "compare_self/compare.md": {
+     "sha256": "bbaded08b6227798b3cf757d35266ae2f7f3bc218704cb56ca7ffb469b461252",
+     "size": 1305
+    },
+    "inventory/inventory.json": {
+     "sha256": "52f4b814646df51f03fa76f0ea5deb4864ddc2e83a729be2a1fa718c0abfbd8e",
+     "size": 14900
+    },
+    "inventory/inventory.md": {
+     "sha256": "aeadcb0376e93ac332e886f5035052b7b5e42d52c3f6f039a56a253bea20ac7f",
+     "size": 3905
+    },
+    "rate/rate.json": {
+     "sha256": "04f4dabec1541fc7b0eaa1a82eb2bf6370c02a462dd4cf20b449539bf53a95f1",
+     "size": 6651
+    },
+    "rate/rate.md": {
+     "sha256": "1314bb868d23f526d788eb5fc800a5365ca535fbe9c37e08aaea9c6307b16ac8",
+     "size": 2066
+    },
+    "rate_lag3/rate.json": {
+     "sha256": "ba7fb86a9b5371b1fa60a752f3c85d432bc17270220de7f2d80c971b08379899",
+     "size": 6650
+    },
+    "rate_lag3/rate.md": {
+     "sha256": "e7a3c4d84a67041a70499272fc0e68165396c4e8542d3df0a206f18b93c9d296",
+     "size": 2291
+    },
+    "segments/segments.json": {
+     "sha256": "be9ce5e8b14e0b1b84f133198768bd67bca108729bb0bfc933ab33edb6edafcb",
+     "size": 4232
+    },
+    "segments/segments.md": {
+     "sha256": "66ac1719ab01874cf8623a99b80defd1f6800a6b8e850feed5b2339a3de15725",
+     "size": 2199
+    },
+    "yaw/yaw.json": {
+     "sha256": "0f5d6168b4fd522c0490916c60d703a374d17b5035224a873e95c52d1c60aeb3",
+     "size": 8782
+    },
+    "yaw/yaw.md": {
+     "sha256": "8a3789f5415dd18c06a1e417dfa657c0f7cdb665b0bb430c57a9b6fecf1cc171",
+     "size": 4202
+    }
+   },
+   "producer": "凍結的舊讀取器 tests/legacy/pid_dflog_v0.py(Stage 2b 換轉接器之前)",
+   "steps": {
+    "balance": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "9aeb85ae54cca23b40f38b74f77ba900b3443e05bd7116962d7568d157280b37"
+    },
+    "compare_self": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "43160848735bd2ca1b6f9750a7a75ad074f26152bdbfdc7413956e28819f889b"
+    },
+    "inventory": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "b87691a54f44f69ed98e414d0d8082afa7bb92d04fb5beeac292348e9eadb8f6"
+    },
+    "rate": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "5c6f6bc4632e1bae1d61442257413ac16b722230fe5aaaefe11355cc528772de"
+    },
+    "rate_lag3": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "d0afa56ac9eb511b7846ee85faff20364d7552401e39bb03158e2866131e5e7f"
+    },
+    "segments": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "7c90fcd9a5dfc63db88888b38d1c1e6c2c11fa5f904c04fa3ed4387358366336"
+    },
+    "yaw": {
+     "error": null,
+     "rc": 0,
+     "stderr": [],
+     "stdout_sha256": "886d9ad831dd95c9cbcf26bda13a167842cbb3ce6b383a03378d452fe35bc809"
+    }
+   }
+  }
+ },
+ "schema": 1
+}

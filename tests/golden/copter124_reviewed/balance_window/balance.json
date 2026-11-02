@@ -1,0 +1,223 @@
+{
+ "file": "output\\00000124.BIN",
+ "sha256": "23817f07b8dfe28e359d31efa581af415b6d055b4bc6d2557441b41eaca012f9",
+ "firmware": "ArduCopter V4.6.1 (57591cb8)",
+ "firmware_verified": false,
+ "vehicle": {
+  "kind": "copter",
+  "label": "多旋翼",
+  "supported": true,
+  "reason": "",
+  "confidence": "high",
+  "evidence": [
+   "VER: ArduCopter V4.6.1",
+   "FRAME_CLASS=2"
+  ],
+  "firmware": {
+   "vehicle": "ArduCopter",
+   "version": "4.6.1",
+   "hash": "57591cb8"
+  },
+  "overridden": false,
+  "prefix": {
+   "att": "ATC_",
+   "mot": "MOT_",
+   "pos": "PSC_",
+   "frame": ""
+  },
+  "pid_msgs": {
+   "roll": "PIDR",
+   "pitch": "PIDP",
+   "yaw": "PIDY",
+   "alt": "PIDA"
+  },
+  "thr_msg": "CTUN",
+  "frame_class": 2,
+  "frame_type": 1,
+  "frame_text": "hexa X",
+  "lift_layout": ""
+ },
+ "geometry_source": "874611a libraries/AP_Motors/AP_MotorsMatrix.cpp:581-603(quad +/X)、780-805(hexa +/X);馬達編號 = MotorDef 陣列索引 + 1",
+ "channel_source": "874611a libraries/SRV_Channel/SRV_Channel.h:82-129（33–40＝Motor1–8、82–85＝Motor9–12）",
+ "windows": [
+  {
+   "t0": 340.0,
+   "t1": 600.0,
+   "duration_s": 260.0,
+   "motors": {
+    "1": {
+     "channel": 1,
+     "mean_us": 1450.5805952841129,
+     "std_us": 58.988267903412684,
+     "min_us": 1100.0,
+     "max_us": 1525.0,
+     "mean_frac": 0.3895339947601254
+    },
+    "2": {
+     "channel": 2,
+     "mean_us": 1427.8948589099343,
+     "std_us": 54.54064209001956,
+     "min_us": 1100.0,
+     "max_us": 1509.0,
+     "mean_frac": 0.36432762101103816
+    },
+    "3": {
+     "channel": 3,
+     "mean_us": 1472.857750289911,
+     "std_us": 63.18744441622995,
+     "min_us": 1100.0,
+     "max_us": 1515.0,
+     "mean_frac": 0.41428638921101235
+    },
+    "4": {
+     "channel": 4,
+     "mean_us": 1402.532663316583,
+     "std_us": 52.6394552564012,
+     "min_us": 1100.0,
+     "max_us": 1525.0,
+     "mean_frac": 0.3361474036850922
+    },
+    "5": {
+     "channel": 5,
+     "mean_us": 1446.3819095477386,
+     "std_us": 58.87999455289735,
+     "min_us": 1100.0,
+     "max_us": 1515.0,
+     "mean_frac": 0.3848687883863762
+    },
+    "6": {
+     "channel": 6,
+     "mean_us": 1432.0135291843835,
+     "std_us": 56.73689787425566,
+     "min_us": 1100.0,
+     "max_us": 1519.0,
+     "mean_frac": 0.3689039213159817
+    }
+   },
+   "imbalance_us": {
+    "front_minus_rear": 42.346733668341585,
+    "right_minus_left": -11.090323411931422,
+    "ccw_minus_cw": -26.214147661384004,
+    "mean_all": 1438.710217755444,
+    "spread_max_minus_min": 70.3250869733281,
+    "note": "正值＝前（右、CCW 組）的輸出較高。馬達輸出較高的一側不一定是「較重的一側」：效率較低的馬達／槳也要更高的輸出才出同樣的推力。"
+   },
+   "label": "指定區間",
+   "terms": {
+    "roll_I_mean": 0.0030685515858449378,
+    "pitch_I_mean": 0.039033695108212765,
+    "yaw_I_mean": -0.023273669448533447,
+    "roll_out_mean": 0.003320267436021617,
+    "pitch_out_mean": 0.03932423624294138,
+    "yaw_out_mean": -0.021945701053795865,
+    "ctun_tho_mean": 0.14432109881219743,
+    "ctun_thh_mean": 0.14702159722968763
+   }
+  }
+ ],
+ "limitations": [],
+ "motor_channels": {
+  "1": 1,
+  "2": 2,
+  "3": 3,
+  "4": 4,
+  "5": 5,
+  "6": 6
+ },
+ "frame": {
+  "FRAME_CLASS": 2,
+  "FRAME_TYPE": 1,
+  "frame_text": "hexa X",
+  "geometry_verified": true
+ },
+ "geometry": {
+  "verified": true,
+  "name": "hexa X",
+  "frame_class": 2,
+  "frame_type": 1,
+  "source": "874611a libraries/AP_Motors/AP_MotorsMatrix.cpp:581-603(quad +/X)、780-805(hexa +/X);馬達編號 = MotorDef 陣列索引 + 1",
+  "motors": {
+   "1": {
+    "angle_deg": 90.0,
+    "direction": "CW",
+    "front_arm": 0.0,
+    "right_arm": 1.0
+   },
+   "2": {
+    "angle_deg": -90.0,
+    "direction": "CCW",
+    "front_arm": 0.0,
+    "right_arm": -1.0
+   },
+   "3": {
+    "angle_deg": -30.0,
+    "direction": "CW",
+    "front_arm": 0.866025,
+    "right_arm": -0.5
+   },
+   "4": {
+    "angle_deg": 150.0,
+    "direction": "CCW",
+    "front_arm": -0.866025,
+    "right_arm": 0.5
+   },
+   "5": {
+    "angle_deg": 30.0,
+    "direction": "CCW",
+    "front_arm": 0.866025,
+    "right_arm": 0.5
+   },
+   "6": {
+    "angle_deg": -150.0,
+    "direction": "CW",
+    "front_arm": -0.866025,
+    "right_arm": -0.5
+   }
+  },
+  "groups": {
+   "front": [
+    3,
+    5
+   ],
+   "rear": [
+    4,
+    6
+   ],
+   "right": [
+    1,
+    4,
+    5
+   ],
+   "left": [
+    2,
+    3,
+    6
+   ],
+   "ccw": [
+    2,
+    4,
+    5
+   ],
+   "cw": [
+    1,
+    3,
+    6
+   ],
+   "no_pitch_arm": [
+    1,
+    2
+   ],
+   "no_roll_arm": []
+  }
+ },
+ "pwm_range": {
+  "lo": 1100.0,
+  "hi": 2000.0,
+  "source": "MOT_PWM_MIN/MAX",
+  "per_channel": null
+ },
+ "segment_limitations": [
+  "落地偵測缺失,視窗尾端可能含地面段（887.2–1270.3 s：CTUN 油門從 1264.1 s 起歸零，比視窗終點早 6.2 s；EV 17／18 缺失或太晚）"
+ ],
+ "unchanged_after_read": true
+}

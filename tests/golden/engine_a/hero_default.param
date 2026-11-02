@@ -1,0 +1,5 @@
+# vio_ate_studio PID 調參建議 — 僅供參考:一次只改一項、小幅修改、在安全環境試飛
+INS_LOG_BAT_MASK,1
+Q_A_RAT_RLL_P,0.225
+Q_A_RAT_PIT_P,0.225
+Q_A_RAT_YAW_P,0.144

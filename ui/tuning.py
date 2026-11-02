@@ -53,6 +53,10 @@ LOW_RATE_NYQ = 25.0    # Nyquist 低於此(取樣 < 50 Hz)= 看不到常見的 5
 OSC_BAND = (5.0, 20.0)
 
 EMPTY_MSG = "載入 log 後分析"
+
+#: 草案模式(QuadPlane 的引擎 A 建議)的橫幅標題；與 ``core.pid_types.proposal_gate(quadplane).label`` 相同(測試固定)
+DRAFT_TITLE = "草案（啟發式，未經證據驗證）"
+DRAFT_EXPORT_TIP = "草案不輸出 .param：QuadPlane 的調參建議沒有經過證據驗證。請以事件、追蹤、Yaw 頁的量測為準。"
 NO_AXIS_MSG = "這一軸沒有可用的資料"
 
 SAFETY_HEAD = ("建議僅供參考:一次只改一個參數、每次 10–25 %,先在低空以 STABILIZE / ALT_HOLD 試飛;"
@@ -1080,6 +1084,9 @@ QLabel#AxSummary {{ color: {theme.INK_2}; font-size: 9pt; }}
 QFrame#Banner {{ background: {_rgba(theme.S_WARN, 0.08)}; border: 1px solid {_rgba(theme.S_WARN, 0.45)};
                  border-radius: 8px; }}
 QFrame#Banner QWidget {{ background: transparent; }}
+QFrame#DraftBanner {{ background: {_rgba(theme.S_WARN, 0.12)}; border: 1px solid {_rgba(theme.S_WARN, 0.6)};
+                      border-radius: 8px; }}
+QFrame#DraftBanner QLabel {{ background: transparent; }}
 QLabel#BannerHead {{ color: {theme.INK}; font-size: 9.5pt; }}
 QLabel#BannerItem {{ color: {theme.INK_2}; font-size: 9pt; }}
 QToolButton#LinkBtn {{ background: transparent; border: none; color: {theme.S_WARN}; font-size: 9pt;
@@ -1714,11 +1721,16 @@ class TuningPanel(QWidget):
         self._axis = "roll"
         self._t: float | None = None
         self._hl: Finding | None = None
+        self._embedded = False
+        self._draft = False
+        self._draft_reason = ""
 
         root = QVBoxLayout(self)
         root.setContentsMargins(10, 8, 10, 8)
         root.setSpacing(6)
+        self._root = root
         root.addLayout(self._build_top())
+        root.addWidget(self._build_draft_banner())
         self.stack = QStackedWidget()
         self.stack.addWidget(self._build_message_page())
         self.stack.addWidget(self._build_main_page())
@@ -1734,6 +1746,7 @@ class TuningPanel(QWidget):
         r1.setSpacing(10)
         t = QLabel("PID 調參建議")
         t.setObjectName("TpTitle")
+        self.lbl_title = t
         r1.addWidget(t)
         self.lbl_scope = _ElideLabel("")
         self.lbl_scope.setObjectName("TpScope")
@@ -1771,6 +1784,24 @@ class TuningPanel(QWidget):
         r2.addStretch(1)
         v.addWidget(self.row_chips)
         return v
+
+    def _build_draft_banner(self) -> QFrame:
+        """草案模式的橫幅(平常隱藏):標題一行 + 原因。"""
+        f = QFrame()
+        f.setObjectName("DraftBanner")
+        h = QHBoxLayout(f)
+        h.setContentsMargins(10, 5, 10, 5)
+        h.setSpacing(8)
+        icon = QLabel("▲")
+        icon.setStyleSheet(f"color:{theme.S_WARN};font-size:11pt;")
+        h.addWidget(icon, 0, Qt.AlignmentFlag.AlignTop)
+        self.lbl_draft = QLabel("")
+        self.lbl_draft.setWordWrap(True)
+        self.lbl_draft.setTextFormat(Qt.TextFormat.RichText)
+        h.addWidget(self.lbl_draft, 1)
+        f.hide()
+        self.draft_banner = f
+        return f
 
     def _build_message_page(self) -> QWidget:
         w = QWidget()
@@ -1958,6 +1989,29 @@ class TuningPanel(QWidget):
         self._on_tab(self.tabs.currentIndex())
         self._render_axis()
 
+    def set_embedded(self, on: bool) -> None:
+        """內嵌在 PID 分頁裡(預設關)：標題與『重新分析』鍵由外層 header 提供，這裡藏起來；外框縮小。分析、圖表與其餘行為完全不變。"""
+        self._embedded = bool(on)
+        self.lbl_title.setVisible(not self._embedded)
+        self.btn_analyze.setVisible(not self._embedded)
+        m = 4 if self._embedded else 10
+        self._root.setContentsMargins(m, 6 if self._embedded else 8, m, 6 if self._embedded else 8)
+
+    def is_embedded(self) -> bool:
+        return self._embedded
+
+    def set_draft_only(self, on: bool, reason: str = "") -> None:
+        """草案模式(預設關):顯示橫幅、停用 .param 匯出(tooltip 說明)。建議本身照常顯示——只是不再以可匯入的檔案形式交出去。"""
+        self._draft = bool(on)
+        self._draft_reason = reason if self._draft else ""
+        self.draft_banner.setVisible(self._draft)
+        self.lbl_draft.setText(f"<b style='color:{theme.S_WARN}'>{DRAFT_TITLE}</b>"
+                               + (f"<br><span style='color:{theme.INK_2}'>{html.escape(self._draft_reason)}</span>" if self._draft_reason else ""))
+        self._update_buttons()
+
+    def is_draft_only(self) -> bool:
+        return self._draft
+
     def set_busy(self, on: bool) -> None:
         self._busy = bool(on)
         self.busy_bar.setVisible(self._busy)
@@ -2026,8 +2080,11 @@ class TuningPanel(QWidget):
         return text
 
     def export_param(self, path: str) -> int:
-        """寫出 report.param_file();回傳參數筆數。"""
+        """寫出 report.param_file();回傳參數筆數。草案模式(QuadPlane)一律不寫檔，回傳 0。"""
         if self._report is None:
+            return 0
+        if self._draft:
+            self.lbl_status.setText("草案不輸出 .param")
             return 0
         text = self._report.param_file()
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
@@ -2035,7 +2092,7 @@ class TuningPanel(QWidget):
         return sum(1 for ln in text.splitlines() if ln.strip() and not ln.startswith("#"))
 
     def _on_export(self) -> None:
-        if self._report is None:
+        if self._report is None or self._draft:
             return
         path, _ = QFileDialog.getSaveFileName(self, "匯出建議參數", "pid_suggestions.param",
                                               "參數檔 (*.param *.parm);;所有檔案 (*)")
@@ -2053,8 +2110,10 @@ class TuningPanel(QWidget):
         sugg = self.table.rows
         self.btn_copy.setEnabled(bool(sugg))
         self.btn_report.setEnabled(r is not None)
-        self.btn_export.setEnabled(any(s.direction in (DIR_UP, DIR_DOWN, DIR_SET) and s.proposed is not None
-                                       for s in sugg))
+        can = any(s.direction in (DIR_UP, DIR_DOWN, DIR_SET) and s.proposed is not None for s in sugg)
+        self.btn_export.setEnabled(can and not self._draft)
+        self.btn_export.setToolTip(DRAFT_EXPORT_TIP if self._draft
+                                   else "只含有建議值的參數(Mission Planner 相容);載入前請逐項確認")
 
     def _render_axis(self) -> None:
         for ax, c in self.cards.items():

@@ -15,9 +15,24 @@
 
 慢路徑:非二進位 log(文字 .log)或 pymavlink 內部結構不符時,改用 recv_msg
 逐筆讀(結果相同,只是慢)。
+
+唯讀離線的二進位專用開檔(PID 調參路徑用):LogIndex.open_dataflash —— 先確認檔頭是 DataFlash
+(is_dataflash_bin,A3 95 80),不是就在碰任何 pymavlink 之前丟 NotDataFlash;其餘走快路徑並
+以 allow_fallback=False 開檔,**永不**呼叫 mavutil.mavlink_connection(它依字串派送:udp:/tcp: 開網路、
+含 ':' 的 Windows 磁碟路徑可能走 UDP、.elf 或 /bin/ 路徑會執行檔案、不存在的路徑會去開序列埠)。
+損毀的檔案要乾淨地失敗、不能卡死:FMT 宣告某型別的訊息長度為 0 會讓 pymavlink 的索引迴圈永遠不結束(offsets 無限變長),
+所以索引用的 reader 把這種宣告擋成 CorruptDataFlash(ValueError 的子類別;不論 allow_fallback,都不退回 mavlink_connection)。
+
+共用讀取器的結構化存取(PID 調參的 DataFlashLog 轉接器只靠這幾個,不碰私有成員):
+schema(name) —— 該 log 自己的 FMT:型別編號、長度、格式字元、欄位、可讀筆數 count 與索引到的筆數 raw_count、
+是否可解碼(ok / problem;不可解碼的格式 messages() 仍照舊隱藏,schema() 看得到);
+column(name, col) —— 單欄(含 uint64 的 TimeUS),檔案順序、所有 instance;
+sha256() —— 實際被解碼的位元組的 sha256(惰性、快取);file_size / is_bin_backed。
+這些全是加法,既有呼叫端行為不變。
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 import re
@@ -27,7 +42,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 __all__ = [
-    "MsgInfo", "Param", "LogMessage", "LogIndex", "parse_key",
+    "MsgInfo", "MsgSchema", "Param", "LogMessage", "LogIndex", "NotDataFlash", "CorruptDataFlash", "is_dataflash_bin", "parse_key",
     "EV_NAMES", "ERR_SUBSYS", "ARM_METHODS", "err_text", "ev_text",
     "VEHICLE_MAV_TYPE", "MK_MSG", "MK_EV", "MK_ERR", "MK_MODE", "MK_ARM", "MK_DISARM",
 ]
@@ -62,6 +77,20 @@ class LogMessage:
     t: float
     kind: str      # "msg" | "ev" | "err" | "mode" | "arm" | "disarm"
     text: str
+
+
+@dataclass(frozen=True)
+class MsgSchema:
+    """一種訊息在**該 log 自己的 FMT** 裡的定義(LogIndex.schema)。與 MsgInfo 不同:不可解碼的格式也在,且不隱藏 FMT 類。"""
+    name: str
+    type_id: int                  # FMT 型別編號(記憶體表格為 -1)
+    length: int                   # 整筆位元組數(含 3 位元組 header;記憶體表格為 0)
+    fmt: str                      # 格式字元(與 columns 對齊;記憶體表格為空字串)
+    columns: tuple[str, ...]      # 欄位(.bin 含 TimeUS,與 FMT 順序一致)
+    count: int                    # 可讀筆數 = len(raw_table(name)["t"]);不可解碼時 0
+    raw_count: int                # 索引到的筆數(含檔尾被截斷的那筆與不可解碼者)
+    ok: bool                      # False:FMT 長度與格式字元推得的不符(DFReader 也解不出來)
+    problem: str                  # ok=False 時的說明(全形冒號,文字與舊 PID 讀取器的 ValueError 相同)
 
 
 # ---------------- ArduPilot 列舉 ----------------
@@ -296,6 +325,7 @@ class _Fmt:
     ok: bool = True                # 格式總長與 FMT.Length 相符(否則 DFReader 也解不出來)
     offs: list[int] = field(default_factory=list)   # 各欄在 payload 中的位移
     implicit_time: bool = False    # 記憶體表格:"t" 即 TimeUS / 1e6
+    type_id: int = -1              # FMT 的型別編號(.bin 才有;記憶體表格為 -1)
 
     def char(self, col: str) -> str:
         if not self.chars:
@@ -321,11 +351,17 @@ class _BinStore:
     """整個 .bin 的位元組 + 每型別位移;按需向量化解碼。"""
 
     def __init__(self, buf: np.ndarray, fmts: dict[str, _Fmt], offsets: dict[str, np.ndarray],
-                 all_names: list[str]):
+                 all_names: list[str], raw_counts: dict[str, int] | None = None,
+                 undecodable: dict[str, tuple[str, int]] | None = None):
         self.buf = buf
         self.fmts = fmts
-        self.offsets = offsets
+        # 位移陣列是之後每一次解碼的依據,而且會經 LogIndex.raw_positions 公開:設成唯讀,誤寫一個元素就會讓之後所有解碼悄悄讀錯位置
+        self.offsets = {n: _readonly(o) for n, o in offsets.items()}
         self.all_names = all_names
+        # 索引到的筆數(含檔尾被截斷的那一筆):offsets 會濾掉截斷的尾筆、對不可解碼的格式還會整個歸零,
+        # 所以另存;undecodable:name -> (問題說明, 索引到的筆數),offsets 歸零的行為不變(names()/count()/table() 依賴它)
+        self.raw_counts: dict[str, int] = raw_counts if raw_counts is not None else {n: int(o.size) for n, o in offsets.items()}
+        self.undecodable: dict[str, tuple[str, int]] = undecodable if undecodable is not None else {}
         self._dtypes: dict[str, np.dtype] = {}
         self._timeline = None   # (位移, 時間):給沒有時間欄的訊息找「前一筆」時間
 
@@ -343,6 +379,8 @@ class _BinStore:
         size = buf.size
         fmts: dict[str, _Fmt] = {}
         offs: dict[str, np.ndarray] = {}
+        raw_counts: dict[str, int] = {}
+        undecodable: dict[str, tuple[str, int]] = {}
         for name, tid in name_to_id.items():
             f = formats.get(tid)
             if f is None:
@@ -351,23 +389,30 @@ class _BinStore:
             cols = list(f.columns)
             n = min(len(chars), len(cols))
             fm = _Fmt(name, cols[:n], chars[:n], int(f.len), getattr(f, "instance_field", None),
-                      _units_list_to_dict(cols, getattr(f, "units", None)))
+                      _units_list_to_dict(cols, getattr(f, "units", None)), type_id=int(tid))
+            problem = ""
             try:
                 sizes = [_char_size(c) for c in chars]
             except KeyError:
                 fm.ok = False
                 sizes = []
+                problem = f"{name}：格式 {chars!r} 含不支援的格式字元"
             if fm.ok:
                 fm.ok = sum(sizes) == fm.length - 3
+                if not fm.ok:
+                    problem = f"{name}：FMT 長度 {fm.length} 與格式 {chars!r} 推得的 {sum(sizes) + 3} 不符"
                 pos = np.concatenate([[0], np.cumsum(sizes)]).astype(int).tolist()
                 fm.offs = pos[:n]
             o = np.asarray(offsets_all[tid], dtype=np.int64)
+            raw_counts[name] = int(o.size)
+            if not fm.ok:
+                undecodable[name] = (problem, int(o.size))
             if o.size:
                 o = o[o + fm.length <= size]    # 檔尾被截斷的最後一筆
             fmts[name] = fm
             offs[name] = o if fm.ok else np.zeros(0, np.int64)
         all_names = sorted({f.name for f in formats.values()})
-        return cls(buf, fmts, offs, all_names)
+        return cls(buf, fmts, offs, all_names, raw_counts, undecodable)
 
     # --- 資訊 ---
     def names(self) -> list[str]:
@@ -419,7 +464,9 @@ class _BinStore:
         ch = fm.chars[i]
         spec = np.dtype(_FMT_DTYPE[ch])
         raw = self._gather(self.offsets[name], fm.offs[i], spec.itemsize)
-        raw = raw.view(spec).reshape(raw.shape[0], *spec.shape) if raw.size else np.zeros(0, spec)
+        # 'a'(int16[32])的 dtype 是子陣列:不能直接 view(總位元組數改變時 numpy 拒絕),改用基本型別 view 再 reshape 成 (n, 32)
+        base, shape = (spec.base, spec.shape) if spec.shape else (spec, ())
+        raw = raw.view(base).reshape(raw.shape[0], *shape) if raw.size else np.zeros((0, *shape), base)
         return _convert(raw, ch)
 
     def times(self, name: str) -> np.ndarray:
@@ -460,7 +507,7 @@ class _TableStore:
         base = 0
         for name, tbl in tables.items():
             n = int(tbl["t"].size)
-            self._pos[name] = np.arange(base, base + n, dtype=np.int64)
+            self._pos[name] = _readonly(np.arange(base, base + n, dtype=np.int64))
             base += n
 
     def names(self) -> list[str]:
@@ -563,16 +610,81 @@ def _column_from_values(vals: list, ch: str) -> np.ndarray:
     return np.asarray([0 if v is None else v for v in vals], dtype=dt)
 
 
+class CorruptDataFlash(ValueError):
+    """DataFlash 內容損毀到**無法安全建立索引**(例:FMT 宣告某型別的訊息長度為 0)。
+
+    和「格式字元不支援」不同:這種檔案若交給 pymavlink 的索引器,它會永遠停在原地並無限吃記憶體,所以在索引**之前**就拒絕;
+    ``LogIndex.open`` 不論 ``allow_fallback`` 都直接重新丟出它,不退回 ``mavlink_connection``(同一個索引器會同樣卡死)。
+    """
+
+
+class _CheckedFormats(dict):
+    """pymavlink 索引器用的 ``formats`` 表,但拒絕『訊息長度 0』的 FMT 宣告。
+
+    ``DFReader_binary.init_arrays`` 以 ``ofs += 該型別第一次出現時的 fmt.len`` 前進;一個宣告 Length 0、之後又真的出現該型別訊息的檔案(一個損毀的位元組就夠)
+    會讓 ``ofs`` 永遠不動而 ``offsets`` 無限變長——不會結束,記憶體一路長到機器耗盡(實測 130 位元組的檔案、Hero 只改一個位元組都會)。
+    長度 1~2 的宣告不會卡住(索引器照樣前進,之後由 ``_BinStore.from_reader`` 標成 ``ok=False``、說明文字照舊),所以只擋 0:
+    真正的 ArduPilot 訊息長度永遠 ≥ 3(標頭),0 不可能是合法值。檢查掛在 ``__setitem__``(只在 FMT 定義時執行),所以逐筆訊息的索引迴圈沒有額外成本。
+    """
+
+    def __setitem__(self, key, fmt):
+        if getattr(fmt, "len", None) == 0:
+            raise CorruptDataFlash(
+                f"{getattr(fmt, 'name', '?')}：FMT 宣告型別 0x{int(key):02X} 的訊息長度為 0(檔案損毀,無法建立索引)")
+        super().__setitem__(key, fmt)
+
+
 def _make_index_reader(path: str, progress_cb=None):
     """DFReader_binary,但略過 init_clock:我們用 TimeUS,不需要 GPS 時基;
-    而沒有 GPS 的 log(室內 VIO 飛行常見)會讓 init_clock 逐筆解析整個檔案,非常慢。"""
+    而沒有 GPS 的 log(室內 VIO 飛行常見)會讓 init_clock 逐筆解析整個檔案,非常慢。
+
+    另外 formats 表換成 ``_CheckedFormats``:FMT 宣告訊息長度 0 的損毀檔案會讓 pymavlink 的索引迴圈永遠不結束(見該類別說明),
+    這裡改成立刻丟 ``CorruptDataFlash``。C 版索引器(``dfindexer``,pymavlink 預設在可用時使用)的長度 0 行為無從檢查,
+    所以 ``init_arrays_fast`` 一律改走受檢查的純 Python 索引——本專案的測試與黃金母帶本來就是以它建立的。"""
     from pymavlink import DFReader
 
     class _IndexReader(DFReader.DFReader_binary):
+        def init_arrays(self, progress_callback=None):
+            self.formats = _CheckedFormats(self.formats)
+            return super().init_arrays(progress_callback)
+
+        def init_arrays_fast(self, progress_callback=None):
+            return self.init_arrays(progress_callback)
+
+        def __init__(self, *a, **k):
+            try:
+                super().__init__(*a, **k)
+            except BaseException:
+                # 建構到一半失敗(例:不支援的格式字元):自己關掉已開的檔案與 mmap——
+                # Windows 上等垃圾回收不可靠,會鎖住壞檔案而無法改名 / 刪除
+                for name in ("data_map", "filehandle"):
+                    try:
+                        getattr(self, name).close()
+                    except Exception:  # noqa: BLE001
+                        pass
+                raise
+
         def init_clock(self):
             self._rewind(keep_messages=True)
 
     return _IndexReader(path, progress_callback=progress_cb)
+
+
+def _release_reader(mlog) -> None:
+    """關掉 pymavlink 索引用的 reader,並丟掉它的 offsets。
+
+    DFReader 內部有參照循環,物件要等循環垃圾回收才會釋放;而 offsets 是 256 個 Python int 的 list(log 124 約 740 萬個 int、
+    約 350 MB;1 GB 的 log 121 超過 1.5 GB)。LogIndex 已經把它們轉成 numpy 位移陣列,這些 list 沒用了——不清掉的話,
+    同一個行程反覆開檔(PID 的七個子命令、GUI 連續載入)會一份份疊加,等垃圾回收才還(實測 121 的 11 步黃金重跑峰值 8.2 GB)。
+    """
+    try:
+        mlog.close()   # Windows 上不關會鎖住檔案
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        mlog.offsets = []
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _read_file(path: str, size: int, progress_cb, lo: int, hi: int,
@@ -594,6 +706,26 @@ def _read_file(path: str, size: int, progress_cb, lo: int, hi: int,
 def _is_binary_log(path: str) -> bool:
     with open(path, "rb") as f:
         return f.read(2) == b"\xa3\x95"
+
+
+class NotDataFlash(ValueError):
+    """檔案不是 DataFlash 二進位 log(開頭不是 A3 95 80);二進位專用開檔(allow_fallback=False)遇到文字 log 也丟這個。"""
+
+
+_DF_HEAD = b"\xa3\x95\x80"      # 0xA3 0x95 + FMT 訊息的型別 0x80
+
+
+def is_dataflash_bin(path) -> bool:
+    """看開頭是不是 DataFlash 封包(0xA3 0x95 後接 FMT 的型別 0x80);讀不到檔案回 False。"""
+    try:
+        with open(path, "rb") as fh:
+            return fh.read(3) == _DF_HEAD
+    except OSError:
+        return False
+
+
+def _not_dataflash(path) -> NotDataFlash:
+    return NotDataFlash(f"不是 DataFlash .BIN（開頭不是 A3 95 80）：{path}")
 
 
 # ---------------- LogIndex ----------------
@@ -622,6 +754,9 @@ class LogIndex:
         self._params: list[Param] | None = None
         self._log_msgs: list[LogMessage] | None = None
         self._t_range: tuple[float, float] | None = None
+        self._schemas: dict[str, MsgSchema] | None = None
+        self._sha256: str | None = None
+        self._sha_lock = threading.Lock()          # 雜湊整檔要幾秒:不佔用 raw_table 的 RLock
         if vehicle is None:
             self.mav_type = self._detect_mav_type()
             self.vehicle = _MAV_TYPE_VEHICLE.get(self.mav_type, "unknown") \
@@ -636,10 +771,13 @@ class LogIndex:
 
     # --- 建構 ---
     @classmethod
-    def open(cls, path: str, progress_cb=None) -> "LogIndex":
+    def open(cls, path: str, progress_cb=None, *, allow_fallback: bool = True) -> "LogIndex":
         """開 .bin(快路徑);文字 log 或 pymavlink 內部結構不符時改走逐筆慢路徑。
 
         progress_cb(int 0..100):建立位移索引的進度(大檔最慢的部分)。
+        allow_fallback=False:只走二進位快路徑,**永不**呼叫 mavutil.mavlink_connection(也不退回逐筆的
+        _TableStore):不是 DataFlash → NotDataFlash;索引失敗(pymavlink 不支援的格式字元、內部結構不符…)
+        → 直接重新丟出原例外。離線唯讀的 PID 路徑一律走 open_dataflash(它先檢查檔頭再以此模式開檔)。
         """
         size = os.path.getsize(path)
         if size == 0:
@@ -651,20 +789,25 @@ class LogIndex:
             idx_cb = (lambda p: progress_cb(70 + int(0.3 * p))) if progress_cb else None
             try:
                 mlog = _make_index_reader(path, idx_cb)
+            except CorruptDataFlash:
+                raise                       # 內容損毀:任何模式都不退回 mavlink_connection(它的索引器會同樣卡死)
             except Exception:  # noqa: BLE001 — 自訂 reader 失敗就退回一般連線
+                if not allow_fallback:
+                    raise
                 mlog = None
             if mlog is not None:
                 try:
                     try:
                         store = _BinStore.from_reader(mlog, buf)
                     except (AttributeError, TypeError, KeyError, ValueError, IndexError):
+                        if not allow_fallback:
+                            raise
                         store = _TableStore.from_recv(mlog)
                     return cls(store, path)
                 finally:
-                    try:
-                        mlog.close()   # Windows 上不關會鎖住檔案
-                    except Exception:  # noqa: BLE001
-                        pass
+                    _release_reader(mlog)
+        if not allow_fallback:
+            raise _not_dataflash(path)
         from pymavlink import mavutil
         mlog = mavutil.mavlink_connection(path)
         try:
@@ -674,6 +817,21 @@ class LogIndex:
                 mlog.close()
             except Exception:  # noqa: BLE001
                 pass
+
+    @classmethod
+    def open_dataflash(cls, path, progress_cb=None) -> "LogIndex":
+        """離線唯讀的二進位專用開檔(PID 調參路徑只准用這個,見計畫第 6 節)。
+
+        檔案不存在 → FileNotFoundError;檔頭不是 DataFlash(A3 95 80)→ NotDataFlash,**在任何 pymavlink
+        呼叫之前**丟出(文字 .log / .txt、改了副檔名的檔案都一樣);其餘以 allow_fallback=False 開檔,
+        所以不可能走到 mavutil.mavlink_connection。這個開檔路徑只以 'rb' 讀檔。
+        """
+        path = os.fspath(path)
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"找不到 Log：{path}")
+        if not is_dataflash_bin(path):
+            raise _not_dataflash(path)
+        return cls.open(path, progress_cb, allow_fallback=False)
 
     @classmethod
     def from_reader(cls, mlog, path: str = "") -> "LogIndex":
@@ -825,6 +983,74 @@ class LogIndex:
         """log 中定義過的全部訊息名稱(含沒有資料的)— 找不到東西時給使用者的線索。"""
         return list(self._store.all_names)
 
+    # --- 結構化存取(共用讀取器的加法 API;PID 調參的 DataFlashLog 轉接器只用這些) ---
+    @property
+    def is_bin_backed(self) -> bool:
+        """True:由 .bin 的位元組建立(有 FMT 格式字元、型別編號、sha256);False:記憶體表格(from_tables / 慢路徑)。"""
+        return isinstance(self._store, _BinStore)
+
+    @property
+    def file_size(self) -> int:
+        """實際被解碼的位元組數(.bin 的檔案大小);記憶體表格為 0。"""
+        return int(self._store.buf.size) if isinstance(self._store, _BinStore) else 0
+
+    def sha256(self) -> str | None:
+        """實際被解碼的位元組(記憶體裡的整檔緩衝區)的 sha256;惰性、快取、thread-safe。記憶體表格回傳 None。
+
+        這是「被分析的位元組」的雜湊:與磁碟檔比對就知道檔案在載入後有沒有被改過(關掉先雜湊再讀取的空窗)。
+        """
+        st = self._store
+        if not isinstance(st, _BinStore):
+            return None
+        h = self._sha256
+        if h is None:
+            with self._sha_lock:
+                if self._sha256 is None:
+                    self._sha256 = hashlib.sha256(memoryview(np.ascontiguousarray(st.buf))).hexdigest()
+                h = self._sha256
+        return h
+
+    def _build_schemas(self) -> dict[str, MsgSchema]:
+        st = self._store
+        is_bin = isinstance(st, _BinStore)
+        out: dict[str, MsgSchema] = {}
+        rows = list(st.fmts.items()) if is_bin else sorted(st.fmts.items())      # .bin:FMT 在檔案裡第一次出現的順序(同 pymavlink)
+        for name, fm in rows:
+            count = int(st.count(name)) if name in self._names else 0
+            if is_bin:
+                raw = int(st.raw_counts.get(name, count))
+                bad = st.undecodable.get(name)
+            else:
+                raw, bad = count, None
+            out[name] = MsgSchema(name, fm.type_id, fm.length, fm.chars, tuple(fm.columns), count, raw,
+                                  bad is None and fm.ok, bad[0] if bad is not None else "")
+        return out
+
+    def schema(self, name: str | None = None) -> "MsgSchema | dict[str, MsgSchema] | None":
+        """該 log 自己的 FMT 定義。name=None → {訊息名: MsgSchema}(.bin 依 FMT 在檔案裡第一次出現的順序);指定名稱 → 單一 MsgSchema,沒有這個格式回 None。
+
+        與 messages() 不同:**包含**不可解碼(ok=False)的格式與沒有資料的格式(messages() 照舊隱藏)。
+        """
+        sc = self._schemas
+        if sc is None:
+            with self._lock:
+                if self._schemas is None:
+                    self._schemas = self._build_schemas()
+                sc = self._schemas
+        return dict(sc) if name is None else sc.get(name)
+
+    def column(self, name: str, col: str) -> np.ndarray:
+        """單一欄位的全部列(檔案順序、所有 instance 交錯、不排序、唯讀);允許 "TimeUS"(uint64 原始值)。
+
+        不快取(每次呼叫重新解那一欄);要整張表請用 raw_table。訊息不可讀或欄位不存在 → KeyError。
+        """
+        if name not in self._names:
+            raise KeyError(f"沒有可讀的訊息 {name}")
+        fm = self._fmt(name)
+        if fm is None or col not in fm.columns:
+            raise KeyError(f"{name} 沒有欄位 {col}")
+        return _readonly(np.asarray(self._store.column(name, col)))
+
     def instance_field(self, name: str) -> str | None:
         fm = self._fmt(name)
         return fm.inst_field if fm is not None and self._instance_values(name) is not None else None
@@ -886,7 +1112,7 @@ class LogIndex:
         """raw_table 各列在檔案中的位置(二進位 log 為位元組位移);用於跨型別同時刻排序。"""
         if name not in self._names:
             return None
-        return self._store.positions(name)
+        return _readonly(self._store.positions(name))       # 唯讀:這就是 store 自己的位移陣列,誤寫會讓之後的解碼讀錯位置
 
     def table(self, name: str, instance: int | None = None) -> dict[str, np.ndarray] | None:
         """依時間排序(穩定)的表:"t" + 全部欄位(不含 TimeUS)。快取、唯讀。

@@ -1,0 +1,133 @@
+{
+ "tool": "nlm source content --json（nlm CLI 0.11.7）",
+ "fetched": "2026-10-27",
+ "note": "原文只放在 session scratchpad，不進 repo；這裡只記 sha256 與字數，事後可重抓比對來源有沒有變。",
+ "sources": [
+  {
+   "source_id": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+   "title": "QuadPlane VTOL Tuning Overview — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 16159,
+   "content_sha256": "7e7a5fcd1fa6f19fd15446299c46bc4d65ff178d89c7536b43b755ee654c405f"
+  },
+  {
+   "source_id": "28df78d4-d1e7-4d7c-9549-4b58e255eda3",
+   "title": "Building a QuadPlane — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 11781,
+   "content_sha256": "5371ae90d10ce8b1864dbaefc0162713455eedbe9a4d49766ab534bf010063c3"
+  },
+  {
+   "source_id": "2ee5f32b-1fc7-44e2-89db-e6263effa58c",
+   "title": "Tailsitter VTOL Tuning — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 14022,
+   "content_sha256": "74b8dad30c0a451004143a14a544671ca05f1fd81d521fcb886d9f8c902309dd"
+  },
+  {
+   "source_id": "32c6d437-e711-4d28-b483-1315bbc572ac",
+   "title": "QuadPlane Parameter setup — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 21955,
+   "content_sha256": "b95f64beb292f0c759d8834cf2db1bd700734c57098d3ab3b9316f3e57b4e1f5"
+  },
+  {
+   "source_id": "385f5a1f-794b-4a59-970c-ba3db9e5c158",
+   "title": "ardupilot/libraries/AC_AttitudeControl/AC_AttitudeControl.cpp at master - GitHub",
+   "source_type": "web_page",
+   "char_count": 93520,
+   "content_sha256": "383b1affc8dacc79f21b4e933418ac77d3752a3635060abce299ebefdf861e89"
+  },
+  {
+   "source_id": "46608619-8936-481b-adc3-66e42e421965",
+   "title": "ardupilot/ArduPlane/tailsitter.cpp at master - GitHub",
+   "source_type": "web_page",
+   "char_count": 54659,
+   "content_sha256": "4c6d2e0809bd166c8b6a23651423ec6844e1bd5d8e47e7f576fe273dede32514"
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "title": "Tuning Process Instructions — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 41244,
+   "content_sha256": "e48d7a42cbb9ba40517da8f84e11f7cfc8f9b476af1dc01f40a148e399982560"
+  },
+  {
+   "source_id": "6853b8e6-a1c7-4918-a990-e2e93c14029a",
+   "title": "VTOL QUICKTUNE — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 12621,
+   "content_sha256": "99e207cefdacedd6cc78e6f3aaee9caebdf9b8251ef6835ae65e2c52e84df15e"
+  },
+  {
+   "source_id": "7594ba3f-d9ee-4a31-93ea-5c9385051c0d",
+   "title": "Copter Attitude Control — Dev documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 16867,
+   "content_sha256": "f106cb39c93568520ffb879f4fd6fa1ed0b27afd4652888ed33ac043aa2ae695"
+  },
+  {
+   "source_id": "8e8bcd80-f534-48f4-9965-e19790626f55",
+   "title": "ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-process.rst at master - GitHub",
+   "source_type": "web_page",
+   "char_count": 51825,
+   "content_sha256": "a28b2bc98a51160b1fb7a2b3fe205b70250e9dfc21626154700af65a956f10c0"
+  },
+  {
+   "source_id": "9c51a354-c235-476c-8b3c-41c5c4041ec5",
+   "title": "QACRO Mode — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 11547,
+   "content_sha256": "73560d85d47f37d1657a2984260d9a893c52fb503a05bd929b3fa8ae8d20ba16"
+  },
+  {
+   "source_id": "a5943bfb-ae84-4551-b413-3803ab3cdfc9",
+   "title": "Onboard Message Log Messages — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 192569,
+   "content_sha256": "d86db1fba5fb365d7c7a1ea5042437585ffe2a674b5c764fbf6382e0d953a085"
+  },
+  {
+   "source_id": "b6b92e57-137e-4770-917f-c490126477f4",
+   "title": "Tips for Improving QuadPlane Safe Operation — Plane documentation - ArduPilot",
+   "source_type": "web_page",
+   "char_count": 11437,
+   "content_sha256": "5536586ced6ac7c3fd9cb1789538aa417ba0fd173857d62013f8a2fd910f5b09"
+  },
+  {
+   "source_id": "b760692d-e7e0-444f-9990-02144fbaed7f",
+   "title": "Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-by-Step Setup for Stable Flight",
+   "source_type": "youtube",
+   "char_count": 2362,
+   "content_sha256": "84760b372aaf8a348bdc820b1fb391f47cd7c35690930a1c364ddeb936ac0bf4"
+  },
+  {
+   "source_id": "bb9f946d-b531-4d04-bc81-b6cef7df3f9d",
+   "title": "ardupilot/libraries/AP_Motors/AP_MotorsMatrix.cpp at master - GitHub",
+   "source_type": "web_page",
+   "char_count": 65465,
+   "content_sha256": "426cadee5635bb24b58dd19d6d520d16773081c057b852f788c61b5b3bd3b481"
+  },
+  {
+   "source_id": "c868c514-0c7b-454a-8f8c-a71228f66902",
+   "title": "Quadplane tips and hints - VTOL Plane - ArduPilot Discourse",
+   "source_type": "web_page",
+   "char_count": 22145,
+   "content_sha256": "a5353ebae567c63727496d53d5cc6217bc140a93f25e98d438f9891e0fe28c1b"
+  },
+  {
+   "source_id": "de059cc0-cb96-438d-9cb7-e7b289c42796",
+   "title": "Zhang et al. ICAS 2018 — Analysis and Optimization of Anti-Wind Capability of an Electric Hybrid Aerial Vehicle",
+   "source_type": "pdf",
+   "char_count": 31813,
+   "content_sha256": "65cbcc4d0281e6804bb483b6daaf512bf314b1085276921a2767c75ca6e50da5"
+  },
+  {
+   "source_id": "e8bc51ba-2d17-4495-9a02-ac566d8e980e",
+   "title": "Severe Pitch Oscillations in VTOL Reverse Transition - ArduPlane - ArduPilot Discourse",
+   "source_type": "web_page",
+   "char_count": 5422,
+   "content_sha256": "f96338289cdacf13210ffc6f151e70c8a5639a82d684f983500d482656153741"
+  }
+ ]
+}

@@ -8,3 +8,6 @@ output/*.png
 
 # 原始飛行 log(單檔可達 1 GB,超過 GitHub 100 MB 上限)
 output/*.BIN
+
+# PID 調參顧問的原始飛行資料 / 衍生輸出(var/pid_advisor/;報告與知識庫在 pid_advisor/ 進版控)
+var/

@@ -107,10 +107,12 @@ class TimelineEvent:
     tag: str = ""
     source: str = ""
     t_abs: float | None = None    # log 絕對秒(= t + t_base)
+    repeat: int = 1               # 合併的重複次數(同一則訊息週期性重複時只列第一筆)
+    t_last: float | None = None   # 合併時最後一次出現的相對秒
 
     def to_dict(self):
         return {"t": self.t, "t_abs": self.t_abs, "category": self.category, "label": self.label, "tag": self.tag,
-                "source": self.source}
+                "source": self.source, "repeat": self.repeat, "t_last": self.t_last}
 
 
 @dataclass
@@ -820,7 +822,40 @@ def _timeline(ctx: Ctx, a: Anchors, findings: list[Finding]) -> list[TimelineEve
             seen.add(k)
             e.t_abs = round(e.t + ctx.t_base, 6)
             out.append(e)
-    return out
+    return collapse_repeats(out)
+
+
+REPEAT_MIN = 3                 # 同一則訊息連續出現 ≥ 3 次才合併
+REPEAT_GAP_S = 30.0            # 相鄰兩次間隔 ≤ 30 s 視為同一串(121:VIO 狀態訊息每 1~5 s 一次;週期性的 near-range 已在 _MSG_DROP)
+
+
+def collapse_repeats(evs: list[TimelineEvent]) -> list[TimelineEvent]:
+    """週期性重複的 STATUSTEXT 只留第一筆,標上「重複 N 次,至 t」。
+
+    依 (訊息, 因果標籤) 分串:跨越先兆 / 後果邊界的同一訊息分開計,不會把後果併進先兆;
+    兩次間隔 > REPEAT_GAP_S 另起一串(隔很久又出現是新事件,照常列出)。只合併 msg 類,
+    錯誤碼 / 事件 / 模式 / 衍生事件每筆都有意義,不合併。
+    """
+    chains: dict[tuple[str, str], list[list[int]]] = {}
+    for i, e in enumerate(evs):
+        if e.category != "msg":
+            continue
+        groups = chains.setdefault((e.label, e.tag), [])
+        if groups and e.t - evs[groups[-1][-1]].t <= REPEAT_GAP_S:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+    drop: set[int] = set()
+    for groups in chains.values():
+        for g in groups:
+            if len(g) < REPEAT_MIN:
+                continue
+            first, last = evs[g[0]], evs[g[-1]]
+            first.repeat = len(g)
+            first.t_last = last.t
+            first.label = f"{first.label}(重複 {len(g)} 次,至 {last.t:.1f} s)"
+            drop.update(g[1:])
+    return [e for i, e in enumerate(evs) if i not in drop]
 
 
 # ---- 時間軸的飛手 / VIO 衍生事件(規格 event_causality_tagging 的 derived events) ----

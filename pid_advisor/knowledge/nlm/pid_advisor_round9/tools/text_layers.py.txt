@@ -1,0 +1,38 @@
+raise SystemExit(1)  # ARCHIVED（2026-10-28 移植時封存）：NotebookLM 諮詢的歷史工具，會用 nlm CLI 呼叫使用者的 NotebookLM 帳號（筆記本 ID 寫死在裡面）。
+# 不要執行、不要改回 .py；留著只是當第九輪諮詢怎麼做的紀錄。仿照來源專案 legacy/ 的做法（*.py.txt＋第一行退出）。
+"""第九輪：記錄核對用的來源文字層（sha256、字數），不存原文（著作權）。
+
+用法：NLM6_SRC=<scratchpad 目錄> python docs/nlm/pid_advisor_round9/tools/text_layers.py
+輸出：docs/nlm/pid_advisor_round9/text_layers.json
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+ROUND = Path(__file__).resolve().parent.parent
+
+
+def main() -> None:
+    src = Path(os.environ.get("NLM6_SRC", ""))
+    if not src.is_dir():
+        raise SystemExit("NLM6_SRC 不是目錄")
+    rows = []
+    for f in sorted(src.glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        c = d.get("content") or ""
+        rows.append({"source_id": f.stem, "title": d.get("title", ""), "source_type": d.get("source_type"),
+                     "char_count": len(c), "content_sha256": hashlib.sha256(c.encode("utf-8")).hexdigest()})
+    out = {"tool": "nlm source content --json（nlm CLI 0.11.7）", "fetched": "2026-10-27",
+           "note": "原文只放在 session scratchpad，不進 repo；這裡只記 sha256 與字數，事後可重抓比對來源有沒有變。",
+           "sources": rows}
+    (ROUND / "text_layers.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{len(rows)} 個來源")
+
+
+if __name__ == "__main__":
+    main()

@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import dflog, fakebin, logio, sim  # noqa: E402
 from core.dflog import LogIndex, parse_key  # noqa: E402
 from core.types import EV_ARM, EV_DISARM, EV_ERROR, EV_EVENT, EV_MODE, EV_RESET  # noqa: E402
+from tests import legacy_logio  # noqa: E402  舊版逐筆 load_bin(搬出 core.logio,只給比對用)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLES = [os.path.join(ROOT, "output", "sample_sim.bin"),
@@ -220,7 +221,7 @@ def test_instance_splitting():
         merged = lx.raw_table("GPS")
         assert merged["t"].size == 80 and set(merged["I"].tolist()) == {0, 1}
         # load_bin:GPS 兩個 instance → GPS[0] / GPS[1] (GPS2),新舊一致
-        a, b = logio._legacy_load_bin(p), logio.load_bin(p)
+        a, b = legacy_logio._legacy_load_bin(p), logio.load_bin(p)
         assert list(b.sources) == ["GPS[0]", "GPS[1] (GPS2)"], list(b.sources)
         _same_logdata(a, b, "兩顆 GPS")
     print("  GPS[0]/GPS[1]、BAT 自動補 instance 欄:拆分與 DFReader 一致;load_bin 顯示 GPS[1] (GPS2)")
@@ -476,7 +477,7 @@ def test_vehicle_and_mode_names():
                 assert any("無法判斷機型" in n for n in b.notes), b.notes
                 assert [e.label for e in b.events if e.kind == "mode"] == want
                 continue
-            _same_logdata(logio._legacy_load_bin(p), b, f"機型 {veh}")
+            _same_logdata(legacy_logio._legacy_load_bin(p), b, f"機型 {veh}")
     assert LogIndex.from_tables({"MODE": {"t": [1.0], "Mode": [12], "ModeNum": [12]}},
                                 vehicle="plane").mode_labels() == ["LOITER"]
     print("  機型(MSG / VER.BU)判斷與 MODE 名稱:copter / plane / rover / sub / heli / blimp 與 DFReader 一致;未知機型只顯示編號")
@@ -604,7 +605,7 @@ def test_load_bin_equivalence():
         paths.append(p)
         for p in paths:
             with _quiet_stderr():           # 垃圾位元組:pymavlink 會印 bad header
-                a = logio._legacy_load_bin(p)
+                a = legacy_logio._legacy_load_bin(p)
                 b = logio.load_bin(p)
             _same_logdata(a, b, os.path.basename(p))
             assert b.index is not None and a.index is None
@@ -635,7 +636,7 @@ def test_load_bin_equivalence():
             w.write("BARO", [10 + k, 1.0, 1000.0])
         w.save(p)
         errs = []
-        for fn in (logio._legacy_load_bin, logio.load_bin):
+        for fn in (legacy_logio._legacy_load_bin, logio.load_bin):
             try:
                 fn(p)
             except ValueError as e:
@@ -657,7 +658,7 @@ def test_extra_logs():
             b = logio.load_bin(p)
             t_new = time.perf_counter() - t
             t = time.perf_counter()
-            a = logio._legacy_load_bin(p)
+            a = legacy_logio._legacy_load_bin(p)
             t_old = time.perf_counter() - t
         _same_logdata(a, b, os.path.basename(p))
         print(f"  {os.path.basename(p)}({os.path.getsize(p) / 1e6:.1f} MB,{b.index.vehicle}):"
@@ -870,7 +871,7 @@ def test_timing_large_log():
                 new.index.table(name, inst)
         t_all = time.perf_counter() - t
         t = time.perf_counter()
-        old = logio._legacy_load_bin(p)
+        old = legacy_logio._legacy_load_bin(p)
         t_old = time.perf_counter() - t
         _same_logdata(old, new, "大檔")
     print(f"  {minutes:.0f} 分鐘合成 log:{mb:.1f} MB、{n_msgs:,} 筆、{len(ix.messages())} 種訊息"

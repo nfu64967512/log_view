@@ -1,0 +1,155 @@
+{
+ "file": "output\\00000124.BIN",
+ "sha256": "23817f07b8dfe28e359d31efa581af415b6d055b4bc6d2557441b41eaca012f9",
+ "firmware": "ArduCopter V4.6.1 (57591cb8)",
+ "firmware_verified": false,
+ "geometry_source": "874611a libraries/AP_Motors/AP_MotorsMatrix.cpp:592-602",
+ "channel_source": "874611a libraries/SRV_Channel/SRV_Channel.h:82-129（33–40＝Motor1–8、82–85＝Motor9–12）",
+ "windows": [
+  {
+   "t0": 8.301879999999999,
+   "t1": 343.40015999999997,
+   "duration_s": 335.09828,
+   "motors": {
+    "1": {
+     "channel": 1,
+     "mean_us": 1100.0,
+     "std_us": 0.0,
+     "min_us": 1100.0,
+     "max_us": 1100.0
+    },
+    "2": {
+     "channel": 2,
+     "mean_us": 1100.0,
+     "std_us": 0.0,
+     "min_us": 1100.0,
+     "max_us": 1100.0
+    },
+    "3": {
+     "channel": 3,
+     "mean_us": 1100.0,
+     "std_us": 0.0,
+     "min_us": 1100.0,
+     "max_us": 1100.0
+    },
+    "4": {
+     "channel": 4,
+     "mean_us": 1100.0,
+     "std_us": 0.0,
+     "min_us": 1100.0,
+     "max_us": 1100.0
+    }
+   },
+   "label": "VTOL 區段：FBWA（VTOL 段 1）",
+   "terms": {
+    "roll_out_mean": 0.004885052829303235,
+    "pitch_out_mean": 0.001447888076663835,
+    "yaw_out_mean": 4.940265104796916e-05
+   }
+  },
+  {
+   "t0": 343.40015999999997,
+   "t1": 881.3001429999999,
+   "duration_s": 537.899983,
+   "motors": {
+    "1": {
+     "channel": 1,
+     "mean_us": 1287.2443778110944,
+     "std_us": 179.77555624809793,
+     "min_us": 1100.0,
+     "max_us": 1525.0
+    },
+    "2": {
+     "channel": 2,
+     "mean_us": 1274.3896176911544,
+     "std_us": 167.42992614693762,
+     "min_us": 1100.0,
+     "max_us": 1509.0
+    },
+    "3": {
+     "channel": 3,
+     "mean_us": 1298.627436281859,
+     "std_us": 190.8126486725326,
+     "min_us": 1100.0,
+     "max_us": 1515.0
+    },
+    "4": {
+     "channel": 4,
+     "mean_us": 1261.4068590704649,
+     "std_us": 155.3630823321736,
+     "min_us": 1100.0,
+     "max_us": 1525.0
+    }
+   },
+   "label": "VTOL 區段：FBWA（VTOL 段 1） #2",
+   "terms": {
+    "roll_out_mean": 0.003612840902782898,
+    "pitch_out_mean": 0.02360265225787394,
+    "yaw_out_mean": -0.011981181983784478
+   }
+  },
+  {
+   "t0": 881.3001429999999,
+   "t1": 1297.979041,
+   "duration_s": 416.6788980000001,
+   "motors": {
+    "1": {
+     "channel": 1,
+     "mean_us": 1449.6193140355144,
+     "std_us": 102.72110163262082,
+     "min_us": 1100.0,
+     "max_us": 1908.0
+    },
+    "2": {
+     "channel": 2,
+     "mean_us": 1410.6703964972025,
+     "std_us": 90.88429909908861,
+     "min_us": 1100.0,
+     "max_us": 1549.0
+    },
+    "3": {
+     "channel": 3,
+     "mean_us": 1441.8569691072732,
+     "std_us": 101.72648268735348,
+     "min_us": 1100.0,
+     "max_us": 1564.0
+    },
+    "4": {
+     "channel": 4,
+     "mean_us": 1418.6964242276817,
+     "std_us": 93.51228576380032,
+     "min_us": 1100.0,
+     "max_us": 1954.0
+    }
+   },
+   "label": "VTOL 區段：FBWA（VTOL 段 1） #3",
+   "terms": {
+    "roll_out_mean": -0.06360240221738941,
+    "pitch_out_mean": 0.044287969093510064,
+    "yaw_out_mean": -0.010773533446328434
+   }
+  }
+ ],
+ "limitations": [
+  "不是 Quad／X（Q_FRAME_CLASS／Q_FRAME_TYPE 不是 1／1）：只給逐顆輸出，不算前後左右與旋向差異"
+ ],
+ "motor_channels": {
+  "1": 1,
+  "2": 2,
+  "3": 3,
+  "4": 4,
+  "5": 5,
+  "6": 6
+ },
+ "frame": {
+  "Q_FRAME_CLASS": null,
+  "Q_FRAME_TYPE": null,
+  "quad_x": false
+ },
+ "segment_limitations": [
+  "沒有 STAT.isFlying：離地／落地只能從高度推估，本版未做",
+  "沒有 QTUN.CRt：懸停判斷沒有用爬升率",
+  "沒有 QTUN.ThO／ThH：懸停判斷沒有用油門，地面怠速可能被當成懸停"
+ ],
+ "unchanged_after_read": true
+}

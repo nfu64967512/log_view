@@ -1,23 +1,29 @@
-"""「失事分析」分頁:結論、假說排名、關鍵時間軸、證據圖、完整報告。
+"""「失事分析」分頁:摘要圖(預設)/ 總覽(假說排名、關鍵時間軸)/ 證據圖 / 完整報告。
+一行結論只在摘要圖以外的分頁顯示(摘要圖本身就有同一句大標)。
 
 分析在背景執行緒做(main_window 負責);這裡只負責顯示。
   seekRequested(t_abs)    時間軸雙擊 → 播放頭跳到該時刻(log 絕對秒)
   analyzeRequested()      「重新分析」
+摘要圖由 ui.crash_card 畫(純 matplotlib,CLI `crash --png` 也用同一個);「存 PNG」固定輸出 1600×900。
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
-                             QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QTabWidget, QTextEdit,
-                             QVBoxLayout, QWidget)
+                             QPushButton, QSizePolicy, QSplitter, QTableWidget, QTableWidgetItem, QTabWidget,
+                             QTextEdit, QVBoxLayout, QWidget)
 
 from core.crash import util
 from core.timeline import format_clock
 
-from . import theme
+from . import crash_card, theme
 from .plots import PlotWidget, _in_range, _set_vline, _style_axes
+
+CARD_RESIZE_MS = 150      # 改變大小後多久重畫摘要圖(字級跟著卡片縮放,拖拉視窗時不要每一步都重畫)
 
 _TAG_ZH = {"precursor": "先兆", "development": "發展", "consequence": "後果", "post_crash": "事後",
            "ground_info": "地面", "standing": "持續狀態", "": ""}
@@ -85,7 +91,7 @@ class EvidencePlot(PlotWidget):
         if alt is not None:
             base = np.nanmedian(alt[1][alt[0] <= (rep.interval["t0"] + 3.0 if rep.interval else alt[0][0] + 3.0)]) \
                 if rep.interval else 0.0
-            ax.plot(alt[0], alt[1] - (base if np.isfinite(base) else 0.0), color=theme.C_REF, lw=1.3, label="高度(−解鎖時)")
+            ax.plot(alt[0], alt[1] - (base if np.isfinite(base) else 0.0), color=theme.C_REF, lw=1.3, label="高度(-解鎖時)")
         ax.set_ylabel("高度(m)")
         if tho is not None:
             ax2 = ax.twinx()
@@ -173,6 +179,37 @@ class EvidencePlot(PlotWidget):
         return False
 
 
+class CrashCardPlot(PlotWidget):
+    """摘要圖:一張 16:9 圖卡(ui.crash_card)。沒有播放游標;改變大小時延後重畫(字級隨卡片縮放)。
+    沿用 PlotWidget 的延後繪製:藏在別的分頁後時只記下,顯示時才畫。"""
+
+    def __init__(self, parent=None):
+        super().__init__(parent, toolbar=False)
+        self._args = None                  # (rep, logdata):目前顯示的報告
+        self._drawn_size = None            # 上次畫卡片時的畫布大小
+        self._resize_timer = QTimer(self)
+        self._resize_timer.setSingleShot(True)
+        self._resize_timer.setInterval(CARD_RESIZE_MS)
+        self._resize_timer.timeout.connect(self._on_resized)
+        self.canvas.mpl_connect("resize_event", lambda _e: self._resize_timer.start())
+
+    def show_placeholder(self, text: str = ""):
+        self._args = None
+        super().show_placeholder(text)
+
+    def render(self, rep, logdata):
+        self._args = (rep, logdata)
+        super().render(rep, logdata)
+
+    def draw_result(self, rep, logdata):
+        crash_card.render_card(rep, logdata, self.fig)
+        self._drawn_size = self._canvas_size()
+
+    def _on_resized(self):
+        if self._args is not None and self._canvas_size() != self._drawn_size:
+            self._redraw(self.draw_result, *self._args)
+
+
 class CrashPanel(QWidget):
     seekRequested = pyqtSignal(float)
     analyzeRequested = pyqtSignal()
@@ -196,20 +233,29 @@ class CrashPanel(QWidget):
         self.btn_copy.clicked.connect(self._copy)
         self.btn_save = QPushButton("匯出…")
         self.btn_save.clicked.connect(self._save)
-        for b in (self.btn_analyze, self.btn_copy, self.btn_save):
+        self.btn_png = QPushButton("存 PNG")
+        self.btn_png.setToolTip("把摘要圖存成 1600×900 PNG")
+        self.btn_png.clicked.connect(self._save_png)
+        for b in (self.btn_analyze, self.btn_copy, self.btn_save, self.btn_png):
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             head.addWidget(b)
         v.addLayout(head)
 
+        # 一行結論(結論 + 第一名 + 信心);細節在下方分頁
         self.lbl_summary = QLabel("")
-        self.lbl_summary.setWordWrap(True)
+        self.lbl_summary.setWordWrap(False)
         self.lbl_summary.setTextFormat(Qt.TextFormat.RichText)
+        self.lbl_summary.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.lbl_summary.setStyleSheet(f"background:{theme.PANEL};border:1px solid {theme.BORDER};"
-                                       f"border-radius:8px;padding:10px;color:{theme.INK};")
+                                       f"border-radius:8px;padding:8px 10px;color:{theme.INK};")
         v.addWidget(self.lbl_summary)
 
         self.tabs = QTabWidget()
         v.addWidget(self.tabs, 1)
+
+        # --- 摘要圖(預設分頁) ---
+        self.card = CrashCardPlot()
+        self.tabs.addTab(self.card, "摘要圖")
 
         # --- 總覽:假說 + 時間軸 ---
         over = QSplitter(Qt.Orientation.Horizontal)
@@ -246,6 +292,9 @@ class CrashPanel(QWidget):
         mono.setFamily("Consolas")
         self.txt_report.setFont(mono)
         self.tabs.addTab(self.txt_report, "完整報告")
+        # 摘要圖自己就有結論大標 + 信心:在摘要圖分頁時藏起一行結論(不重複同一句話),其他分頁才顯示
+        self.tabs.currentChanged.connect(self._sync_summary_visibility)
+        self._sync_summary_visibility()
 
         self._rep = None
         self._ld = None
@@ -270,6 +319,9 @@ class CrashPanel(QWidget):
         t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         return t
 
+    def _sync_summary_visibility(self, *_):
+        self.lbl_summary.setVisible(self.tabs.currentWidget() is not self.card)
+
     # ---------------- 對外介面 ----------------
     def set_logdata(self, ld):
         self._ld = ld
@@ -289,20 +341,24 @@ class CrashPanel(QWidget):
         self.txt_detail.clear()
         self._timeline_abs = []
         has = rep is not None
-        for b in (self.btn_copy, self.btn_save):
+        for b in (self.btn_copy, self.btn_save, self.btn_png):
             b.setEnabled(has)
         if not has:
             self.lbl_summary.setText(f"<span style='color:{theme.MUTED}'>{message}</span>")
+            self.lbl_summary.setToolTip("")
             self.txt_report.setPlainText(message)
             self.lbl_status.setText("")
+            self.card.show_placeholder(message or "沒有資料")
             self.plot.show_placeholder(message or "沒有資料")
             return
         self.lbl_status.setText("")
-        color = {"ranked": theme.S_SERIOUS, "insufficient": theme.S_WARN, "no_failure": theme.S_GOOD}.get(rep.verdict, theme.INK)
-        self.lbl_summary.setText(f"<b style='color:{color}'>{_VERDICT_ZH.get(rep.verdict, '')}</b><br>{rep.summary_zh}")
+        text, color = crash_card.summary_line(rep)
+        self.lbl_summary.setText(f"<b style='color:{color}'>{text}</b>")
+        self.lbl_summary.setToolTip(rep.summary_zh)          # 完整結論句(滑鼠停留);細節在「完整報告」
         self._fill_hyp(rep)
         self._fill_timeline(rep)
         self.txt_report.setPlainText(rep.format_text())
+        self.card.render(rep, self._ld)
         if rep.end_type == "not_armed" or self._ld is None:
             self.plot.show_placeholder("這份 log 沒有解鎖飛行,沒有證據圖" if rep.end_type == "not_armed" else "")
         else:
@@ -383,5 +439,24 @@ class CrashPanel(QWidget):
                 f.write(self._rep.format_text())
         self.lbl_status.setText(f"已寫出 {path}")
 
+    def _save_png(self):
+        if self._rep is None:
+            return
+        base = os.path.splitext(os.path.basename(getattr(self._rep, "path", "") or ""))[0]
+        path, _flt = QFileDialog.getSaveFileName(self, "存摘要圖", f"crash_{base or 'card'}.png", "PNG 圖片 (*.png)")
+        if path:
+            self.save_card_png(path)
 
-_VERDICT_ZH = {"ranked": "已找出最可能原因", "insufficient": "證據不足 / 無法確定", "no_failure": "沒有失事需要解釋"}
+    def save_card_png(self, path: str) -> str | None:
+        """摘要圖存成 1600×900 PNG(和畫面上的卡片同一套繪圖,不受視窗大小影響)。"""
+        if self._rep is None:
+            return None
+        if not path.lower().endswith(".png"):
+            path += ".png"
+        try:
+            crash_card.save_card_png(self._rep, self._ld, path)
+        except Exception as e:  # noqa: BLE001 — 存檔失敗只回報,不讓 Qt 事件處理中止程式
+            self.lbl_status.setText(f"存 PNG 失敗:{type(e).__name__}: {e}")
+            return None
+        self.lbl_status.setText(f"已寫出 {path}")
+        return path

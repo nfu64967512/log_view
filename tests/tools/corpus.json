@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "note": "黃金母帶語料:每個 case 用哪個 log、哪個區間、母帶放哪裡。區間是 pid 子指令的 --t0/--t1,單位是**絕對 log 秒**(PID 顧問用絕對秒;core.tuning 的 tune 才是相對 t_base),且必須落在該 log 的資料範圍 data_span_s 內(test_pid_golden 會檢查)。區間沿用整合調查時使用的值,讓 Stage 2 的『已宣告差異』能和調查結果逐項對上;不要為了讓測試通過而改動。Hero 母帶是第一次整合前用原本的 DataFlashLog 讀取器產生的 20 個檔;Copter 母帶(var/ 底下,git 忽略,sha 清單在 tests/golden/copter_pre/MANIFEST.json)是 Stage 0 用舊讀取器對真實 log 產生的。",
+  "cases": {
+    "hero": {"kind": "hero_v1", "real_log": "hero", "raw_dir": "var/pid_advisor/flights/20261026_hero_01/raw", "bin": "var/pid_advisor/flights/20261026_hero_01/raw/2026-10-26 15-32-54.bin", "param": "var/pid_advisor/flights/20261026_hero_01/raw/hero.param", "against": "pid_advisor/aircraft/vendor/Hero_VTOL_V4.6.3.param", "firmware": "874611a", "yaw_window": [273.4, 311.8], "master": "tests/golden/hero/v1", "default_check": true, "data_span_s": [62.18, 339.93]},
+    "copter117": {"kind": "copter", "real_log": "117", "window": [60, 400], "master": "var/pid_advisor/golden_pre/00000117", "default_check": false, "data_span_s": [10.207, 706.702]},
+    "copter118": {"kind": "copter", "real_log": "118", "window": [60, 300], "master": "var/pid_advisor/golden_pre/00000118", "default_check": false, "data_span_s": [8.364, 490.262]},
+    "copter119": {"kind": "copter", "real_log": "119", "window": [60, 300], "master": "var/pid_advisor/golden_pre/00000119", "default_check": false, "data_span_s": [8.118, 528.398]},
+    "copter120": {"kind": "copter", "real_log": "120", "window": [20, 60], "master": "var/pid_advisor/golden_pre/00000120", "default_check": true, "data_span_s": [8.127, 69.537]},
+    "copter121": {"kind": "copter", "real_log": "121", "window": [243.9, 633.1], "master": "var/pid_advisor/golden_pre/00000121", "default_check": false, "optional": true, "data_span_s": [8.124, 3585.06]},
+    "copter122": {"kind": "copter", "real_log": "122", "window": [60, 500], "master": "var/pid_advisor/golden_pre/00000122", "default_check": false, "data_span_s": [8.354, 788.969]},
+    "copter123": {"kind": "copter", "real_log": "123", "window": [60, 300], "master": "var/pid_advisor/golden_pre/00000123", "default_check": false, "data_span_s": [9.644, 368.667]},
+    "copter124": {"kind": "copter", "real_log": "124", "window": [340, 600], "master": "var/pid_advisor/golden_pre/00000124", "default_check": false, "data_span_s": [8.124, 1297.979], "master_committed": "tests/golden/copter124_f1"}
+  }
+}

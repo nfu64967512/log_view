@@ -1,0 +1,5041 @@
+{
+ "files": [
+  {
+   "kind": "dataflash_bin",
+   "path": "output\\00000124.BIN",
+   "size": 382394368,
+   "sha256": "23817f07b8dfe28e359d31efa581af415b6d055b4bc6d2557441b41eaca012f9",
+   "firmware": {
+    "label": "ArduCopter V4.6.1 (57591cb8)",
+    "vehicle": "ArduCopter",
+    "version": "4.6.1",
+    "git": "57591cb8",
+    "source": "VER",
+    "verified": false
+   },
+   "vehicle": {
+    "kind": "copter",
+    "label": "多旋翼",
+    "supported": true,
+    "reason": "",
+    "confidence": "high",
+    "evidence": [
+     "VER: ArduCopter V4.6.1",
+     "FRAME_CLASS=2"
+    ],
+    "firmware": {
+     "vehicle": "ArduCopter",
+     "version": "4.6.1",
+     "hash": "57591cb8"
+    },
+    "overridden": false,
+    "prefix": {
+     "att": "ATC_",
+     "mot": "MOT_",
+     "pos": "PSC_",
+     "frame": ""
+    },
+    "pid_msgs": {
+     "roll": "PIDR",
+     "pitch": "PIDP",
+     "yaw": "PIDY",
+     "alt": "PIDA"
+    },
+    "thr_msg": "CTUN",
+    "frame_class": 2,
+    "frame_type": 1,
+    "frame_text": "hexa X",
+    "lift_layout": ""
+   },
+   "time_span_s": [
+    8.124047,
+    1297.979041
+   ],
+   "duration_s": 1289.854994,
+   "n_params_in_log": 1154,
+   "param_changes_in_log": [
+    {
+     "t": 20.199987,
+     "name": "BARO1_GND_PRESS",
+     "old": 101492.890625,
+     "new": 101562.109375
+    },
+    {
+     "t": 20.200134,
+     "name": "BARO2_GND_PRESS",
+     "old": 101511.3125,
+     "new": 101567.09375
+    },
+    {
+     "t": 30.101295999999998,
+     "name": "STAT_RUNTIME",
+     "old": 3182265.0,
+     "new": 3182295.0
+    },
+    {
+     "t": 61.101282,
+     "name": "STAT_RUNTIME",
+     "old": 3182295.0,
+     "new": 3182326.0
+    },
+    {
+     "t": 92.101294,
+     "name": "STAT_RUNTIME",
+     "old": 3182326.0,
+     "new": 3182357.0
+    },
+    {
+     "t": 123.10295699999999,
+     "name": "STAT_RUNTIME",
+     "old": 3182357.0,
+     "new": 3182388.0
+    },
+    {
+     "t": 154.10126599999998,
+     "name": "STAT_RUNTIME",
+     "old": 3182388.0,
+     "new": 3182419.0
+    },
+    {
+     "t": 185.10124199999998,
+     "name": "STAT_RUNTIME",
+     "old": 3182419.0,
+     "new": 3182450.0
+    },
+    {
+     "t": 216.10137999999998,
+     "name": "STAT_RUNTIME",
+     "old": 3182450.0,
+     "new": 3182481.0
+    },
+    {
+     "t": 247.10134499999998,
+     "name": "STAT_RUNTIME",
+     "old": 3182481.0,
+     "new": 3182512.0
+    },
+    {
+     "t": 278.101319,
+     "name": "STAT_RUNTIME",
+     "old": 3182512.0,
+     "new": 3182543.0
+    },
+    {
+     "t": 292.882867,
+     "name": "SCR_ENABLE",
+     "old": 1.0,
+     "new": 0.0
+    },
+    {
+     "t": 309.101295,
+     "name": "STAT_RUNTIME",
+     "old": 3182543.0,
+     "new": 3182574.0
+    },
+    {
+     "t": 340.101357,
+     "name": "STAT_RUNTIME",
+     "old": 3182574.0,
+     "new": 3182605.0
+    },
+    {
+     "t": 371.101368,
+     "name": "STAT_FLTTIME",
+     "old": 122913.0,
+     "new": 122935.0
+    },
+    {
+     "t": 371.103028,
+     "name": "STAT_RUNTIME",
+     "old": 3182605.0,
+     "new": 3182636.0
+    },
+    {
+     "t": 402.101387,
+     "name": "STAT_FLTTIME",
+     "old": 122935.0,
+     "new": 122966.0
+    },
+    {
+     "t": 402.10305,
+     "name": "STAT_RUNTIME",
+     "old": 3182636.0,
+     "new": 3182667.0
+    },
+    {
+     "t": 433.101387,
+     "name": "STAT_FLTTIME",
+     "old": 122966.0,
+     "new": 122997.0
+    },
+    {
+     "t": 433.10322499999995,
+     "name": "STAT_RUNTIME",
+     "old": 3182667.0,
+     "new": 3182698.0
+    },
+    {
+     "t": 464.101271,
+     "name": "STAT_FLTTIME",
+     "old": 122997.0,
+     "new": 123028.0
+    },
+    {
+     "t": 464.103121,
+     "name": "STAT_RUNTIME",
+     "old": 3182698.0,
+     "new": 3182729.0
+    },
+    {
+     "t": 495.10124199999996,
+     "name": "STAT_FLTTIME",
+     "old": 123028.0,
+     "new": 123059.0
+    },
+    {
+     "t": 495.10288299999996,
+     "name": "STAT_RUNTIME",
+     "old": 3182729.0,
+     "new": 3182760.0
+    },
+    {
+     "t": 526.101331,
+     "name": "STAT_FLTTIME",
+     "old": 123059.0,
+     "new": 123090.0
+    },
+    {
+     "t": 526.103105,
+     "name": "STAT_RUNTIME",
+     "old": 3182760.0,
+     "new": 3182791.0
+    },
+    {
+     "t": 557.101259,
+     "name": "STAT_FLTTIME",
+     "old": 123090.0,
+     "new": 123121.0
+    },
+    {
+     "t": 557.103398,
+     "name": "STAT_RUNTIME",
+     "old": 3182791.0,
+     "new": 3182822.0
+    },
+    {
+     "t": 588.10105,
+     "name": "STAT_FLTTIME",
+     "old": 123121.0,
+     "new": 123152.0
+    },
+    {
+     "t": 588.1014279999999,
+     "name": "STAT_RUNTIME",
+     "old": 3182822.0,
+     "new": 3182853.0
+    },
+    {
+     "t": 619.101368,
+     "name": "STAT_FLTTIME",
+     "old": 123152.0,
+     "new": 123183.0
+    },
+    {
+     "t": 619.10353,
+     "name": "STAT_RUNTIME",
+     "old": 3182853.0,
+     "new": 3182884.0
+    },
+    {
+     "t": 625.3536379999999,
+     "name": "STAT_FLTTIME",
+     "old": 123183.0,
+     "new": 123189.0
+    },
+    {
+     "t": 625.354967,
+     "name": "STAT_RUNTIME",
+     "old": 3182884.0,
+     "new": 3182890.0
+    },
+    {
+     "t": 627.301008,
+     "name": "MOT_THST_HOVER",
+     "old": 0.13917425274848938,
+     "new": 0.15327459573745728
+    },
+    {
+     "t": 656.10105,
+     "name": "STAT_RUNTIME",
+     "old": 3182890.0,
+     "new": 3182921.0
+    },
+    {
+     "t": 687.101139,
+     "name": "STAT_RUNTIME",
+     "old": 3182921.0,
+     "new": 3182952.0
+    },
+    {
+     "t": 718.101442,
+     "name": "STAT_RUNTIME",
+     "old": 3182952.0,
+     "new": 3182983.0
+    },
+    {
+     "t": 749.10118,
+     "name": "STAT_RUNTIME",
+     "old": 3182983.0,
+     "new": 3183014.0
+    },
+    {
+     "t": 780.10122,
+     "name": "STAT_RUNTIME",
+     "old": 3183014.0,
+     "new": 3183045.0
+    },
+    {
+     "t": 811.101183,
+     "name": "STAT_RUNTIME",
+     "old": 3183045.0,
+     "new": 3183076.0
+    },
+    {
+     "t": 842.101038,
+     "name": "STAT_RUNTIME",
+     "old": 3183076.0,
+     "new": 3183107.0
+    },
+    {
+     "t": 873.10128,
+     "name": "STAT_RUNTIME",
+     "old": 3183107.0,
+     "new": 3183138.0
+    },
+    {
+     "t": 904.1012179999999,
+     "name": "STAT_FLTTIME",
+     "old": 123189.0,
+     "new": 123205.0
+    },
+    {
+     "t": 904.1030529999999,
+     "name": "STAT_RUNTIME",
+     "old": 3183138.0,
+     "new": 3183169.0
+    },
+    {
+     "t": 935.10118,
+     "name": "STAT_FLTTIME",
+     "old": 123205.0,
+     "new": 123236.0
+    },
+    {
+     "t": 935.103127,
+     "name": "STAT_RUNTIME",
+     "old": 3183169.0,
+     "new": 3183200.0
+    },
+    {
+     "t": 966.101221,
+     "name": "STAT_FLTTIME",
+     "old": 123236.0,
+     "new": 123267.0
+    },
+    {
+     "t": 966.103122,
+     "name": "STAT_RUNTIME",
+     "old": 3183200.0,
+     "new": 3183231.0
+    },
+    {
+     "t": 997.101046,
+     "name": "STAT_FLTTIME",
+     "old": 123267.0,
+     "new": 123298.0
+    },
+    {
+     "t": 997.103036,
+     "name": "STAT_RUNTIME",
+     "old": 3183231.0,
+     "new": 3183262.0
+    },
+    {
+     "t": 1028.101223,
+     "name": "STAT_FLTTIME",
+     "old": 123298.0,
+     "new": 123329.0
+    },
+    {
+     "t": 1028.1033069999999,
+     "name": "STAT_RUNTIME",
+     "old": 3183262.0,
+     "new": 3183293.0
+    },
+    {
+     "t": 1059.1010979999999,
+     "name": "STAT_FLTTIME",
+     "old": 123329.0,
+     "new": 123360.0
+    },
+    {
+     "t": 1059.103055,
+     "name": "STAT_RUNTIME",
+     "old": 3183293.0,
+     "new": 3183324.0
+    },
+    {
+     "t": 1090.101046,
+     "name": "STAT_FLTTIME",
+     "old": 123360.0,
+     "new": 123391.0
+    },
+    {
+     "t": 1090.101476,
+     "name": "STAT_RUNTIME",
+     "old": 3183324.0,
+     "new": 3183355.0
+    },
+    {
+     "t": 1121.101185,
+     "name": "STAT_FLTTIME",
+     "old": 123391.0,
+     "new": 123422.0
+    },
+    {
+     "t": 1121.1030899999998,
+     "name": "STAT_RUNTIME",
+     "old": 3183355.0,
+     "new": 3183386.0
+    },
+    {
+     "t": 1152.1012839999999,
+     "name": "STAT_FLTTIME",
+     "old": 123422.0,
+     "new": 123453.0
+    },
+    {
+     "t": 1152.103338,
+     "name": "STAT_RUNTIME",
+     "old": 3183386.0,
+     "new": 3183417.0
+    },
+    {
+     "t": 1183.101279,
+     "name": "STAT_FLTTIME",
+     "old": 123453.0,
+     "new": 123484.0
+    },
+    {
+     "t": 1183.103339,
+     "name": "STAT_RUNTIME",
+     "old": 3183417.0,
+     "new": 3183448.0
+    },
+    {
+     "t": 1214.101087,
+     "name": "STAT_FLTTIME",
+     "old": 123484.0,
+     "new": 123515.0
+    },
+    {
+     "t": 1214.1030759999999,
+     "name": "STAT_RUNTIME",
+     "old": 3183448.0,
+     "new": 3183479.0
+    },
+    {
+     "t": 1245.101358,
+     "name": "STAT_FLTTIME",
+     "old": 123515.0,
+     "new": 123546.0
+    },
+    {
+     "t": 1245.103519,
+     "name": "STAT_RUNTIME",
+     "old": 3183479.0,
+     "new": 3183510.0
+    },
+    {
+     "t": 1270.286018,
+     "name": "STAT_FLTTIME",
+     "old": 123546.0,
+     "new": 123572.0
+    },
+    {
+     "t": 1270.288104,
+     "name": "STAT_RUNTIME",
+     "old": 3183510.0,
+     "new": 3183535.0
+    },
+    {
+     "t": 1270.288302,
+     "name": "MOT_THST_HOVER",
+     "old": 0.15327459573745728,
+     "new": 0.1545877605676651
+    }
+   ],
+   "modes": [
+    {
+     "t": 8.239488999999999,
+     "num": 0,
+     "name": "STABILIZE"
+    },
+    {
+     "t": 8.301879999999999,
+     "num": 5,
+     "name": "LOITER"
+    },
+    {
+     "t": 343.40015999999997,
+     "num": 5,
+     "name": "LOITER"
+    },
+    {
+     "t": 881.3001429999999,
+     "num": 5,
+     "name": "LOITER"
+    }
+   ],
+   "messages": {
+    "AHR2": {
+     "n": 31927,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Roll": {
+       "fmt": "c",
+       "unit": "deg",
+       "mult": 0.009999999776482582
+      },
+      "Pitch": {
+       "fmt": "c",
+       "unit": "deg",
+       "mult": 0.009999999776482582
+      },
+      "Yaw": {
+       "fmt": "C",
+       "unit": "degheading",
+       "mult": 0.009999999776482582
+      },
+      "Alt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "Lat": {
+       "fmt": "L",
+       "unit": "deglatitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Lng": {
+       "fmt": "L",
+       "unit": "deglongitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Q1": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Q2": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Q3": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Q4": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 10.140222999999999,
+     "t1": 1297.942288,
+     "rate_hz": 24.79107688028129
+    },
+    "ANG": {
+     "n": 511578,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "DesRoll": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Roll": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "DesPitch": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Pitch": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "DesYaw": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "Yaw": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "Dt": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.124023,
+     "t1": 1297.979026,
+     "rate_hz": 396.6158977638202
+    },
+    "ARM": {
+     "n": 4,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "ArmState": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ArmChecks": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Forced": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Method": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 343.399944,
+     "t1": 1270.284653,
+     "rate_hz": 0.0032366484967010067
+    },
+    "ATT": {
+     "n": 12783,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "DesRoll": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Roll": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "DesPitch": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Pitch": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "DesYaw": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "Yaw": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "AEKF": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.1999,
+     "t1": 1297.900158,
+     "rate_hz": 9.910829993801553
+    },
+    "AUXF": {
+     "n": 12,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "function": {
+       "fmt": "H",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "pos": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "source": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "result": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.399443,
+     "t1": 1267.7999909999999,
+     "rate_hz": 0.008734314128629394,
+     "n_instances": 2,
+     "rate_hz_per_instance": 0.004367157064314697
+    },
+    "BARO": {
+     "n": 25576,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "I": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Alt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "AltAMSL": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "Press": {
+       "fmt": "f",
+       "unit": "Pa",
+       "mult": 1.0
+      },
+      "Temp": {
+       "fmt": "c",
+       "unit": "degC",
+       "mult": 0.009999999776482582
+      },
+      "CRt": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "SMS": {
+       "fmt": "I",
+       "unit": "s",
+       "mult": 0.0010000000474974513
+      },
+      "Offset": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "GndTemp": {
+       "fmt": "f",
+       "unit": "degC",
+       "mult": 1.0
+      },
+      "Health": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199468,
+     "t1": 1297.899925,
+     "rate_hz": 19.83018604140884,
+     "n_instances": 2,
+     "rate_hz_per_instance": 9.91509302070442
+    },
+    "BAT": {
+     "n": 12788,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Inst": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Volt": {
+       "fmt": "f",
+       "unit": "V",
+       "mult": 1.0
+      },
+      "VoltR": {
+       "fmt": "f",
+       "unit": "V",
+       "mult": 1.0
+      },
+      "Curr": {
+       "fmt": "f",
+       "unit": "A",
+       "mult": 1.0
+      },
+      "CurrTot": {
+       "fmt": "f",
+       "unit": "Ah",
+       "mult": 0.0010000000474974513
+      },
+      "EnrgTot": {
+       "fmt": "f",
+       "unit": "W.h",
+       "mult": 1.0
+      },
+      "Temp": {
+       "fmt": "c",
+       "unit": "degC",
+       "mult": 1.0
+      },
+      "Res": {
+       "fmt": "f",
+       "unit": "Ohm",
+       "mult": 1.0
+      },
+      "RemPct": {
+       "fmt": "B",
+       "unit": "%",
+       "mult": 1.0
+      },
+      "H": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 1.0
+      },
+      "SH": {
+       "fmt": "B",
+       "unit": "%",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.199394,
+     "t1": 1297.899791,
+     "rate_hz": 9.914705795039,
+     "n_instances": 1,
+     "rate_hz_per_instance": 9.914705795039
+    },
+    "CAND": {
+     "n": 1,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Driver": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "NodeId": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "UID1": {
+       "fmt": "Q",
+       "unit": "",
+       "mult": 0.0
+      },
+      "UID2": {
+       "fmt": "Q",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Name": {
+       "fmt": "Z",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Major": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Minor": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Version": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 10.385364,
+     "t1": 10.385364,
+     "rate_hz": null
+    },
+    "CANS": {
+     "n": 1283,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "I": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "T": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Trq": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Trej": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Tov": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Tto": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Tab": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "R": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Rov": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Rer": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Bo": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Etx": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Stx": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Ftx": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.383211,
+     "t1": 1297.393458,
+     "rate_hz": 0.9945615273297359,
+     "n_instances": 1,
+     "rate_hz_per_instance": 0.9945615273297359
+    },
+    "CMD": {
+     "n": 36,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "CTot": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "CNum": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "CId": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Prm1": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Prm2": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Prm3": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Prm4": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Lat": {
+       "fmt": "L",
+       "unit": "deglatitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Lng": {
+       "fmt": "L",
+       "unit": "deglongitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Alt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "Frame": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.234404999999999,
+     "t1": 8.237142,
+     "rate_hz": 12787.723785159027
+    },
+    "CTRL": {
+     "n": 12783,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "RMSRollP": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "RMSRollD": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "RMSPitchP": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "RMSPitchD": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "RMSYaw": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.199988,
+     "t1": 1297.9002229999999,
+     "rate_hz": 9.910830170547346
+    },
+    "CTUN": {
+     "n": 12788,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "ThI": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ABst": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ThO": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ThH": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "DAlt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "Alt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "BAlt": {
+       "fmt": "e",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "DSAlt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "SAlt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "TAlt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "DCRt": {
+       "fmt": "h",
+       "unit": "m/s",
+       "mult": 0.009999999776482582
+      },
+      "CRt": {
+       "fmt": "h",
+       "unit": "m/s",
+       "mult": 0.009999999776482582
+      }
+     },
+     "t0": 8.199736999999999,
+     "t1": 1297.899937,
+     "rate_hz": 9.9147073094972
+    },
+    "D32": {
+     "n": 2,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Id": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Value": {
+       "fmt": "i",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 343.40006,
+     "t1": 881.300069,
+     "rate_hz": 0.0018590815825771814
+    },
+    "DCM": {
+     "n": 12786,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Roll": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Pitch": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Yaw": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "ErrRP": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "ErrYaw": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "VWN": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VWE": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VWD": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.201675,
+     "t1": 1297.901636,
+     "rate_hz": 9.913158398552515
+    },
+    "DSF": {
+     "n": 1273,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Dp": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Blk": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Bytes": {
+       "fmt": "I",
+       "unit": "B",
+       "mult": 1.0
+      },
+      "FMn": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FMx": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FAv": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 9.105378,
+     "t1": 1297.250039,
+     "rate_hz": 0.9874667329774385
+    },
+    "DU32": {
+     "n": 1289,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Id": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Value": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 9.099582,
+     "t1": 1297.100038,
+     "rate_hz": 0.9999996459628583
+    },
+    "EAHR": {
+     "n": 12786,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Roll": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Pitch": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Yaw": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "VN": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VE": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VD": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "Lat": {
+       "fmt": "L",
+       "unit": "deglatitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Lon": {
+       "fmt": "L",
+       "unit": "deglongitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Alt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "Flg": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.201753,
+     "t1": 1297.901658,
+     "rate_hz": 9.913158828991307
+    },
+    "ERR": {
+     "n": 14,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Subsys": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ECode": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199418,
+     "t1": 1274.399991,
+     "rate_hz": 0.0102669358055961
+    },
+    "EV": {
+     "n": 26,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Id": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.399574,
+     "t1": 1270.286559,
+     "rate_hz": 0.019811599847826312
+    },
+    "FILE": {
+     "n": 3181,
+     "fields": {
+      "FileName": {
+       "fmt": "N",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Offset": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Length": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Data": {
+       "fmt": "Z",
+       "unit": "",
+       "mult": 0.0
+      }
+     }
+    },
+    "FMT": {
+     "n": 188,
+     "fields": {
+      "Type": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Length": {
+       "fmt": "B",
+       "unit": "B",
+       "mult": 0.0
+      },
+      "Name": {
+       "fmt": "n",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Format": {
+       "fmt": "N",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Columns": {
+       "fmt": "Z",
+       "unit": "",
+       "mult": 0.0
+      }
+     }
+    },
+    "FMTU": {
+     "n": 198,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "FmtType": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "UnitIds": {
+       "fmt": "N",
+       "unit": "",
+       "mult": 0.0
+      },
+      "MultIds": {
+       "fmt": "N",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.124334,
+     "t1": 431.09986399999997,
+     "rate_hz": 0.4657479831043654
+    },
+    "FNCE": {
+     "n": 7,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Tot": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Seq": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Type": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Lat": {
+       "fmt": "L",
+       "unit": "deglatitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Lng": {
+       "fmt": "L",
+       "unit": "deglongitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Count": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Radius": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.23716,
+     "t1": 8.239473,
+     "rate_hz": 2594.0337224373848
+    },
+    "GPA": {
+     "n": 6393,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "I": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "VDop": {
+       "fmt": "C",
+       "unit": "",
+       "mult": 0.009999999776482582
+      },
+      "HAcc": {
+       "fmt": "C",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "VAcc": {
+       "fmt": "C",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "SAcc": {
+       "fmt": "C",
+       "unit": "m/s",
+       "mult": 0.009999999776482582
+      },
+      "YAcc": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "VV": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SMS": {
+       "fmt": "I",
+       "unit": "s",
+       "mult": 0.0010000000474974513
+      },
+      "Delta": {
+       "fmt": "H",
+       "unit": "s",
+       "mult": 0.0010000000474974513
+      },
+      "AEl": {
+       "fmt": "e",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "RTCMFU": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "RTCMFD": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.1593,
+     "t1": 1297.899735,
+     "rate_hz": 4.956035979441088,
+     "n_instances": 1,
+     "rate_hz_per_instance": 4.956035979441088
+    },
+    "GPS": {
+     "n": 6393,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "I": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Status": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "GMS": {
+       "fmt": "I",
+       "unit": "s",
+       "mult": 0.0010000000474974513
+      },
+      "GWk": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "NSats": {
+       "fmt": "B",
+       "unit": "satellites",
+       "mult": 1.0
+      },
+      "HDop": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.009999999776482582
+      },
+      "Lat": {
+       "fmt": "L",
+       "unit": "deglatitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Lng": {
+       "fmt": "L",
+       "unit": "deglongitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Alt": {
+       "fmt": "e",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "Spd": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "GCrs": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "VZ": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "Yaw": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 0.0
+      },
+      "U": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.1593,
+     "t1": 1297.899735,
+     "rate_hz": 4.956035979441088,
+     "n_instances": 1,
+     "rate_hz_per_instance": 4.956035979441088
+    },
+    "HEAT": {
+     "n": 1277,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Temp": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "Targ": {
+       "fmt": "b",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "I": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "Out": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.571532,
+     "t1": 1297.57153,
+     "rate_hz": 0.9899146640650344
+    },
+    "IMU": {
+     "n": 1534568,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "I": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "GyrX": {
+       "fmt": "f",
+       "unit": "rad/s",
+       "mult": 1.0
+      },
+      "GyrY": {
+       "fmt": "f",
+       "unit": "rad/s",
+       "mult": 1.0
+      },
+      "GyrZ": {
+       "fmt": "f",
+       "unit": "rad/s",
+       "mult": 1.0
+      },
+      "AccX": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "AccY": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "AccZ": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "EG": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "EA": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "T": {
+       "fmt": "f",
+       "unit": "degC",
+       "mult": 0.0
+      },
+      "GH": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "AH": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "GHz": {
+       "fmt": "H",
+       "unit": "Hz",
+       "mult": 1.0
+      },
+      "AHz": {
+       "fmt": "H",
+       "unit": "Hz",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.124531,
+     "t1": 1297.977376,
+     "rate_hz": 1189.7225376899485,
+     "n_instances": 3,
+     "rate_hz_per_instance": 396.5741792299828
+    },
+    "IOMC": {
+     "n": 1220,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "RSErr": {
+       "fmt": "H",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "Mem": {
+       "fmt": "H",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "TS": {
+       "fmt": "I",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "NPkt": {
+       "fmt": "I",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "Nerr": {
+       "fmt": "I",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "Nerr2": {
+       "fmt": "I",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "NDel": {
+       "fmt": "I",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      }
+     },
+     "t0": 9.207329999999999,
+     "t1": 1297.5551739999999,
+     "rate_hz": 0.9461730430000239
+    },
+    "ISBD": {
+     "n": 63966,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "N": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "seqno": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "x": {
+       "fmt": "a",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "y": {
+       "fmt": "a",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "z": {
+       "fmt": "a",
+       "unit": "m/s/s",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.125642,
+     "t1": 1297.97221,
+     "rate_hz": 49.59116966848417
+    },
+    "ISBH": {
+     "n": 1999,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "N": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "type": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "instance": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "mul": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "smp_cnt": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SampleUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "smp_rate": {
+       "fmt": "f",
+       "unit": "Hz",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.125636,
+     "t1": 1297.392194,
+     "rate_hz": 1.5497183166679174
+    },
+    "LDET": {
+     "n": 312,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Flags": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Count": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 348.779616,
+     "t1": 1270.287228,
+     "rate_hz": 0.3374904297589243
+    },
+    "MAG": {
+     "n": 25578,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "I": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "MagX": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MagY": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MagZ": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "OfsX": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "OfsY": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "OfsZ": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MOX": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MOY": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MOZ": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "Health": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "S": {
+       "fmt": "I",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      }
+     },
+     "t0": 8.199408,
+     "t1": 1297.899802,
+     "rate_hz": 19.831737757847037,
+     "n_instances": 2,
+     "rate_hz_per_instance": 9.915868878923519
+    },
+    "MAV": {
+     "n": 3727,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "chan": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "txp": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 1.0
+      },
+      "rxp": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 1.0
+      },
+      "rxdp": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 1.0
+      },
+      "flags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ss": {
+       "fmt": "H",
+       "unit": "s",
+       "mult": 0.0010000000474974513
+      },
+      "tf": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.337037,
+     "t1": 1297.734673,
+     "rate_hz": 2.8897214450919004,
+     "n_instances": 3,
+     "rate_hz_per_instance": 0.9632404816973001
+    },
+    "MAVC": {
+     "n": 616,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "TS": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "TC": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SS": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SC": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Fr": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Cmd": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P1": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P2": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P3": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P4": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "X": {
+       "fmt": "i",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Y": {
+       "fmt": "i",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Z": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Res": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "WL": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 32.4875,
+     "t1": 1295.53773,
+     "rate_hz": 0.48691650212517673
+    },
+    "MCU": {
+     "n": 12788,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "MTemp": {
+       "fmt": "f",
+       "unit": "degC",
+       "mult": 1.0
+      },
+      "MVolt": {
+       "fmt": "f",
+       "unit": "V",
+       "mult": 1.0
+      },
+      "MVmin": {
+       "fmt": "f",
+       "unit": "V",
+       "mult": 1.0
+      },
+      "MVmax": {
+       "fmt": "f",
+       "unit": "V",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.199326,
+     "t1": 1297.8997769999999,
+     "rate_hz": 9.914705379908408
+    },
+    "MODE": {
+     "n": 4,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Mode": {
+       "fmt": "M",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ModeNum": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Rsn": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.239488999999999,
+     "t1": 881.3001429999999,
+     "rate_hz": 0.003436187378569004
+    },
+    "MOTB": {
+     "n": 12783,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "LiftMax": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "BatVolt": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ThLimit": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ThrAvMx": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ThrOut": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FailFlags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199919999999999,
+     "t1": 1297.900166,
+     "rate_hz": 9.910830086016748
+    },
+    "MSG": {
+     "n": 356,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Message": {
+       "fmt": "Z",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.159291999999999,
+     "t1": 1297.55971,
+     "rate_hz": 0.27532176587211254
+    },
+    "MULT": {
+     "n": 15,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Id": {
+       "fmt": "b",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Mult": {
+       "fmt": "d",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.229638999999999,
+     "t1": 8.229724,
+     "rate_hz": 164705.88235229242
+    },
+    "ORGN": {
+     "n": 6,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Type": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Lat": {
+       "fmt": "L",
+       "unit": "deglatitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Lng": {
+       "fmt": "L",
+       "unit": "deglongitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Alt": {
+       "fmt": "e",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      }
+     },
+     "t0": 20.162352,
+     "t1": 881.300079,
+     "rate_hz": 0.005806272148148492,
+     "n_instances": 2,
+     "rate_hz_per_instance": 0.002903136074074246
+    },
+    "PARM": {
+     "n": 1231,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Name": {
+       "fmt": "N",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Value": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Default": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.127456,
+     "t1": 1270.288302,
+     "rate_hz": 0.9745192174975772
+    },
+    "PIDA": {
+     "n": 511546,
+     "raw_count": 511547,
+     "truncated_tail": true,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "I": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "D": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.124512,
+     "t1": 1297.977336,
+     "rate_hz": 396.5917587509194
+    },
+    "PIDE": {
+     "n": 511461,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "I": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "D": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.301972,
+     "t1": 1297.977345,
+     "rate_hz": 396.58041915637943
+    },
+    "PIDN": {
+     "n": 511465,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "I": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "D": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.30195,
+     "t1": 1297.977341,
+     "rate_hz": 396.58351517695974
+    },
+    "PIDP": {
+     "n": 511557,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "I": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "D": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.124476999999999,
+     "t1": 1297.979538,
+     "rate_hz": 396.5995990304526
+    },
+    "PIDR": {
+     "n": 511563,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "I": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "D": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.124457,
+     "t1": 1297.979533,
+     "rate_hz": 396.6042461036917
+    },
+    "PIDY": {
+     "n": 511553,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Tar": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Act": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Err": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "I": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "D": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "DFF": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Dmod": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SRate": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.124494,
+     "t1": 1297.979542,
+     "rate_hz": 396.59650190398753
+    },
+    "PM": {
+     "n": 128,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "LR": {
+       "fmt": "H",
+       "unit": "Hz",
+       "mult": 0.0
+      },
+      "NLon": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "NL": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "MaxT": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Mem": {
+       "fmt": "I",
+       "unit": "B",
+       "mult": 1.0
+      },
+      "Load": {
+       "fmt": "H",
+       "unit": "%",
+       "mult": 0.10000000149011612
+      },
+      "ErrL": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "InE": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ErC": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SPIC": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "I2CC": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "I2CI": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Ex": {
+       "fmt": "I",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "R": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      }
+     },
+     "t0": 18.100416,
+     "t1": 1288.100217,
+     "rate_hz": 0.1000000156692938
+    },
+    "POS": {
+     "n": 30665,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Lat": {
+       "fmt": "L",
+       "unit": "deglatitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Lng": {
+       "fmt": "L",
+       "unit": "deglongitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Alt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "RelHomeAlt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "RelOriginAlt": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.179478,
+     "t1": 1273.382562,
+     "rate_hz": 24.23642527257703
+    },
+    "POWR": {
+     "n": 12788,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Vcc": {
+       "fmt": "f",
+       "unit": "V",
+       "mult": 1.0
+      },
+      "VServo": {
+       "fmt": "f",
+       "unit": "V",
+       "mult": 1.0
+      },
+      "Flags": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "AccFlags": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Safety": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199326,
+     "t1": 1297.8997769999999,
+     "rate_hz": 9.914705379908408
+    },
+    "PSCD": {
+     "n": 12781,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "DPD": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "TPD": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "PD": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "DVD": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "TVD": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VD": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "DAD": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "TAD": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "AD": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.399852,
+     "t1": 1297.900204,
+     "rate_hz": 9.910815441173295
+    },
+    "PSCE": {
+     "n": 12781,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "DPE": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "TPE": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "PE": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "DVE": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "TVE": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VE": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "DAE": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "TAE": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "AE": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.399847,
+     "t1": 1297.9002,
+     "rate_hz": 9.910815433487516
+    },
+    "PSCN": {
+     "n": 12781,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "DPN": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "TPN": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "PN": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "DVN": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "TVN": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VN": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "DAN": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "TAN": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "AN": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.399842999999999,
+     "t1": 1297.900195,
+     "rate_hz": 9.910815441173295
+    },
+    "RATE": {
+     "n": 511569,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "RDes": {
+       "fmt": "f",
+       "unit": "deg/s",
+       "mult": 1.0
+      },
+      "R": {
+       "fmt": "f",
+       "unit": "deg/s",
+       "mult": 1.0
+      },
+      "ROut": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "PDes": {
+       "fmt": "f",
+       "unit": "deg/s",
+       "mult": 1.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "deg/s",
+       "mult": 1.0
+      },
+      "POut": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "YDes": {
+       "fmt": "f",
+       "unit": "deg/s",
+       "mult": 1.0
+      },
+      "Y": {
+       "fmt": "f",
+       "unit": "deg/s",
+       "mult": 1.0
+      },
+      "YOut": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "ADes": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 0.009999999776482582
+      },
+      "A": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 0.009999999776482582
+      },
+      "AOut": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "AOutSlew": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.124047,
+     "t1": 1297.979041,
+     "rate_hz": 396.6089230027046
+    },
+    "RCI2": {
+     "n": 12794,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C15": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C16": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "OMask": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Flags": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199931,
+     "t1": 1297.900177,
+     "rate_hz": 9.919359199688019
+    },
+    "RCIN": {
+     "n": 12794,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C1": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C2": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C3": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C4": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C5": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C6": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C7": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C8": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C9": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C10": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C11": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C12": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C13": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C14": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199926999999999,
+     "t1": 1297.9001719999999,
+     "rate_hz": 9.91935920737923
+    },
+    "RCO2": {
+     "n": 12783,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C15": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C16": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C17": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C18": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199942,
+     "t1": 1297.9001879999998,
+     "rate_hz": 9.910830086016748
+    },
+    "RCOU": {
+     "n": 12783,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C1": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C2": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C3": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C4": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C5": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C6": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C7": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C8": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C9": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C10": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C11": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C12": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C13": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      },
+      "C14": {
+       "fmt": "H",
+       "unit": "us",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199938,
+     "t1": 1297.9001839999999,
+     "rate_hz": 9.910830086016748
+    },
+    "RELY": {
+     "n": 5,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Instance": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "State": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 431.09984599999996,
+     "t1": 937.8998469999999,
+     "rate_hz": 0.007892659810787964,
+     "n_instances": 1,
+     "rate_hz_per_instance": 0.007892659810787964
+    },
+    "SRTL": {
+     "n": 295,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Active": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "NumPts": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "MaxPts": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Action": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "N": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "E": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "D": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      }
+     },
+     "t0": 47.667052,
+     "t1": 1268.940066,
+     "rate_hz": 0.24073241333407538
+    },
+    "STAK": {
+     "n": 12265,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Id": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Pri": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Total": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Free": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Name": {
+       "fmt": "N",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 9.107192999999999,
+     "t1": 1297.917321,
+     "rate_hz": 9.515753898544784,
+     "n_instances": 26,
+     "rate_hz_per_instance": 0.36599053455941477
+    },
+    "SURF": {
+     "n": 51163,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "I": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "St": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "D": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "FD": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "TO": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.149327,
+     "t1": 1297.949863,
+     "rate_hz": 39.66659849488541,
+     "n_instances": 2,
+     "rate_hz_per_instance": 19.833299247442707
+    },
+    "TERR": {
+     "n": 1227,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Status": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Lat": {
+       "fmt": "L",
+       "unit": "deglatitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Lng": {
+       "fmt": "L",
+       "unit": "deglongitude",
+       "mult": 1.0000000116860974e-07
+      },
+      "Spacing": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "TerrH": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "CHeight": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "Pending": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Loaded": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "ROfs": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      }
+     },
+     "t0": 10.099755,
+     "t1": 1273.1001039999999,
+     "rate_hz": 0.9707044031861943
+    },
+    "TSYN": {
+     "n": 94,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "SysID": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "RTT": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      }
+     },
+     "t0": 30.084695,
+     "t1": 1290.5172169999998,
+     "rate_hz": 0.07378419580322446
+    },
+    "UART": {
+     "n": 6395,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "I": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Tx": {
+       "fmt": "f",
+       "unit": "B/s",
+       "mult": 0.0
+      },
+      "Rx": {
+       "fmt": "f",
+       "unit": "B/s",
+       "mult": 0.0
+      }
+     },
+     "t0": 10.100282,
+     "t1": 1297.100268,
+     "rate_hz": 4.968143022186482,
+     "n_instances": 5,
+     "rate_hz_per_instance": 0.9936286044372965
+    },
+    "UNIT": {
+     "n": 37,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "Id": {
+       "fmt": "b",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Label": {
+       "fmt": "Z",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.227912,
+     "t1": 8.229633999999999,
+     "rate_hz": 20905.9233449585
+    },
+    "VER": {
+     "n": 1,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "BT": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "BST": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Maj": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Min": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Pat": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FWT": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "GH": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FWS": {
+       "fmt": "Z",
+       "unit": "",
+       "mult": 0.0
+      },
+      "APJ": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "BU": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FV": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.232581,
+     "t1": 8.232581,
+     "rate_hz": null
+    },
+    "VIBE": {
+     "n": 38349,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "IMU": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "VibeX": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "VibeY": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "VibeZ": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "Clip": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 8.199947,
+     "t1": 1297.900209,
+     "rate_hz": 29.734040637110457,
+     "n_instances": 3,
+     "rate_hz_per_instance": 9.911346879036818
+    },
+    "VISP": {
+     "n": 33846,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "RTimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "CTimeMS": {
+       "fmt": "I",
+       "unit": "s",
+       "mult": 0.0010000000474974513
+      },
+      "PX": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "PY": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "PZ": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "R": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "P": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Y": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "PErr": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "AErr": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Rst": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Ign": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Q": {
+       "fmt": "b",
+       "unit": "%",
+       "mult": 1.0
+      }
+     },
+     "t0": 89.322324,
+     "t1": 1266.3049389999999,
+     "rate_hz": 28.755734850000316
+    },
+    "VISV": {
+     "n": 33845,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "RTimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "CTimeMS": {
+       "fmt": "I",
+       "unit": "s",
+       "mult": 0.0010000000474974513
+      },
+      "VX": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VY": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VZ": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VErr": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "Rst": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Ign": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "Q": {
+       "fmt": "b",
+       "unit": "%",
+       "mult": 1.0
+      }
+     },
+     "t0": 89.322363,
+     "t1": 1266.30495,
+     "rate_hz": 28.754885903847278
+    },
+    "VSTB": {
+     "n": 511593,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "GyrX": {
+       "fmt": "f",
+       "unit": "rad/s",
+       "mult": 1.0
+      },
+      "GyrY": {
+       "fmt": "f",
+       "unit": "rad/s",
+       "mult": 1.0
+      },
+      "GyrZ": {
+       "fmt": "f",
+       "unit": "rad/s",
+       "mult": 1.0
+      },
+      "AccX": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "AccY": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "AccZ": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "Q1": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "Q2": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "Q3": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "Q4": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      }
+     },
+     "t0": 8.124296,
+     "t1": 1297.979491,
+     "rate_hz": 396.62746793836806
+    },
+    "XKF1": {
+     "n": 95874,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Roll": {
+       "fmt": "c",
+       "unit": "deg",
+       "mult": 0.009999999776482582
+      },
+      "Pitch": {
+       "fmt": "c",
+       "unit": "deg",
+       "mult": 0.009999999776482582
+      },
+      "Yaw": {
+       "fmt": "C",
+       "unit": "degheading",
+       "mult": 0.009999999776482582
+      },
+      "VN": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VE": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "VD": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "dPD": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "PN": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "PE": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "PD": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "GX": {
+       "fmt": "c",
+       "unit": "deg/s",
+       "mult": 0.009999999776482582
+      },
+      "GY": {
+       "fmt": "c",
+       "unit": "deg/s",
+       "mult": 0.009999999776482582
+      },
+      "GZ": {
+       "fmt": "c",
+       "unit": "deg/s",
+       "mult": 0.009999999776482582
+      },
+      "OH": {
+       "fmt": "e",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.941666,
+     "rate_hz": 74.3892110623834,
+     "n_instances": 3,
+     "rate_hz_per_instance": 24.796403687461133
+    },
+    "XKF2": {
+     "n": 95874,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "AX": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.0
+      },
+      "AY": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.0
+      },
+      "AZ": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.0
+      },
+      "VWN": {
+       "fmt": "c",
+       "unit": "m/s",
+       "mult": 0.009999999776482582
+      },
+      "VWE": {
+       "fmt": "c",
+       "unit": "m/s",
+       "mult": 0.009999999776482582
+      },
+      "MN": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "ME": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MD": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MX": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MY": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "MZ": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "IDX": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "IDY": {
+       "fmt": "f",
+       "unit": "m/s/s",
+       "mult": 1.0
+      },
+      "IS": {
+       "fmt": "f",
+       "unit": "rad",
+       "mult": 1.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.941666,
+     "rate_hz": 74.3892110623834,
+     "n_instances": 3,
+     "rate_hz_per_instance": 24.796403687461133
+    },
+    "XKF3": {
+     "n": 95870,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "IVN": {
+       "fmt": "c",
+       "unit": "m/s",
+       "mult": 0.009999999776482582
+      },
+      "IVE": {
+       "fmt": "c",
+       "unit": "m/s",
+       "mult": 0.009999999776482582
+      },
+      "IVD": {
+       "fmt": "c",
+       "unit": "m/s",
+       "mult": 0.009999999776482582
+      },
+      "IPN": {
+       "fmt": "c",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "IPE": {
+       "fmt": "c",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "IPD": {
+       "fmt": "c",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "IMX": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "IMY": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "IMZ": {
+       "fmt": "h",
+       "unit": "Gauss",
+       "mult": 0.0010000000474974513
+      },
+      "IYAW": {
+       "fmt": "c",
+       "unit": "deg",
+       "mult": 0.009999999776482582
+      },
+      "IVT": {
+       "fmt": "c",
+       "unit": "UNKNOWN",
+       "mult": 0.009999999776482582
+      },
+      "RErr": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "ErSc": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.941666,
+     "rate_hz": 74.38610740604376,
+     "n_instances": 3,
+     "rate_hz_per_instance": 24.795369135347922
+    },
+    "XKF4": {
+     "n": 95879,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "SV": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SP": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SH": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SM": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SVT": {
+       "fmt": "c",
+       "unit": "",
+       "mult": 0.0
+      },
+      "errRP": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "OFN": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "OFE": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      },
+      "FS": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "TS": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SS": {
+       "fmt": "I",
+       "unit": "",
+       "mult": 0.0
+      },
+      "GPS": {
+       "fmt": "H",
+       "unit": "",
+       "mult": 0.0
+      },
+      "PI": {
+       "fmt": "b",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.941666,
+     "rate_hz": 74.39309063280794,
+     "n_instances": 3,
+     "rate_hz_per_instance": 24.797696877602647
+    },
+    "XKF5": {
+     "n": 31960,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "NI": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FIX": {
+       "fmt": "h",
+       "unit": "",
+       "mult": 0.0
+      },
+      "FIY": {
+       "fmt": "h",
+       "unit": "",
+       "mult": 0.0
+      },
+      "AFI": {
+       "fmt": "h",
+       "unit": "",
+       "mult": 0.0
+      },
+      "HAGL": {
+       "fmt": "c",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "offset": {
+       "fmt": "c",
+       "unit": "UNKNOWN",
+       "mult": 0.009999999776482582
+      },
+      "RI": {
+       "fmt": "c",
+       "unit": "UNKNOWN",
+       "mult": 0.009999999776482582
+      },
+      "rng": {
+       "fmt": "C",
+       "unit": "UNKNOWN",
+       "mult": 0.009999999776482582
+      },
+      "Herr": {
+       "fmt": "C",
+       "unit": "m",
+       "mult": 0.009999999776482582
+      },
+      "eAng": {
+       "fmt": "f",
+       "unit": "rad",
+       "mult": 1.0
+      },
+      "eVel": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "ePos": {
+       "fmt": "f",
+       "unit": "m",
+       "mult": 1.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.941666,
+     "rate_hz": 24.79743823957434,
+     "n_instances": 1,
+     "rate_hz_per_instance": 24.79743823957434
+    },
+    "XKFS": {
+     "n": 95869,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "MI": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "BI": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "GI": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "AI": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "SS": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "GPS_GTA": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "GPS_CHK_WAIT": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      },
+      "MAG_FUSION": {
+       "fmt": "B",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.941666,
+     "rate_hz": 74.38533149195885,
+     "n_instances": 3,
+     "rate_hz_per_instance": 24.795110497319616
+    },
+    "XKQ": {
+     "n": 95869,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Q1": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "Q2": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "Q3": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      },
+      "Q4": {
+       "fmt": "f",
+       "unit": "UNKNOWN",
+       "mult": 1.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.941666,
+     "rate_hz": 74.38533149195885,
+     "n_instances": 3,
+     "rate_hz_per_instance": 24.795110497319616
+    },
+    "XKT": {
+     "n": 756,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "Cnt": {
+       "fmt": "I",
+       "unit": "s",
+       "mult": 1.0
+      },
+      "IMUMin": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      },
+      "IMUMax": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      },
+      "EKFMin": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      },
+      "EKFMax": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      },
+      "AngMin": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      },
+      "AngMax": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      },
+      "VMin": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      },
+      "VMax": {
+       "fmt": "f",
+       "unit": "s",
+       "mult": 1.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1294.301732,
+     "rate_hz": 0.5874743237732846,
+     "n_instances": 3,
+     "rate_hz_per_instance": 0.19582477459109485
+    },
+    "XKV1": {
+     "n": 2459,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "V00": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V01": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V02": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V03": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V04": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V05": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V06": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V07": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V08": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V09": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V10": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V11": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.7016859999999,
+     "rate_hz": 1.907552014256035,
+     "n_instances": 1,
+     "rate_hz_per_instance": 1.907552014256035
+    },
+    "XKV2": {
+     "n": 2459,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "V12": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V13": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V14": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V15": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V16": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V17": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V18": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V19": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V20": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V21": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V22": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      },
+      "V23": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 0.0
+      }
+     },
+     "t0": 9.139182,
+     "t1": 1297.7016859999999,
+     "rate_hz": 1.907552014256035,
+     "n_instances": 1,
+     "rate_hz_per_instance": 1.907552014256035
+    },
+    "XKY0": {
+     "n": 39750,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "YC": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "YCS": {
+       "fmt": "f",
+       "unit": "deg",
+       "mult": 1.0
+      },
+      "Y0": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "Y1": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "Y2": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "Y3": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "Y4": {
+       "fmt": "f",
+       "unit": "degheading",
+       "mult": 1.0
+      },
+      "W0": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "W1": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "W2": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "W3": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      },
+      "W4": {
+       "fmt": "f",
+       "unit": "",
+       "mult": 1.0
+      }
+     },
+     "t0": 343.579141,
+     "t1": 1266.9816429999998,
+     "rate_hz": 43.04623380801713,
+     "n_instances": 2,
+     "rate_hz_per_instance": 21.523116904008564
+    },
+    "XKY1": {
+     "n": 39749,
+     "fields": {
+      "TimeUS": {
+       "fmt": "Q",
+       "unit": "s",
+       "mult": 9.999999974752427e-07
+      },
+      "C": {
+       "fmt": "B",
+       "unit": "instance",
+       "mult": 0.0
+      },
+      "IVN0": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVN1": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVN2": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVN3": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVN4": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVE0": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVE1": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVE2": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVE3": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      },
+      "IVE4": {
+       "fmt": "f",
+       "unit": "m/s",
+       "mult": 1.0
+      }
+     },
+     "t0": 343.579141,
+     "t1": 1266.9816429999998,
+     "rate_hz": 43.045150856652114,
+     "n_instances": 2,
+     "rate_hz_per_instance": 21.522575428326057
+    }
+   },
+   "analyses": {
+    "模式與事件切段": {
+     "ok": true,
+     "missing": []
+    },
+    "rate 追蹤（C）": {
+     "ok": true,
+     "missing": []
+    },
+    "PID 各項與 LIMIT 旗標（C）": {
+     "ok": true,
+     "missing": []
+    },
+    "姿態（D）": {
+     "ok": true,
+     "missing": []
+    },
+    "垂直（E）": {
+     "ok": true,
+     "missing": []
+    },
+    "水平（F）": {
+     "ok": true,
+     "missing": []
+    },
+    "振動（A）": {
+     "ok": true,
+     "missing": []
+    },
+    "陀螺頻譜（B，需 batch sampler 或 raw IMU）": {
+     "ok": true,
+     "missing": []
+    },
+    "馬達輸出與限制（A／E）": {
+     "ok": true,
+     "missing": []
+    },
+    "電池與壓降（A）": {
+     "ok": true,
+     "missing": []
+    },
+    "估測（A）": {
+     "ok": true,
+     "missing": []
+    },
+    "轉換（H）": {
+     "ok": false,
+     "na": true,
+     "missing": [],
+     "note": "N/A：多旋翼沒有 VTOL／固定翼轉換"
+    }
+   },
+   "field_unit_notes": [
+    {
+     "field": "RATE.ADes",
+     "note": "此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝−accel_target_ned_mss.z），但 LogStructure.h:202 的 FMTU mult 是 'B'（×0.01）⇒ 依 FMTU 換算會錯 100 倍；本工具不套 FMTU mult。）；本 Log 的版本未查證，單位未驗證。"
+    },
+    {
+     "field": "RATE.A",
+     "note": "此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)），FMTU mult 同樣是 'B'。）；本 Log 的版本未查證，單位未驗證。"
+    },
+    {
+     "field": "RATE.ROut",
+     "note": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。"
+    }
+   ],
+   "unchanged_after_read": true
+  }
+ ],
+ "n_files": 1
+}

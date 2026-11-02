@@ -1,0 +1,115 @@
+{
+ "schema": 1,
+ "case": "hero",
+ "provenance": "整合之前(Stage 0)用原本的 pid_advisor.dflog.DataFlashLog 對 Hero 實機 log 跑出的 10 個產品(20 個檔),原樣凍結;之後任何階段重跑必須位元相同(compare_self 以 --max-lag 3.0 的 rate_lag3/rate.json 自比;params.json 的 version_check.renames_table 是舊資料夾絕對路徑,永遠忽略)。",
+ "bin": {
+  "path": "var/pid_advisor/flights/20261026_hero_01/raw/2026-10-26 15-32-54.bin",
+  "size": 20755925,
+  "sha256": "d1d9c093abce994671012560a474f4dd9b5021d359320c3c34c3892d2458da52"
+ },
+ "param": {
+  "path": "var/pid_advisor/flights/20261026_hero_01/raw/hero.param",
+  "size": 22580,
+  "sha256": "a83fdc08ecabd6f28a69cfc1675252c34e3d7b23239172c1dbfa6e44dbb76639"
+ },
+ "commands_from_project_root": [
+  "python -m pid_advisor inventory var/pid_advisor/flights/20261026_hero_01/raw --out <abs>/inventory",
+  "python -m pid_advisor params var/pid_advisor/flights/20261026_hero_01/raw/hero.param --firmware 874611a --out <abs>/params_874611a",
+  "python -m pid_advisor params var/pid_advisor/flights/20261026_hero_01/raw/hero.param --against pid_advisor/aircraft/vendor/Hero_VTOL_V4.6.3.param --out <abs>/params_vs_vendor",
+  "python -m pid_advisor segments <bin> --out <abs>/segments",
+  "python -m pid_advisor rate <bin> --out <abs>/rate",
+  "python -m pid_advisor rate <bin> --max-lag 3.0 --out <abs>/rate_lag3",
+  "python -m pid_advisor balance <bin> --out <abs>/balance",
+  "python -m pid_advisor yaw <bin> --out <abs>/yaw",
+  "python -m pid_advisor yaw <bin> --t0 273.4 --t1 311.8 --out <abs>/yaw_ge3m",
+  "python -m pid_advisor compare <abs>/rate_lag3/rate.json <abs>/rate_lag3/rate.json --out <abs>/compare_self"
+ ],
+ "env": {
+  "python": "3.14.3",
+  "numpy": "2.3.5",
+  "platform": "Windows-11-10.0.22621-SP0"
+ },
+ "default_mode": "exact",
+ "files": {
+  "balance/balance.json": {
+   "sha256": "4f8766f2813a0977c2a0a0cc80563473e1c6ec5cc951eeacfa3f35ad3f225ef6",
+   "size": 13768
+  },
+  "balance/balance.md": {
+   "sha256": "aa717bde166c37c25d2a7a440282b4623a34e364dab68354e01fbc26694f002c",
+   "size": 2307
+  },
+  "compare_self/compare.json": {
+   "sha256": "f3166daa090a8897f9edae67f23ce9f0f4eae9b1e34aeb10a091a22d9205f696",
+   "size": 19933
+  },
+  "compare_self/compare.md": {
+   "sha256": "c4b7e9474e0da8657b553c00bb97231480305feea445d03755d278ee993cc3df",
+   "size": 4686
+  },
+  "inventory/inventory.json": {
+   "sha256": "42b0ee07b0be3c09a57b5e919f5c5c048e0ac018f535d4b53d80b94d4ad73fd0",
+   "size": 87584
+  },
+  "inventory/inventory.md": {
+   "sha256": "17b826454cb5bfcdc96871601924625f20eefa11f7b1b5d86e981e920765a531",
+   "size": 12198
+  },
+  "params_874611a/params.json": {
+   "sha256": "a9ad60a771ef377ca90db10164beb09ba73457b1b2cb79746d0147cd832eb5ea",
+   "size": 43830
+  },
+  "params_874611a/params.md": {
+   "sha256": "e6e240bc695b90710aff394c4548c050b73ab09d99f9200d092bc0996b3093be",
+   "size": 24148
+  },
+  "params_vs_vendor/params.json": {
+   "sha256": "e704866c0c817a8d08ae006e3466a7b5be2b36e552125249af4b278020b0f453",
+   "size": 38133
+  },
+  "params_vs_vendor/params.md": {
+   "sha256": "a1604a0a6bfa6a86ba456951632039278114bb95ae65f3e2b007527ed4a398d8",
+   "size": 11712
+  },
+  "rate/rate.json": {
+   "sha256": "e383ad4d12f555f10990829092bbdcb0a0558b4f4cccfb8ebc9968d1c434335a",
+   "size": 38767
+  },
+  "rate/rate.md": {
+   "sha256": "665f4dfc3547b16b539b0819c6f13aeba9e7292aa8b5fae4e22e5e1d1e596f65",
+   "size": 8830
+  },
+  "rate_lag3/rate.json": {
+   "sha256": "bdda84260abc065292e5e440e29050decb25687982218246ff83994a23a111c7",
+   "size": 38761
+  },
+  "rate_lag3/rate.md": {
+   "sha256": "54fb8a452c2b6149fac8006a045c3c6331b34a197934059feba55046ba2ee2a8",
+   "size": 9466
+  },
+  "segments/segments.json": {
+   "sha256": "11ead7b13a04ccada48adba69368654c46f715944d9309d188900bf0cd299659",
+   "size": 17581
+  },
+  "segments/segments.md": {
+   "sha256": "eaf2545135dfd77f4e30d5e4eff5cff2c5652c9cf81e5555e393856d5dd025a2",
+   "size": 8537
+  },
+  "yaw/yaw.json": {
+   "sha256": "52762e5b4faef63e04e5ec01a699b9e318e2dc3858aedbd89cff91a1c7cbb569",
+   "size": 30725
+  },
+  "yaw/yaw.md": {
+   "sha256": "13c644144e3978c05484a3d7f5fafa6e12428d88d06606aea957f50165551552",
+   "size": 9904
+  },
+  "yaw_ge3m/yaw.json": {
+   "sha256": "a17d65b92b87ffaf19fd25e1e017689c0099e75101a16a1d4eb255649c75ac3e",
+   "size": 9093
+  },
+  "yaw_ge3m/yaw.md": {
+   "sha256": "200e08a7d3b6bfabe847a4528d424fae5694ce8eac84e91eebca90bdea551441",
+   "size": 4283
+  }
+ }
+}

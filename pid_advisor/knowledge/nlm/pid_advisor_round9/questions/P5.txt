@@ -1,0 +1,9 @@
+背景（本專案自己的整理，不是文獻）：我們的知識庫有一部分取自一位作者的 ArduCopter 調參影片系列（作者自己把系列限定在約 8 吋槳以下的業餘多旋翼；這些影片不在筆記本裡）。我們的機體是一般 4+1 QuadPlane，升力槳分別是 22 吋與 15 吋。我們主張：Copter 小機示範的 PID、濾波頻率、角加速度限制、SPIN 百分比、迴圈頻率等數字不能直接移植到大槳 4+1，只移植判讀方法；初值改用官方 Tuning Process Instructions 依槳徑分級的表，並以飛控讀回的全參數表為準。
+
+問題五：
+(1) 來源給大槳／大型 QuadPlane 的初值（INS_GYRO_FILTER、Q_A_ACC_R_MAX／P_MAX／Y_MAX、PID 濾波等）是怎麼依槳徑分級的？表裡最大列到幾吋？槳徑不在表上（例如 22 吋）時，來源有沒有說怎麼處理？
+(2) 來源有沒有指出 QuadPlane 與一般多旋翼（Copter）調參的差異？例如 Q 模式下固定翼舵面也參與、機翼或機架不夠剛、yaw 權限不足、SCHED_LOOP_RATE、Q_M_SPIN_MAX、推力 expo、懸停推力學習的條件。
+(3) 筆記本裡的 YouTube《Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-by-Step Setup for Stable Flight》示範了什麼方法？對大翼展、剛性不足的機體，它對 D 的說法是什麼？它自己有沒有說它的數值只能參考？這和官方 Tuning Process Instructions 的程序有沒有衝突？
+(4) 對大型 QuadPlane 的 yaw 權限，來源有沒有說要傾斜馬達、或與機架抗扭、Q_M_YAW_HEADROOM 有關的建議？
+
+【逐字】的原文請保留來源本來的英文，不要翻譯。

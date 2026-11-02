@@ -1,0 +1,73 @@
+# 機體資料（空白模板）。複製成 <機體>.yaml 後填寫；未知一律留 null，不要猜。
+# 每個欄位：value（值）、source（出處：誰說的／哪個檔／哪一頁）、confirmed（使用者是否確認這就是要調參的那架現況）。
+# 顧問的判讀只把 confirmed: true 的欄位當事實；confirmed: false 的只當候選線索。
+schema: 1
+profile_id: null            # 例如 pioneer_001
+aircraft_name: null
+updated: null               # YYYY-MM-DD
+confirmed_by_user: false    # 整份資料是否經使用者確認
+
+configuration:              # 例如 "QuadPlane 4+1, Quad X, 非傾轉、非尾坐"；附 Q_FRAME_CLASS／Q_FRAME_TYPE／Q_TILT_ENABLE／Q_TAILSIT_ENABLE
+  value: null
+  source: null
+  confirmed: false
+firmware_version:           # 完整字串，例如 "ArduPlane V4.6.3 (stable)"；以 .BIN 的 VER／開機訊息為準
+  value: null
+  source: null
+  confirmed: false
+firmware_hash:              # git hash（自訂編譯一定要）
+  value: null
+  source: null
+  confirmed: false
+flight_controller:          # 板型（例如 Cube Orange+）＋載板＋安裝方式（減振）
+  value: null
+  source: null
+  confirmed: false
+takeoff_mass_kg:            # 實際起飛重量（含電池與酬載）
+  value: null
+  source: null
+  confirmed: false
+cg_description:             # 重心位置與量測方式
+  value: null
+  source: null
+  confirmed: false
+wing_span_m:
+  value: null
+  source: null
+  confirmed: false
+lift_motor:                 # 型號、KV、數量、馬達方向與輸出通道
+  value: null
+  source: null
+  confirmed: false
+lift_propeller:             # 尺寸、螺距、材質、正反槳配置
+  value: null
+  source: null
+  confirmed: false
+forward_motor:              # 型號、KV、前推槳
+  value: null
+  source: null
+  confirmed: false
+battery:                    # 串數、容量、廠牌、內阻或使用次數
+  value: null
+  source: null
+  confirmed: false
+esc_protocol:               # PWM／OneShot／DShot；Q_M_PWM_TYPE、SERVO_BLH_*、SERVO_DSHOT_*
+  value: null
+  source: null
+  confirmed: false
+rpm_telemetry:              # 有無 ESC telemetry／bidirectional DShot／RPM 感測，可否給 harmonic notch 用
+  value: null
+  source: null
+  confirmed: false
+airspeed_sensor:            # 型號、位置、ARSPD_TYPE／是否啟用
+  value: null
+  source: null
+  confirmed: false
+payload:                    # 酬載（雲台、相機…）重量與位置
+  value: null
+  source: null
+  confirmed: false
+known_issues:               # 已知問題（振動、某顆馬達偏熱、偏航持續補償…），每條附日期與證據
+  value: []
+  source: null
+  confirmed: false

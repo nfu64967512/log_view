@@ -1,0 +1,750 @@
+{
+ "schema": 1,
+ "doc": "宣告的黃金差異(manifest 模式用)。'active_ids' 裡的 id 才會被強制:觀察到的差異集合必須恰等於這些條目(多一條或少一條都失敗),其餘 id 只是『已知將出現』的目錄,尚未生效。Stage 0 的 active_ids 是空的(= exact);Stage 2b 啟用 E-TRUNC-N 與 E-SCALE-124(共用讀取器的兩個已宣告數值慣例差異,見計畫 2.3)。階段要引入差異時,先在這裡把 id 加進 active_ids 並寫明理由,才能實作;不為了讓測試通過而重錄母帶。條目欄位:case(corpus.json 的 case 名,或 syn_* 合成 log 的 case)、file(母帶相對路徑)、kind(json|md)、op(change|add|remove|reorder)、where(JSON 路徑或 Markdown 行號,1 起算)、old、new。Copter 條目由 Stage 0 對調查階段的新 adapter 原型輸出與舊 reader 母帶逐項導出;其餘檔案與原型輸出位元相同。",
+ "active_ids": [
+  "E-TRUNC-N",
+  "E-SCALE-124",
+  "E-ARM-FIRST",
+  "E-GEOM-SRC"
+ ],
+ "diffs": {
+  "E-TRUNC-N": {
+   "stage": "2b",
+   "summary": "inventory 的 census n = 實際可讀筆數:舊 reader 把檔尾被截斷(SD 卡 log)的那一筆也算進去,新 reader 不算,所以 8/8 個 SD 卡 Copter log(117、118、119、120、121、122、123、124)的某個訊息 n 少 1,並新增 raw_count(= 舊 n,含不完整的那一筆)與 truncated_tail: true(只有被截斷的訊息才有這兩個鍵);Hero 檔尾完整,位元不變。inventory.md 只有該訊息的表格列(n)。合成 log 的 syn_trunc_tail / syn_trunc_mid 是同一條規則的小型版本(進版控,乾淨 clone 也跑)。Copter 條目由 Stage 0 對調查階段的新 adapter 原型輸出逐項導出;raw_count / truncated_tail 兩個新增鍵由計畫 2.3 規定,Stage 2b 補進;合成條目由共用讀取器的 schema()(raw_count != count)加錄好的舊讀取器母帶導出。",
+   "entries": [
+    {
+     "case": "copter117",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.PIDA.n",
+     "old": 277437,
+     "new": 277436
+    },
+    {
+     "case": "copter117",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 76,
+     "old": "| PIDA | 277437 | 398.3 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r",
+     "new": "| PIDA | 277436 | 398.3 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r"
+    },
+    {
+     "case": "copter118",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.XKF2.n",
+     "old": 36009,
+     "new": 36008
+    },
+    {
+     "case": "copter118",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 99,
+     "old": "| XKF2 | 36009 | 74.9（3 實例，每實例 25.0） | TimeUS(s×1e-06), C(instance), AX, AY, AZ, VWN(m/s×0.01), VWE(m/s×0.01), MN(Gauss×0.001), ME(Gauss×0.001), MD(Gauss×0.001), MX(Gauss×0.001), MY(Gauss×0.001), MZ(Gauss×0.001), IDX(m/s/s), IDY(m/s/s), IS(rad) |\r",
+     "new": "| XKF2 | 36008 | 74.9（3 實例，每實例 25.0） | TimeUS(s×1e-06), C(instance), AX, AY, AZ, VWN(m/s×0.01), VWE(m/s×0.01), MN(Gauss×0.001), ME(Gauss×0.001), MD(Gauss×0.001), MX(Gauss×0.001), MY(Gauss×0.001), MZ(Gauss×0.001), IDX(m/s/s), IDY(m/s/s), IS(rad) |\r"
+    },
+    {
+     "case": "copter119",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.IMU.n",
+     "old": 622592,
+     "new": 622591
+    },
+    {
+     "case": "copter119",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 62,
+     "old": "| IMU | 622592 | 1196.6（3 實例，每實例 398.9） | TimeUS(s×1e-06), I(instance), GyrX(rad/s), GyrY(rad/s), GyrZ(rad/s), AccX(m/s/s), AccY(m/s/s), AccZ(m/s/s), EG, EA, T(degC), GH, AH, GHz(Hz), AHz(Hz) |\r",
+     "new": "| IMU | 622591 | 1196.6（3 實例，每實例 398.9） | TimeUS(s×1e-06), I(instance), GyrX(rad/s), GyrY(rad/s), GyrZ(rad/s), AccX(m/s/s), AccY(m/s/s), AccZ(m/s/s), EG, EA, T(degC), GH, AH, GHz(Hz), AHz(Hz) |\r"
+    },
+    {
+     "case": "copter120",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.PIDY.n",
+     "old": 24435,
+     "new": 24434
+    },
+    {
+     "case": "copter120",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 81,
+     "old": "| PIDY | 24435 | 397.9 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r",
+     "new": "| PIDY | 24434 | 397.9 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r"
+    },
+    {
+     "case": "copter121",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.PIDP.n",
+     "old": 1422925,
+     "new": 1422924
+    },
+    {
+     "case": "copter121",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 82,
+     "old": "| PIDP | 1422925 | 397.8 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r",
+     "new": "| PIDP | 1422924 | 397.8 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r"
+    },
+    {
+     "case": "copter122",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.PIDR.n",
+     "old": 311386,
+     "new": 311385
+    },
+    {
+     "case": "copter122",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 79,
+     "old": "| PIDR | 311386 | 398.9 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r",
+     "new": "| PIDR | 311385 | 398.9 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r"
+    },
+    {
+     "case": "copter123",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.PIDR.n",
+     "old": 142774,
+     "new": 142773
+    },
+    {
+     "case": "copter123",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 79,
+     "old": "| PIDR | 142774 | 397.7 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r",
+     "new": "| PIDR | 142773 | 397.7 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r"
+    },
+    {
+     "case": "copter124",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.PIDA.n",
+     "old": 511547,
+     "new": 511546
+    },
+    {
+     "case": "copter124",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 79,
+     "old": "| PIDA | 511547 | 396.6 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r",
+     "new": "| PIDA | 511546 | 396.6 | TimeUS(s×1e-06), Tar, Act, Err, P, I, D, FF, DFF, Dmod, SRate, Flags |\r"
+    },
+    {
+     "case": "copter117",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDA.raw_count",
+     "old": null,
+     "new": 277437
+    },
+    {
+     "case": "copter117",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDA.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "copter118",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.XKF2.raw_count",
+     "old": null,
+     "new": 36009
+    },
+    {
+     "case": "copter118",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.XKF2.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "copter119",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.IMU.raw_count",
+     "old": null,
+     "new": 622592
+    },
+    {
+     "case": "copter119",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.IMU.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "copter120",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDY.raw_count",
+     "old": null,
+     "new": 24435
+    },
+    {
+     "case": "copter120",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDY.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "copter121",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDP.raw_count",
+     "old": null,
+     "new": 1422925
+    },
+    {
+     "case": "copter121",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDP.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "copter122",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDR.raw_count",
+     "old": null,
+     "new": 311386
+    },
+    {
+     "case": "copter122",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDR.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "copter123",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDR.raw_count",
+     "old": null,
+     "new": 142774
+    },
+    {
+     "case": "copter123",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDR.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "copter124",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDA.raw_count",
+     "old": null,
+     "new": 511547
+    },
+    {
+     "case": "copter124",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.PIDA.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "syn_trunc_tail",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.XKF4.n",
+     "old": 1476,
+     "new": 1475
+    },
+    {
+     "case": "syn_trunc_tail",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 59,
+     "old": "| XKF4 | 1476 | 25.0 | TimeUS(s×1e-06), C(instance), SV, SP, SH, SM, SVT, errRP(m), OFN(m), OFE, FS, TS, SS, GPS, PI |\r",
+     "new": "| XKF4 | 1475 | 25.0 | TimeUS(s×1e-06), C(instance), SV, SP, SH, SM, SVT, errRP(m), OFN(m), OFE, FS, TS, SS, GPS, PI |\r"
+    },
+    {
+     "case": "syn_trunc_tail",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.XKF4.raw_count",
+     "old": null,
+     "new": 1476
+    },
+    {
+     "case": "syn_trunc_tail",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.XKF4.truncated_tail",
+     "old": null,
+     "new": true
+    },
+    {
+     "case": "syn_trunc_mid",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].messages.RATE.n",
+     "old": 5901,
+     "new": 5900
+    },
+    {
+     "case": "syn_trunc_mid",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 53,
+     "old": "| RATE | 5901 | 200.0 | TimeUS(s×1e-06), RDes(deg/s), R(deg/s), ROut, PDes(deg/s), P(deg/s), POut, YDes(deg/s), Y(deg/s), YOut, ADes(m/s/s×0.01), A(m/s/s×0.01), AOut, AOutSlew |\r",
+     "new": "| RATE | 5900 | 200.0 | TimeUS(s×1e-06), RDes(deg/s), R(deg/s), ROut, PDes(deg/s), P(deg/s), POut, YDes(deg/s), Y(deg/s), YOut, ADes(m/s/s×0.01), A(m/s/s×0.01), AOut, AOutSlew |\r"
+    },
+    {
+     "case": "syn_trunc_mid",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.RATE.raw_count",
+     "old": null,
+     "new": 5901
+    },
+    {
+     "case": "syn_trunc_mid",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.files[0].messages.RATE.truncated_tail",
+     "old": null,
+     "new": true
+    }
+   ]
+  },
+  "E-SCALE-124": {
+   "stage": "2b",
+   "summary": "採 pymavlink/LogIndex 的除法算術(v/(1.0/mult)),不留舊的 v*mult:log 124 唯一的葉節點 segments.json $.segments[28].detail.max_ratio 從 1.1300000000000001(舊值的浮點人工誤差)變 1.13,及 segments.md 的對應列;Hero 與 logs 117~123 沒有任何浮點差異。",
+   "entries": [
+    {
+     "case": "copter124",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[28].detail.max_ratio",
+     "old": 1.1300000000000001,
+     "new": 1.13
+    },
+    {
+     "case": "copter124",
+     "file": "segments/segments.md",
+     "kind": "md",
+     "op": "change",
+     "where": 37,
+     "old": "| ekf_test_ratio_high | 1267.86 | 1267.94 | 0.08 | {'core': 0, 'max_ratio': 1.1300000000000001, 'in_flight': '未知（沒有 STAT.isFlying）'} | XKF4.SV, XKF4.SP, XKF4.SH, XKF4.SM |\r",
+     "new": "| ekf_test_ratio_high | 1267.86 | 1267.94 | 0.08 | {'core': 0, 'max_ratio': 1.13, 'in_flight': '未知（沒有 STAT.isFlying）'} | XKF4.SV, XKF4.SP, XKF4.SH, XKF4.SM |\r"
+    }
+   ]
+  },
+  "E-ARM-FIRST": {
+   "stage": "4f",
+   "summary": "segments 的 armed 區段:Hero 的 ARM 事件序列是 [(182.01, 上鎖), (263.37, 解鎖), (324.93, 上鎖)]——第一筆就是上鎖(解鎖發生在 log 開始之前),舊程式只取『值為 1 的區間』所以漏掉 log 起點 62.18 s 到 182.01 s 的那一段(STAT.Armed 也顯示 62.3~181.9 s 是解鎖狀態;已知缺陷 KD-1)。修法:第一筆事件是上鎖就補一段 [log 起點, 該筆]。影響只有 segments.json / segments.md 多一列 armed(段數 62 → 63);armed 只餵 armed 那一列(steady_hover / flying 不用它),所以其餘檔案位元不變。",
+   "entries": [
+    {
+     "case": "hero",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "add",
+     "where": "$.segments[0]",
+     "old": null,
+     "new": {
+      "kind": "armed",
+      "start_s": 62.180108,
+      "end_s": 182.01042099999998,
+      "detail": {
+       "note": "log 開始時已解鎖：第一筆事件是上鎖，起點取 log 的起點"
+      },
+      "fields": [
+       "ARM.ArmState"
+      ],
+      "duration_s": 119.83031299999999
+     }
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.md",
+     "kind": "md",
+     "op": "add",
+     "where": 9,
+     "old": null,
+     "new": "| armed | 62.18 | 182.01 | 119.83 | {'note': 'log 開始時已解鎖：第一筆事件是上鎖，起點取 log 的起點'} | ARM.ArmState |\r"
+    }
+   ]
+  },
+  "E-GEOM-SRC": {
+   "stage": "7",
+   "summary": "balance.json 的 geometry_source:舊程式不論 log 有沒有框架資訊,一律寫 Quad X 的出處('AP_MotorsMatrix.cpp:592-602')。Stage 7 起幾何來源跟著『實際用到的幾何』走——Quad X 仍是那個字串(Hero 與所有帶 Q_FRAME_CLASS/TYPE=1/1 的合成 log 位元不變),hexa / quad + 等其他已查證框架寫各自的出處,log 沒有框架參數(或框架未查證)就沒有幾何可聲稱 → null。受影響的黃金只有 syn_yaw(make_yaw_flight 的合成 QuadPlane 沒有 PARM,RCOU 只有格式定義、0 筆資料,balance 在那裡就回傳了錯誤結果,但舊程式已先寫入固定的 Quad X 出處)。其他 11 個合成 log 與 Hero 的 balance.json 只多了頂層 vehicle 鍵(additive)。",
+   "entries": [
+    {
+     "case": "syn_yaw",
+     "file": "balance/balance.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.geometry_source",
+     "old": "874611a libraries/AP_Motors/AP_MotorsMatrix.cpp:592-602",
+     "new": null
+    }
+   ]
+  }
+ },
+ "superseded": {
+  "S4-COPTER-VEHICLE": {
+   "stage": "4",
+   "summary": "機型感知(VehicleProfile)刻意改寫 Copter 的 PID 顧問輸出:舊程式把 Copter log 當 Plane 分析——模式名套 Plane 表(STABILIZE/LOITER 變成 MANUAL?/FBWA?)、地面時段被當成 VTOL 視窗(121 的視窗一路延伸到 3585 s)、分析需求表用 QTUN/PIQx/STAT.isFlying、PID LIMIT 看 PIQx。新程式:inventory 用多旋翼的中性需求表(CTUN/PIDx/EV,轉換列 N/A)並加 vehicle 鍵;segments 用 Copter 模式表、EV 28→17/18(或 CTUN 油門 + 高度)判斷空中、CTUN.CRt 先依 FMTU 轉成 m/s、PIDx 的 LIMIT,沒有空中證據就不產生視窗並寫出限制字句;rate / balance / yaw / compare 的預設視窗與限制字句跟著 segments 變。逐項宣告不可行(124 有上千條差異),所以逐檔釘住新輸出的 sha256:檔案內容必須恰等於釘住的值,而且必須真的和母帶不同。inventory.json / inventory.md 原本的 E-TRUNC-N 逐項宣告與 log 124 segments 的 E-SCALE-124 已併入釘住的新輸出。Stage 7~8 再改 rate / balance / yaw 的 Copter 視窗與標籤時,要更新這些釘住的值並寫明理由。 (Stage 8 起 S4 只釘 inventory / segments:rate 家族移到 S7,yaw / compare 移到 S8。)",
+   "reviewed": [
+    "log 124:模式只有 STABILIZE/LOITER(舊:MANUAL?/FBWA?);armed 343.4–627.3 與 881.3–1270.3;flying(EV 28→17/18)348.8–624.6 與 887.2–1270.3;steady_hover 6 段(飛行 1 一段 385.1–574.5,飛行 2 五段,第一段 916.9–1056.8);飛行 2 落地偵測缺失警告(FC 1263.4 s 落地後翻覆,EV 17 在 1270.3 s,油門 1264.1 s 起歸零);pid_limit 看 PIDx;沒有『沒有 STAT』的限制",
+    "地面 log 117/118/119/120/122/123(從未解鎖):沒有 armed、沒有 flying、沒有 steady_hover,限制字句『沒有解鎖/起飛證據,請用 --t0/--t1 指定』;rate/balance/yaw 結束碼 0、預設視窗為空",
+    "log 121:armed 243.9–633.1、flying 251.1–630.3(EV 28→17),視窗止於解鎖結束(舊:視窗到 3585.1 s);沒有落地偵測缺失警告",
+    "inventory:多旋翼的中性標籤(沒有 VTOL 字樣)、轉換（H）列 N/A、每個 .bin 項目多 vehicle 鍵(copter/high,hexa X,ArduCopter 4.6.1)",
+    "已知殘留(Stage 4 當時留下的)已在後續階段解決:rate／balance 在 Stage 7、yaw／compare 在 Stage 8 機型感知——『(VTOL 段 k)』標籤、『不是 Quad／X』、yaw 的 Q_A_ 參數名都不再出現;這些檔的釘住分別移到 S7-COPTER-RATE-BALANCE 與 S8-COPTER-YAW-COMPARE,S4 只剩 inventory / segments(每個 case 4 個檔)。",
+    "Stage 8 複審(獨立重算,只用 LogIndex.raw_table,不經 pid_advisor):log 124 的 EV 10／11 解鎖 343.4–627.3 與 881.3–1270.3 s、EV 28→17／18 空中 348.8–624.6 與 887.2–1270.3 s;log 121 解鎖 243.9–633.1、空中 251.1–630.3 s——與 segments 的 armed／flying 逐項相同;六個地面 log(117／118／119／120／122／123)的 ARM 訊息 0 列、EV 10 與 EV 28 皆 0 筆、RCOU C1–C6 全程 1100 µs、CTUN.ThO 最大 0.000,確認從未解鎖,所以『零視窗＋沒有解鎖/起飛證據』的 inventory／segments 釘住成立。"
+   ],
+   "cases": {
+    "copter117": {
+     "inventory/inventory.json": "23db4370529e5ce1a2ec9ed3157908b613363dfbfc727326f4485bbbff7b0d97",
+     "inventory/inventory.md": "8b074208f8859b6f6f65fbd008113b29aaecd84b072e8543582670fd6e6de61e",
+     "segments/segments.json": "5898674ac36f560ef20e8ec66f0a23988e901f3c6ca76f0fc0d53164e5b6f695",
+     "segments/segments.md": "7ea7388d3b8af67d1afbf3ce2cf902e2b094acc5972126f052b0a6a8bc1e420f"
+    },
+    "copter118": {
+     "inventory/inventory.json": "d1ae987cf02729592ef4647bbfdf325f2995ef913817d57e74c22697a03da03a",
+     "inventory/inventory.md": "7115b9ae47a5bcdabdf76f7156d7e5445ec2ae0f12da44e0aff3f125acf3fe45",
+     "segments/segments.json": "7830ec6ab1a82802bed94d8f6639a6256139b0e33d31b9b2dfd4b62fd00df032",
+     "segments/segments.md": "e590716e69abbcf8af343a859283d0f2cf3d05b7ba48213b9db1710de7510471"
+    },
+    "copter119": {
+     "inventory/inventory.json": "85bf9a32331fc29d5c0f264ac066cc7a0d2fee56372cc048560b6ef29ebc3065",
+     "inventory/inventory.md": "43603485e657ee1697f1690e3e6913a8bbf0a23928fbea31042900b7b3e632a8",
+     "segments/segments.json": "53627f5a5d97ab8b0c2a7328f44796037043c21ac27aada399c2a43495d46d3f",
+     "segments/segments.md": "fe39d4df4184c54463e065bb9b77c6d0c2a6aa79163aa0dfaa93c8db9209e70a"
+    },
+    "copter120": {
+     "inventory/inventory.json": "025b2e6aaff84a9a1440bdfa4aa163ef2eea286a2181f986662353b8a46e4246",
+     "inventory/inventory.md": "30a89d07689f0f900a9023d443c6cba8e343267c292af475a6b434b60c6622f7",
+     "segments/segments.json": "f3d0a5627d05ef53b8c2275a76c02c8b872399d4d1681904383320539fde7259",
+     "segments/segments.md": "794ce0908d02d9b1e050f4b037ea2a27ac45fd6f3de21afa51ffb76a44389ba9"
+    },
+    "copter121": {
+     "inventory/inventory.json": "507b10123d124612a79fb4c402187ef318b88f911f78e7bfcf90f19345a27984",
+     "inventory/inventory.md": "c058e2a40bea797f8403d4f5513d3c6035803a8e65d2c99f3aecde1d53aab961",
+     "segments/segments.json": "71ac577fc214ba518e160c7497caedc778c0d845f46395c1b4c9e1e874255241",
+     "segments/segments.md": "e8ee6b5d6928f37c35c9ecbc672d6c12c5dba1aa592b47dd6709069aa9f7d90b"
+    },
+    "copter122": {
+     "inventory/inventory.json": "5ac4876c5474e7e95de103e307dbcfb0d8ce1f8b780c02ac40c5b3846d5e551e",
+     "inventory/inventory.md": "a1ae4c2d769614261e1aab22731f2544da83dbeb524fc0c0cd8b529050a1c3a2",
+     "segments/segments.json": "c47f4afb9a741e1586014a7ce5f1828428af5bb5ce03b09ddf39ede829f6323f",
+     "segments/segments.md": "9dcecc1b5607cc4d89f5f983dc7479f005db4c684b1cc22187c41d9956f2f5ff"
+    },
+    "copter123": {
+     "inventory/inventory.json": "e6df6d43cfca3b6e37187e6c2d4ff4ff903c29cdf056796e0f7bc5ede9571be5",
+     "inventory/inventory.md": "630285ec5549baea2fcb538dcd0d38a10c76784d3af613f4eabe96459ba3160f",
+     "segments/segments.json": "54a83e09bc27feebf0be2a39792af1a9b8895aa8a55451a31836192887f2e43d",
+     "segments/segments.md": "79ca39cd8ee5a98f1dba00a5d2888ff4f4b72eff739d62ea86fe0bcdc55ff573"
+    },
+    "copter124": {
+     "inventory/inventory.json": "d917166c3202e4668bf9998a158f0f19be2b0a033ba464b8b449253a60ce0a76",
+     "inventory/inventory.md": "e210feed21ca54ea877b6b5d64efecb52efee76f390856d9cb20c6ebe10c3f54",
+     "segments/segments.json": "35dfca545a3d542f65d095594a0eb368c416a185b555a7eb82ae1e2f3f48d1f9",
+     "segments/segments.md": "5b80c7f56cdc4c8744a415a6d529c87681fa3924ce079b63f0f0bab9cc916294"
+    }
+   },
+   "moved": [
+    {
+     "to": "S7-COPTER-RATE-BALANCE",
+     "stage": "7",
+     "what": "rate / rate_lag3 / rate_window / balance / balance_window / compare_self / compare_self_rate 的釘住(Stage 7 讓這些輸出機型感知:視窗、PIDx / CTUN、hexa 幾何、窗口來源與中性字句)"
+    },
+    {
+     "to": "S8-COPTER-YAW-COMPARE",
+     "stage": "8",
+     "what": "yaw / yaw_window / compare_self / compare_self_rate 的釘住(Stage 8 讓 yaw 的參數名、配平、視窗、空中桿脈衝機型感知,compare 加 vehicle 鍵與機型行)"
+    }
+   ]
+  },
+  "S7-COPTER-RATE-BALANCE": {
+   "stage": "7",
+   "summary": "Stage 7 讓 rate / balance / compare 的輸出機型感知。舊程式把 Copter 當 QuadPlane 分析:rate 的視窗是『RATE 連續 ∩ 飛行中』並標「（VTOL 段 k）」、PID 活動讀 PIQR/PIQP/PIQY(Copter 沒有,所以 I 平均全是 —)、油門條件鍵 qtun_*;balance 只看 Motor1–4、把 hexa 當「不是 Quad／X」只給逐顆輸出、馬達清單固定 M1–M4;compare 的可比性提示用 qtun_*。新程式:rate 視窗＝解鎖 ∩ 空中 ∩ 非特殊模式(標籤是模式名,重複者加 #n,不用 RATE 連續性)並附 window_source / window_note;PID 活動讀 PIDR/PIDP/PIDY、油門條件鍵 ctun_*、單位字句不宣稱 4.6.x 原始碼已查證;balance 列出該框架的全部馬達(hexa 是 6 顆)、依力臂符號分群(M1/M2 沒有俯仰力臂不進前−後)、附 geometry 與 pwm_range 區塊;compare 依 rate.json 的 vehicle.thr_msg 選 ctun_* / qtun_* 家族。整檔改寫有上千條差異,逐項宣告不可行,所以逐檔釘住新輸出的 sha256;釘住的值是人工審閱完才寫入的(reviewed)。這些檔從 S4-COPTER-VEHICLE 的釘住移到這裡;yaw 的 Copter 輸出後來改由 S8-COPTER-YAW-COMPARE 釘住(Stage 8)。",
+   "reviewed": [
+    "log 124 飛行 1(視窗 LOITER 348.8–624.6 s,來源 EV 28→17/18):分析器的 roll/pitch/yaw RMSE 3.3831/3.1011/2.5030 對獨立重算(只用 LogIndex.raw_table + numpy,完全不呼叫 pid_advisor)3.3831/3.1011/2.5030,四位小數相同(計畫值 3.38/3.10/2.50 ±0.15);PIDR/PIDP/PIDY 的 I 平均 0.0011/0.0419/−0.0234(計畫值 ±0.01 內)、CTUN ThO/ThH 平均 0.1484/0.1478(計畫值 ≈0.148 ±0.01)、RCOU C1..C6 平均 1460.9/1436.2/1483.1/1410.9/1457.8/1439.0 µs 都與獨立重算一致;視窗沒有 343.4 s 解鎖之前的地面段(RATE 從 8.1 s 起就在寫,所以不能用 RATE 連續性)。",
+    "log 124 飛行 2(LOITER #2 887.2–1270.3 s):roll/pitch/yaw RMSE 22.44/22.87/5.13(獨立重算在同一組邊界上相同),遠大於飛行 1——視窗尾端 6.2 s 是 FC 沒認出的落地(1263.4 s 落地、EV 17 在 1270.3 s)與地面翻覆;輸出的 window_note 與限制句都警告『落地偵測缺失,視窗尾端可能含地面段』(不裁切視窗)。",
+    "hexa X 幾何的獨立物理驗證:測試自己依 AP_MotorsMatrix 的 roll_factor=cos(角度+90°)、pitch_factor=cos(角度)、CCW=+1 另寫一份 hexa X(不讀 core.vehicle.FRAMES),把每個視窗的平均 RATE.ROut/POut/YOut 線性混控成各馬達的預測偏差,對實測 RCOU 平均偏差:8 個視窗 × 6 顆 = 48 點相關 0.996(每個視窗 0.98–0.998;計畫的守門門檻只要求 pitch>+0.7、roll<−0.7、yaw>+0.9)。6 段 steady_hover(兩次飛行)的 前−後/pitch_out = 1077–1118 µs 每單位、CCW−CW/yaw_out = 1080–1112 µs 每單位:混控增益在不同時間段內幾乎不變,符號全部合理(pitch I>0 → 前馬達 M3/M5 高於後馬達 M4/M6;yaw I<0 → CW 組高於 CCW 組)。",
+    "balance 數字:明確視窗 [420,600] s 的 hover 馬達 1461.1/1439.1/1487.2/1409.4/1460.7/1439.2 µs(計畫值 1461/1439/1487/1409/1461/1439),spread 77.8 µs ≤ 100;6 段 steady_hover 的 spread 37.4–84.8 µs(計畫寫 46–78,量到的範圍略寬,仍 ≤ 100);6 段(489 s)依長度加權 前−後 +33、右−左 +1.8、CCW−CW −20.6 µs(與計畫實測相同)。M1、M2(±90°)沒有俯仰力臂,不進前−後(測試用 M1=1700/M2=1300 的合成資料證明它們不會洩漏進前−後:結果恰為 0)。",
+    "log 121(另一天的第二個架次):視窗 LOITER 251.1–490.8、LAND 490.8–493.0、ALT_HOLD 493.0–514.0、LOITER #2 514.0–630.3 止於空中區間結束(630.3 s,不是舊程式的 3585 s);6 顆馬達,steady_hover 5 段(156 s)加權 前−後 +51、右−左 +2、CCW−CW −15 µs,與 124 同方向(M3 最高、M4 最低),pitch I +0.044 與 124 的 +0.042 一致——機體不對稱在兩個架次重現。",
+    "地面 log 117/118/119/120/122/123(從未解鎖):rate 與 balance 的預設視窗都是零個,rate 寫『沒有解鎖且在空中的非特殊模式區段』並保留『沒有解鎖/起飛證據,請用 --t0/--t1 指定』的限制句,exit 0;corpus 的明確區間(--t0/--t1)照算,視窗來源標『手動區間(未驗證在空中)』。這些數字只是機械地算出來(馬達沒轉,目標有值、實際為 0),不當結論用。",
+    "字句掃描:8 個 case 的 rate / rate_lag3 / rate_window / balance / balance_window / compare_self / compare_self_rate 檔案都不再出現『VTOL』『Q_A_/Q_M_/Q_FRAME』『PIQ』『qtun』『不是 Quad／X』『Q 模式』(review_s7.py 掃描 = none)。",
+    "未驗證與限制:沒有真實的多旋翼階躍 / doublet 測試,所以 api.CAPS 的 Copter rate 標 prelim(balance 標 full);只有 hexa X 一種機體有真實資料(quad X / hexa + / Octa 只有合成資料);落地尾巴只警告不裁切;多旋翼 MOT_PWM_MIN/MAX 沒設時退到 SERVOn_MIN/MAX 的語意未驗證(124 與 121 的 MOT_PWM_MIN=1100 都有設,後備路徑只有單元測試)。"
+   ],
+   "cases": {
+    "copter117": {
+     "balance/balance.json": "6859c183005af4b7682fe968f26c82a372bf9d00f6d9f39f653d817b09d17f0b",
+     "balance/balance.md": "302c5c171cde848ae87c0c18849c40eab9c4d0113a2a377b96fb0f0fc7f6ba23",
+     "balance_window/balance.json": "933f393b37a4db39673fed387dc4388c950d1daed1525b8691af843e4ce356fa",
+     "balance_window/balance.md": "4c7490da78cfc5b6440f4846e89a8c04435964a7a3e9e51bdc61f171ac2ad779",
+     "rate/rate.json": "a676b79b151ed5783336b39f375f0db981536246e2d050a01007128425272b03",
+     "rate/rate.md": "059939ccfcacebf005d150a3814d397ea6fcdd346e07e290a9758f0133181799",
+     "rate_lag3/rate.json": "45d3fba35397265e5b10b625389da3eb21fcd6dd7092db54ee5877fead9d3acd",
+     "rate_lag3/rate.md": "059939ccfcacebf005d150a3814d397ea6fcdd346e07e290a9758f0133181799",
+     "rate_window/rate.json": "0257a8d5237ffd8c066e3afbb25c709f76c79384619b5980d462ad2a7dc724a3",
+     "rate_window/rate.md": "495bcbcaec073a36968fde7413a697ebcd8d6dc2a668531a973c71033296ba11"
+    },
+    "copter118": {
+     "balance/balance.json": "18c02d40df748d257a6c1bb3623462cc9588c1afc97cc929cfa8177506fcbd1c",
+     "balance/balance.md": "5635220c550a51719ff65e75c2dbab4f25b0ff8458ff60f852d8894a82f755d1",
+     "balance_window/balance.json": "e01c8bce59bb42932d6cfd1f0705dc0bec794931e19bcf01653fa365190c893d",
+     "balance_window/balance.md": "c303fccbca1f40d57143bd451935aa6d1466c2e5c8134dac57abf1d8f1062808",
+     "rate/rate.json": "f5043f0ba2c8e21a74958cc5da2b03b7143ea6401d760d731c61999e8c2841cb",
+     "rate/rate.md": "d4f51f8d3867fbdf0581a07499fe13415c14fd953b4e9e5596e86a948aeae71d",
+     "rate_lag3/rate.json": "4ede73623e8456b22e62a9d579b66fe2d1067b1dcec7d1999ddef134fe10a730",
+     "rate_lag3/rate.md": "d4f51f8d3867fbdf0581a07499fe13415c14fd953b4e9e5596e86a948aeae71d",
+     "rate_window/rate.json": "761cee8be70c8e2ed697ba579183d95e8ebe03b7013ba7c72a155f17b2c4dc86",
+     "rate_window/rate.md": "87b7f784c4f2b9fbf9e2921ba066a75f8f177314d7be6252cf9c9235f1178229"
+    },
+    "copter119": {
+     "balance/balance.json": "3d9d749f1068c1ad645676a748cacc44ad12c5c9592afa7a6483a847e1b83cca",
+     "balance/balance.md": "133f3fd5dfa8eabedc25ea0ee53cf2fa130c04cab6f01707437c24cb009fe1ad",
+     "balance_window/balance.json": "d8321f71ba656175aec615a543dfa884cd61dd3c878f9036f3222910b2997d0f",
+     "balance_window/balance.md": "73fc65732ed515de38571d2e36be87757fdd30d05e192ad180916d656fb314ff",
+     "rate/rate.json": "93cdc50190d375ff2c4068cc8269210007a7a0110a62bd05585be0fbec0941f0",
+     "rate/rate.md": "1656a5e96d740bce3ffc6bbee1951a9ca78e90cef0b1ed00ce54de385ac7bcae",
+     "rate_lag3/rate.json": "aeab7d5af2b4b81a116a69f19248f2101dc26f6a9f139488de08317af3589328",
+     "rate_lag3/rate.md": "1656a5e96d740bce3ffc6bbee1951a9ca78e90cef0b1ed00ce54de385ac7bcae",
+     "rate_window/rate.json": "33dfb34b5309747a7006c1accaf311f8ebb3660115c70e570158cac45f8edee8",
+     "rate_window/rate.md": "35a71b3f153b450530af46f45c040e4ce36a3f5ac1b9e0e636d3e84c8bf71d26"
+    },
+    "copter120": {
+     "balance/balance.json": "db9ad6247a295cb4b112bdf3b85e6e2549b37fe8f4fcb4c12d3516fc6be51ad9",
+     "balance/balance.md": "8404ef77cef0831c4d67960e65870ed80aeb1480d3d7390d94d31d7fa8d6fb59",
+     "balance_window/balance.json": "e3851d697244144a0a3aa8a614ee361e4bac395942bbf11a4d075f9b9124c643",
+     "balance_window/balance.md": "1bfdfeffbcfe427b1b2cdf18c160419c4494f4839ba38c5f0e370546202123f4",
+     "rate/rate.json": "891c46ac06e0af2e9e96e01a67a8e2a43020389f917ea908c0f6e84f08746116",
+     "rate/rate.md": "83f05e8aa0208d8f1dc05ef0cff81376ad5158b56612f2d574f9da69975749d9",
+     "rate_lag3/rate.json": "66dc6f851455d6e45b3dc4ff4cdcd94f4c15bdc1de5ef7f1daf8a7f942e67d76",
+     "rate_lag3/rate.md": "83f05e8aa0208d8f1dc05ef0cff81376ad5158b56612f2d574f9da69975749d9",
+     "rate_window/rate.json": "20783ca2634a2dd0a36f16ab7b49d9aab511583e8fb479e55005429d4acc4d8a",
+     "rate_window/rate.md": "e22424c15e67297c0755ed2c55b3bd62824ef32e0cbb436b4676978fee19cc37"
+    },
+    "copter121": {
+     "balance/balance.json": "ad64536715873d86ddfa2a690803bfe1a87b714cb51e4bdc97b3916c8cccc71d",
+     "balance/balance.md": "22794244cd1b0315ed540c9cba56a766fcf8de80da242e645c58e3b602b30c47",
+     "balance_window/balance.json": "f53fb15f97d20d70578aeab207423e1072ae743d1d512082bfac81068683e055",
+     "balance_window/balance.md": "3700691cccdab29fdf3af78dc71bcfc9dcaa927a0c2a1c34d984db28c6434477",
+     "rate/rate.json": "e25757dd1cb763d7486f0cf9712d17b3af65ea0dc27388fa9ebe82755d0c59bc",
+     "rate/rate.md": "ae01bef24775a2901a1ca5c1f3bd094c49d3351d13608a1548af6c792b9e4777",
+     "rate_lag3/rate.json": "2577abc76b9ce23b9fb1f1eab8cecde03a0cd48239ef30cea6aafe12dbd009a0",
+     "rate_lag3/rate.md": "9ca35c7abed0b33fd523debdc94a27cd57c94eb7b6d47e3e094d94444641e49b",
+     "rate_window/rate.json": "b8d545a44e871beb17fdc4c504b019ce5946cf8460f624630eba5744723f7a76",
+     "rate_window/rate.md": "a8edd6945d96b4095b4e5f95053824ee33bc376845d83ddf68f718d164606137"
+    },
+    "copter122": {
+     "balance/balance.json": "70e02ac74ec7d616b1c77c75e6efdbef200c9c7dfc3e9cfc0a26b9b595714b20",
+     "balance/balance.md": "e2a1cc22a4b5346ed5e3bc5ee29e4222e192725f8bbb0ba1bdea458911e788ad",
+     "balance_window/balance.json": "83743b2a49c4df581bb0a726985fcab2a812a315461c97293e49573c44dfc386",
+     "balance_window/balance.md": "d4b0a5859d52ee18c1d4288915b08d939628022b17c7205bec36f6bca53c7310",
+     "rate/rate.json": "970b833a620a2a5de5e3c226a801201c93c769aef1fd1209aa5f4da74d200a5d",
+     "rate/rate.md": "bd0a8f3c419b61867a7e9a568a9b02f97eaaa6ca06bb083ba2f45bd33a84db95",
+     "rate_lag3/rate.json": "578cdf725aad3cdbe693523c87b5ca797b1bad52181af0f6f18a90483e984d2c",
+     "rate_lag3/rate.md": "bd0a8f3c419b61867a7e9a568a9b02f97eaaa6ca06bb083ba2f45bd33a84db95",
+     "rate_window/rate.json": "ab18e89f955b7984f4bd47d4af73769f6b506f1596132ccabeb3a0baa3267651",
+     "rate_window/rate.md": "7e1b01d294d22798c1d8dc3d14ecec43e47e3e91800becdeba3deffbf35e8d3b"
+    },
+    "copter123": {
+     "balance/balance.json": "6b94b49705b9e3aadeb0da2f164ab38307766ed5ef82ce8923d10840985665aa",
+     "balance/balance.md": "6d3bb1363ddc177fd434eb1032e5e39c79518f5746e6ba2294f06a02b17eb3f4",
+     "balance_window/balance.json": "de3699af46c714b27df9878bb01d4239556a03218c3621e4dc7a7f5b29ce1c98",
+     "balance_window/balance.md": "1cb3a9759314317aad28ee956b357a6fffada179d5db5cfe2f5c38affbf7de15",
+     "rate/rate.json": "824ecc61139b501d544adad6e728f2bf426c85d16a2f0aee68cf5e52e2e11a09",
+     "rate/rate.md": "585c99953d7d698e97eb646062452aad5c7633c1c18348aa94ccc3ef87c17228",
+     "rate_lag3/rate.json": "2c0cd1ff9a401d0146eecbedbcec92b6308b44976628197b67c73844d5f9bcdf",
+     "rate_lag3/rate.md": "585c99953d7d698e97eb646062452aad5c7633c1c18348aa94ccc3ef87c17228",
+     "rate_window/rate.json": "3f417aef22c82a1a213a4898dd8c20759343d8d77fd4163c718b90bb01bbd0bc",
+     "rate_window/rate.md": "4153c3fb30bbf870420562a05e7a25be704d032711d853b06fb89b7ad94a93e0"
+    },
+    "copter124": {
+     "balance/balance.json": "1e9d1fe31be732f4f53cbd4a539c69f1352859b759bfbfb140aacdf61534716f",
+     "balance/balance.md": "a3f54aff9697faa2e02101820f1e7bde94364951818747b182d76e81a427b7c8",
+     "balance_window/balance.json": "927ba5c4778d92d3a9ed834f8a87109b74f3d132ba8c0850974befa69558e30f",
+     "balance_window/balance.md": "e4889dd00493c20a840b6e0208ba55e0c219dbbc393a83320aeca58a9df19fd3",
+     "rate/rate.json": "4bd0d4a33e6be3eb30958181e62d6622a121d81e456b1d4245c1514b7d11dd4f",
+     "rate/rate.md": "96749374e7eff8dff9237101907934d13c979d06e6f8b113228693b981160b2c",
+     "rate_lag3/rate.json": "1e69b7cf7e359418cee2909d61b4a17122aa27cd59a95782602d7783100ead89",
+     "rate_lag3/rate.md": "d3cf3573f8f26cee01530dfd4dfa501d320ebcbc1d00455ea91aaec432808ff0",
+     "rate_window/rate.json": "7b3efda4820b7b856f364ae33339b9acb794c169e0d3a9bef2a04477fadbf5c1",
+     "rate_window/rate.md": "519faa9c4772f509f3d58febacc3d275683cfe2a6e42cd5588d30f6627273dbc"
+    }
+   },
+   "moved": [
+    {
+     "to": "S8-COPTER-YAW-COMPARE",
+     "stage": "8",
+     "what": "compare_self / compare_self_rate 的釘住(Stage 8 的 compare 多 vehicle 鍵與機型行)"
+    }
+   ]
+  },
+  "S8-COPTER-YAW-COMPARE": {
+   "stage": "8",
+   "summary": "Stage 8 讓 yaw 與 compare 的輸出機型感知。舊程式(Stage 7 之後)對 Copter 的 yaw:參數名讀 Q_A_RAT_YAW_P / Q_A_ANG_YAW_P(Copter 的 PARM 裡沒有,所以 params_used 全是 None、串級模型根本不跑)、懸停配平讀 QTUN(Copter 只有 CTUN,所以落地尾段沒修掉)、預設視窗標「(VTOL 段 k)」且用 RATE 連續性、桿脈衝的擬合範圍是整個分析視窗(落地翻覆的尾段與指定區間裡的地面解鎖／上鎖舵量只靠 R² 低才被丟掉)。新程式:參數名走 profile.p('att', …)(ATC_RAT_YAW_P 0.24、ATC_ANG_YAW_P 4.5)、配平讀 profile.thr_msg(CTUN)、預設視窗與 rate 同一套(解鎖 ∩ 空中 ∩ 非特殊模式,標籤是模式名,附 window_source)、桿脈衝只認空中(空中區間再用 CTUN 油門修掉起飛暫態與落地尾段;不在空中視窗內的候選列在 stick_pulses.excluded)、指定區間有超過 3 s 不在空中就加 window_note、整份結果標初步(preliminary)、沒有單一頻率的擺動時串級比對標「不適用」;compare 加頂層 vehicle 鍵({before, after, same_kind})與多旋翼的機型行。整檔改寫有上千條差異,逐項宣告不可行,所以逐檔釘住新輸出的 sha256;釘住的值是人工審閱完(reviewed)才寫入的。這些檔從 S4-COPTER-VEHICLE(yaw)與 S7-COPTER-RATE-BALANCE(compare)的釘住移到這裡;S4 只剩 inventory / segments、S7 只剩 rate / balance。",
+   "reviewed": [
+    "參數與機型:8 個 case 的 yaw / yaw_window 都帶 vehicle(copter、hexa X、high)、preliminary(level prelim),params_used 的鍵是 ATC_RAT_YAW_P / ATC_ANG_YAW_P / ATC_RAT_YAW_I / ATC_RAT_YAW_FF,值 0.24 / 4.5 / 0.018 / 0,與獨立讀 log 的 PARM(LogIndex.raw_table)相同,RCMAP_YAW 4、RC4_DZ 20、RC4_TRIM 1511 也相同;字句掃描(Q_A_、Q_M_、VTOL、QTUN、PIQ、Q 模式、不是 Quad、FBWA、MANUAL?)在 8 個 case 的 yaw / yaw_window / compare_self / compare_self_rate 全部檔案 = 沒有命中。",
+    "log 124 懸停負對照 [420,600]:yaw 誤差(ANG.DesYaw−Yaw)std 0.47°(獨立重算 0.467°,只用 LogIndex + numpy)、單頻比例 27%(< 35%,不是單一頻率)、帶內擺幅 0.29°、沒有桿脈衝所以沒有 ω_r、串級比對標不適用——沒有擺動旗標也沒有 ω_r。",
+    "log 124 飛行 2 [895,1250]:std 0.79°(獨立重算 0.778°)、單頻比例 42% @ 0.391 Hz 但帶內擺幅只有 0.72°(窄帶但幅度很小,不是擺動);恰好 2 個空中脈衝——起點 1060.9 s(桿 −115 µs、高度 41.8 m)與 1067.4 s(+100 µs、41.9 m),ω_r 2.154 與 2.207 1/s(獨立用 scipy least_squares 擬合同一個一階模型得 2.154 與 2.207)、R² 0.979 與 0.991、τ 0.464 與 0.453 s。計畫記載的 ≈1060.9 / ≈1067.5、−117 / +98 µs、2.15 / 2.22 在容許內(桿量差 2 µs 是中位數的取法)。",
+    "桿量候選的獨立重算:log 124 整份 RCIN.C4(中位 1511 µs,偏離 > 80 µs、相隔 > 1 s 分次)恰有 7 個:153.4、341.3、625.0、879.2、1265.9 s 在地面或落地尾段(當時 POS.RelHomeAlt 0.80、0.74、−0.26、0.04、−0.15 m;±420 µs 是解鎖／上鎖舵量,1265.9 s 是 FC 沒認出落地後的翻覆),1060.9 與 1067.4 s 在 41.8 m 高處。預設視窗與 [895,1250] 的 stick_pulses.excluded 恰為這 5 個(不是靠 R² 低:它們不在空中視窗內),n_events 恰為 2;[420,600] 與 [340,600] 的視窗內沒有任何空中脈衝,2 個空中脈衝與其餘 5 個都列為『分析視窗以外』。",
+    "log 124 預設視窗:LOITER 348.8–623.7 s(std 0.51°)與 LOITER #2 887.2–1264.7 s(std 0.80°);飛行 2 的終點比舊視窗(1270.3 s)早 5.6 s,但仍比油門歸零(1264.1 s)晚約 0.6 s(油門修剪是啟發式);飛行 2 的限制句『落地偵測缺失』保留。corpus 的明確區間 [340,600] 含起飛前地面 8.8 s(解鎖在 343.4 s):照指定分析(std 3.12°,被起飛暫態主導),視窗來源標『手動區間(未驗證在空中)』並加 window_note 警告『指定區間有 8.8 s(3.4%)不在空中區間內』。",
+    "log 121:預設視窗 LOITER 251.2–490.8、ALT_HOLD 493.0–514.0、LOITER #2 514.1–629.8 s(LAND 2.0 s < 15 s 略過),std 0.55°、0.80°、1.09°;[250,630]:std 0.77°(獨立重算 0.772°)、單頻比例 30% @ 0.146 Hz(不是單一頻率)、零個有效脈衝;3 個候選(96.4、241.9、630.6 s,±420 µs)獨立重算的高度為 1.06、1.70、−0.20 m,全在地面,預設視窗與指定區間的 excluded 都是這 3 個。",
+    "地面 log 117 / 118 / 119 / 120 / 122 / 123:獨立用 LogIndex 檢查——ARM 訊息 0 列、EV 10(解鎖)與 EV 28(起飛)0 筆、RCOU C1–C6 全程 1100 µs、CTUN.ThO 最大 0.000,確認從未解鎖;yaw 預設視窗為零個、stick_pulses 是 None、限制句『沒有解鎖/起飛證據,請用 --t0/--t1 指定』保留、結束碼 0;corpus 的明確區間照算,視窗來源標『手動區間(未驗證在空中)』,window_note 說『這份 log 沒有空中區間』,桿脈衝 n_events 0、airborne_windows 空。這些指定區間的數字是機械地算出來的(RC 全為 0:外環增益 1024 1/s、k 723 之類是假數字,串級比對標不適用),不當結論用。",
+    "串級模型在 hexa 上的檢查(只是線索,不是驗證):log 124 飛行 2 預設視窗的偏航權限 k = 414 deg/s²(回歸 350、相關 0.76;跨譜 478、相干 0.91)→ 模型預測 ω_r = 0.24 × rad(414) = 1.74 1/s,桿脈衝量到的 2.18 1/s 扣掉文件記載的約 +10% 偏差約 1.98,差 −12%,同量級,所以模型『說得通』;124 飛行 1 與 121 各視窗的 k 回歸相關只有 0.35 與 0.34–0.43(沒有激勵),串級比對標『不適用』。一次飛行、兩次脈衝,不能當驗證,所以整份標初步。",
+    "compare:8 個 case 的 compare_self / compare_self_rate 都多頂層 vehicle(before 與 after 都是 copter、hexa X、thr_msg CTUN、same_kind true)與 Markdown 的『機型:多旋翼 hexa X』行;與 Stage 7 的輸出逐項比對(程式化,8 個 case × 2 個檔):compare.json 除了頂層 vehicle 一個鍵完全相同,compare.md 除了新增的機型行完全相同,所有數字都沒動;地面 log 的 rows 為空。",
+    "未驗證與限制:沒有真實的多旋翼 yaw 階躍 / doublet,只有 124 飛行 2 偶然的 2 次空中桿脈衝;只有 hexa X 一種機體(12S、預設增益、全 LOITER、VIO 輔助);串級模型在多旋翼上的有效性未驗證(CAPS 的 yaw 標 prelim);油門修剪與落地尾段規則是啟發式、只在 log 124 / 121 量過;PULSE_MIN_R2 = 0.5、MIN_BAND_FRAC = 0.35、COVERAGE_WARN_S = 3 s 都是報告提示值,沒有文獻依據。"
+   ],
+   "cases": {
+    "copter117": {
+     "compare_self/compare.json": "64e2efb0a910e0d37afaa6fbe93b3e2a775b8a06e5a3a934d2a048e4206a4966",
+     "compare_self/compare.md": "cd28906cd2f43b3b7baaa0ec9a023498b3fcbd6058e4b9ef4c01d0e7a5bacd40",
+     "compare_self_rate/compare.json": "64e2efb0a910e0d37afaa6fbe93b3e2a775b8a06e5a3a934d2a048e4206a4966",
+     "compare_self_rate/compare.md": "cd28906cd2f43b3b7baaa0ec9a023498b3fcbd6058e4b9ef4c01d0e7a5bacd40",
+     "yaw/yaw.json": "c14429fd8ae97223331e6359bfd773f7f53aad61a301fa01d0d75c949c93fbc8",
+     "yaw/yaw.md": "5e73fffcf556c30de87d0c65692b6067c3106ea86e98d534ba13fed7200dab9c",
+     "yaw_window/yaw.json": "c848da14f47fa09d3fe4eb9581ed89a2b92fdc19f7bb29355f996f3438e6e2cb",
+     "yaw_window/yaw.md": "7a0b1f0d805a97d02cdc4b35b987035431e4ee28a89606b4cfa64d2c34f151bc"
+    },
+    "copter118": {
+     "compare_self/compare.json": "08d0f83e4d0abb5264ecaf0abb6ec079e6c90a5a46cfe6310e25914d59825b0e",
+     "compare_self/compare.md": "cd69e1c7d3dc887c5ca48e15b01a55f3f457ea59da2d6434c5b5f56b9d06e297",
+     "compare_self_rate/compare.json": "08d0f83e4d0abb5264ecaf0abb6ec079e6c90a5a46cfe6310e25914d59825b0e",
+     "compare_self_rate/compare.md": "cd69e1c7d3dc887c5ca48e15b01a55f3f457ea59da2d6434c5b5f56b9d06e297",
+     "yaw/yaw.json": "948cecb2e8f5eca4c59a7b2bd78293e44eafa90c3036ac948d4c07e6e186b994",
+     "yaw/yaw.md": "175d04f9ae58f1ed63e3312119f3c19fc610850c214b11c729c36676f06f38cd",
+     "yaw_window/yaw.json": "47cf1196840b596b20788792c0b1803f06cdc61a66b816890fca900fbf30add9",
+     "yaw_window/yaw.md": "f65d3ebb7509bb1d80df186ac6c669e2ad14c753c81495314a652a9996b62940"
+    },
+    "copter119": {
+     "compare_self/compare.json": "15e5aea38c7aae833788e2bf62ecaef077fd5c7c6bfb427133d6da1206039870",
+     "compare_self/compare.md": "9038a6ce1e65095aca77d4affae236ab185c74a755f59b06e72f2dd517d608ae",
+     "compare_self_rate/compare.json": "15e5aea38c7aae833788e2bf62ecaef077fd5c7c6bfb427133d6da1206039870",
+     "compare_self_rate/compare.md": "9038a6ce1e65095aca77d4affae236ab185c74a755f59b06e72f2dd517d608ae",
+     "yaw/yaw.json": "1a571ea5c0e689c89cf752fd8b3cd2f318237bb4895998255c8053d8db9fe9b0",
+     "yaw/yaw.md": "5e4981d01c1ac248a3b16708866c1c7f5a7ea9358c7d2f22f463f530faadc73a",
+     "yaw_window/yaw.json": "d509de2a745a33fa8d3c990a94cfaa9bf8a83ac6437ec63f8fa2ce3988a7d8b2",
+     "yaw_window/yaw.md": "2a28bf342c2a32938fd9c0c6350ebf03553b915bf8a6a91b32bc0046e7764dbb"
+    },
+    "copter120": {
+     "compare_self/compare.json": "3c4d5fd6d8527845e46f70b394ab64de9f08fb792e07135b94d14b8e197a464e",
+     "compare_self/compare.md": "0e67910efd37ba4e95c7c42dcbfc9f7b04de060b30d6374a473ca17f097c6974",
+     "compare_self_rate/compare.json": "3c4d5fd6d8527845e46f70b394ab64de9f08fb792e07135b94d14b8e197a464e",
+     "compare_self_rate/compare.md": "0e67910efd37ba4e95c7c42dcbfc9f7b04de060b30d6374a473ca17f097c6974",
+     "yaw/yaw.json": "ab9633d082f4330ad6080ecf9a1c66a211eee911985cdd36632b431e2608baf6",
+     "yaw/yaw.md": "69c6db0d21e359a10fd22f6caacc7cd38d93ff9620ade2355fb7d61a2dbd51b9",
+     "yaw_window/yaw.json": "304e646f86527bca5ba66108a164ba43bab69f28d4d7dd431944f0de0a08fce0",
+     "yaw_window/yaw.md": "595fa3c36c3fdb2388a38bdefbe2df570c6d6f5f55d1442fc170087e88d07004"
+    },
+    "copter121": {
+     "compare_self/compare.json": "ee473c9f72f53175984dfd3d0354468aac74dd29efe6ba77ede5e020ef38ad93",
+     "compare_self/compare.md": "c0de3a958c121ec361c8006b739983616f86a642d11231a0a6bae8931c23ce59",
+     "compare_self_rate/compare.json": "bd88bfab2c5ad1c386ff50acebf8515e5980d50a5e5bad69c42db52369340ffb",
+     "compare_self_rate/compare.md": "3a18b62dbcc47f6fe7e3ae2941a710da19b0981cafece42b676ca88fbfce9f24",
+     "yaw/yaw.json": "1b2118589e9ae30fc9864d118110df55f2162c33437aea358dbe76d26e20a5ea",
+     "yaw/yaw.md": "462bc70f28f44e34ed72e37838a618e83a561a1ce2a1d6f7c5c3fa3aee07af0b",
+     "yaw_window/yaw.json": "4b36f93ab20f8de1557a750805eb01520044f704110d4e45111b268bd7989347",
+     "yaw_window/yaw.md": "148c30e328864e978bfe17200761ec28180548334e62e7888b6cbb6b2b953158"
+    },
+    "copter122": {
+     "compare_self/compare.json": "811be89cc71ed3292bc575d5cd2d4df0cbea03fa346fdc8303b5fbf372294a09",
+     "compare_self/compare.md": "ab239096dabb9247b8192e9020e186c695802eca654fb150f3bc1a56fb9a12b8",
+     "compare_self_rate/compare.json": "811be89cc71ed3292bc575d5cd2d4df0cbea03fa346fdc8303b5fbf372294a09",
+     "compare_self_rate/compare.md": "ab239096dabb9247b8192e9020e186c695802eca654fb150f3bc1a56fb9a12b8",
+     "yaw/yaw.json": "5eaba007fbfab8af14a1e130e2e9ff3d694a45cd82abebb002fd672e67f8695d",
+     "yaw/yaw.md": "236457fa0887473b7a4d3aa0e8364f497fafa92fb1efd87980bef94ca844202a",
+     "yaw_window/yaw.json": "f7e461eb6f9439a97689805ce938f747bf6f78241e7a186109169a6323a8c715",
+     "yaw_window/yaw.md": "9e43ea9d74d696a79343ad432de08514cf0203500ea985f02e5f6f31a8f44d45"
+    },
+    "copter123": {
+     "compare_self/compare.json": "1c45ab22fbe6e55db0f4c2073172bf3bae5b2abecfc4f2566278c000f20cc415",
+     "compare_self/compare.md": "45596e6b0fc759f46e616582f6f880787c9f1f45615835a5abd1601c3bd8230d",
+     "compare_self_rate/compare.json": "1c45ab22fbe6e55db0f4c2073172bf3bae5b2abecfc4f2566278c000f20cc415",
+     "compare_self_rate/compare.md": "45596e6b0fc759f46e616582f6f880787c9f1f45615835a5abd1601c3bd8230d",
+     "yaw/yaw.json": "b4b68d0dbfab945722d12a6affac94002eb78993b53fa5580021160449881aa9",
+     "yaw/yaw.md": "4f057f049a8c2e65c21018e21a173f4de8aad58c63e348a9730f0ced335ba84a",
+     "yaw_window/yaw.json": "bef7e99efe8901403bd4e97e0dc96aeebbc0800079cae5891d6c72d1f2aca5d2",
+     "yaw_window/yaw.md": "3d95bb275044eb814ba2f5b923f86954928e45a67d54a3173bf7b6a5155ce28b"
+    },
+    "copter124": {
+     "compare_self/compare.json": "7c3219c1af01d54f4e261105e5d0c95896cc794bf4cdc28d424ed9aa48790040",
+     "compare_self/compare.md": "d87e0c1ea0a6d29d47269f06438ac1d4822f52e72194e207afd651beff142c4a",
+     "compare_self_rate/compare.json": "7c3219c1af01d54f4e261105e5d0c95896cc794bf4cdc28d424ed9aa48790040",
+     "compare_self_rate/compare.md": "d87e0c1ea0a6d29d47269f06438ac1d4822f52e72194e207afd651beff142c4a",
+     "yaw/yaw.json": "495800d528890d7af93b4907092ecaba035e98cbf8345981a58f05b7e35ec66e",
+     "yaw/yaw.md": "ab9d894abf77f2922c5054cad0e4c878c3a71e99d7ecfa8ac6f2f938430b6a65",
+     "yaw_window/yaw.json": "f78e20d71389a09c7c1f38c7ee4e17857a9b319598cbfafa0f0f3563b1f870e8",
+     "yaw_window/yaw.md": "620ab51a28982a7bce24659bcae06b27aa7d4e225253c219f5f8f944a5f08005"
+    }
+   }
+  }
+ },
+ "active_superseded": [
+  "S4-COPTER-VEHICLE",
+  "S7-COPTER-RATE-BALANCE",
+  "S8-COPTER-YAW-COMPARE"
+ ]
+}

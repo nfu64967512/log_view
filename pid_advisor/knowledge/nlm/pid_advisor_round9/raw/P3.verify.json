@@ -1,0 +1,144 @@
+{
+ "stats": {
+  "quotes_counted": 7,
+  "pass": 7,
+  "fail": 0,
+  "short": 3,
+  "attribution_mismatch": 0
+ },
+ "quote_checks": [
+  {
+   "i": 0,
+   "quote": "In Plane 4.6 and earlier these parameters were named Q_P_ACCZ_I and Q_P_ACCZ_P and were scaled 10x larger:",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1,
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 1,
+   "quote": "Set these parameters on ground and preferably disarm (A confident pilot could set them in flight with GCS):",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 2,
+   "quote": "* Q_P_D_ACC_I to 0.2 x Q_M_THST_HOVER",
+   "level": "short",
+   "alnum": 23
+  },
+  {
+   "i": 3,
+   "quote": "* Q_P_D_ACC_P to 0.1 x Q_M_THST_HOVER",
+   "level": "short",
+   "alnum": 23
+  },
+  {
+   "i": 4,
+   "quote": "If the QuadPlane in QHOVER starts to move up and down, the vertical position and velocity controllers may need to be reduced by 50%. These values are: Q_P_D_POS_P and Q_P_D_VEL_P.",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    1,
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 5,
+   "quote": "These values should never be increased but for very powerful QuadPlane VTOL motors you may get better response by reducing both by 50% (i.e P to 0.5, I to 1.0).",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 6,
+   "quote": "下調 50% 至 P=0.5、I=1.0",
+   "level": "short",
+   "alnum": 8
+  },
+  {
+   "i": 7,
+   "quote": "the Hover throttle value is only “learned” when the attitude is not being commanded by the pilot, or autopilot (ie QLOITER,etc.), to exceed 5 degrees from neutral for two seconds.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    3,
+    4
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 8,
+   "quote": "Ensure the aircraft has spent at least 30 seconds in hover to let the hover throttle parameter converge to the correct value.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    3,
+    4
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 9,
+   "quote": "If the Q_M_THST_HOVER learned should be ~0.3-0.6. Higher values indicate that insufficient thrust is available, either due to motor system design, obstructed prop air flow by the fuselage or wings, or excessive yaw bias (see next section)",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    1,
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "attribution": "ok"
+  }
+ ]
+}

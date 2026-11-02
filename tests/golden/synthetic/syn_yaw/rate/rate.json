@@ -1,0 +1,260 @@
+{
+ "file": "syn_yaw.BIN",
+ "sha256": "efa95f64f7b722e4f541c7fe7bc9d3aa5ac73373a4ac7272759ae5b618cdc9e4",
+ "firmware": "ArduPlane V4.6.3 (3fc7011a)",
+ "firmware_verified": false,
+ "definitions": "docs/pid_advisor.md §9",
+ "params": {
+  "min_target_rms_dps": 3.0,
+  "step_min_jump_dps": 20.0,
+  "max_lag_s": 0.5
+ },
+ "windows": [
+  {
+   "label": "QHOVER",
+   "t0": 15.0,
+   "t1": 90.0,
+   "duration_s": 75.0,
+   "sampling": {
+    "n": 15001,
+    "dt_median_s": 0.004999999999999005,
+    "rate_hz": 200.0000000000398,
+    "dt_p99_s": 0.005000000000009663,
+    "gaps": 0,
+    "non_monotonic": 0
+   },
+   "conditions": {
+    "qtun_tho_mean": 0.4000000059604645,
+    "qtun_thh_mean": 0.3799999952316284,
+    "alt_median_m": 2.625,
+    "alt_max_m": 4.5,
+    "alt_range_m": 3.5,
+    "roll_target_rms_dps": 0.0,
+    "roll_target_main_hz": null,
+    "pitch_target_rms_dps": 0.0,
+    "pitch_target_main_hz": null,
+    "yaw_target_rms_dps": 28.713945760583556,
+    "yaw_target_main_hz": 0.22665155656294092
+   },
+   "attitude": null,
+   "axes": {
+    "roll": {
+     "fields": [
+      "RATE.RDes",
+      "RATE.R",
+      "RATE.ROut"
+     ],
+     "units": "deg/s（RATE 的 FMTU；874611a 原始碼 AC_AttitudeControl_Logging.cpp:33-47 以 RAD_TO_DEG 換算）",
+     "tracking": {
+      "n": 15001,
+      "rmse": 0.0,
+      "mae": 0.0,
+      "peak_abs_err": 0.0,
+      "bias": 0.0,
+      "target_rms": 0.0,
+      "actual_rms": 0.0,
+      "corr": null,
+      "rel_rmse": null
+     },
+     "lag": {
+      "lag_s": null,
+      "reason": "目標 RMS < 3.0 deg/s，延遲估計不穩定，不報"
+     },
+     "steps": "不適用（沒有偵測到乾淨階躍：連續操控不硬當 step response）",
+     "output": {
+      "field": "RATE.ROut",
+      "mean": 0.0,
+      "abs_percentiles": {
+       "p50": 0.0,
+       "p95": 0.0,
+       "p99": 0.0
+      },
+      "note": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。"
+     },
+     "bands": {
+      "edges_hz": [
+       0.05,
+       1.0,
+       3.0,
+       10.0,
+       30.0,
+       100.0
+      ],
+      "unit": "deg/s（Welch 功率譜在帶內積分的 RMS；只到取樣率一半，不是完整陀螺頻譜）",
+      "actual": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "target": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "error": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "pid": null
+    },
+    "pitch": {
+     "fields": [
+      "RATE.PDes",
+      "RATE.P",
+      "RATE.POut"
+     ],
+     "units": "deg/s（RATE 的 FMTU；874611a 原始碼 AC_AttitudeControl_Logging.cpp:33-47 以 RAD_TO_DEG 換算）",
+     "tracking": {
+      "n": 15001,
+      "rmse": 0.0,
+      "mae": 0.0,
+      "peak_abs_err": 0.0,
+      "bias": 0.0,
+      "target_rms": 0.0,
+      "actual_rms": 0.0,
+      "corr": null,
+      "rel_rmse": null
+     },
+     "lag": {
+      "lag_s": null,
+      "reason": "目標 RMS < 3.0 deg/s，延遲估計不穩定，不報"
+     },
+     "steps": "不適用（沒有偵測到乾淨階躍：連續操控不硬當 step response）",
+     "output": {
+      "field": "RATE.POut",
+      "mean": 0.0,
+      "abs_percentiles": {
+       "p50": 0.0,
+       "p95": 0.0,
+       "p99": 0.0
+      },
+      "note": null
+     },
+     "bands": {
+      "edges_hz": [
+       0.05,
+       1.0,
+       3.0,
+       10.0,
+       30.0,
+       100.0
+      ],
+      "unit": "deg/s（Welch 功率譜在帶內積分的 RMS；只到取樣率一半，不是完整陀螺頻譜）",
+      "actual": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "target": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "error": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "pid": null
+    },
+    "yaw": {
+     "fields": [
+      "RATE.YDes",
+      "RATE.Y",
+      "RATE.YOut"
+     ],
+     "units": "deg/s（RATE 的 FMTU；874611a 原始碼 AC_AttitudeControl_Logging.cpp:33-47 以 RAD_TO_DEG 換算）",
+     "tracking": {
+      "n": 15001,
+      "rmse": 28.22540610272886,
+      "mae": 21.556312944749834,
+      "peak_abs_err": 90.71803665161133,
+      "bias": -2.551857921565541,
+      "target_rms": 28.713945760583556,
+      "actual_rms": 9.33006769980142,
+      "corr": 0.21540667078367914,
+      "rel_rmse": 0.9829859796376252
+     },
+     "lag": {
+      "lag_s": 0.4999999999999005,
+      "corr_at_lag": 0.7496089362470291,
+      "dt_s": 0.004999999999999005,
+      "chunks_used": 1,
+      "max_lag_s": 0.5,
+      "at_search_edge": true,
+      "reliable": false,
+      "min_corr_for_reliable": 0.3,
+      "method": "連續段線性內插到固定間隔、去平均、正規化互相關取峰值；正值＝實際落後目標",
+      "target_main_hz": 0.2197265625,
+      "quarter_period_s": 1.1377777777777778,
+      "near_quarter_period": false
+     },
+     "steps": "不適用（沒有偵測到乾淨階躍：連續操控不硬當 step response）",
+     "output": {
+      "field": "RATE.YOut",
+      "mean": -0.09851118956328538,
+      "abs_percentiles": {
+       "p50": 0.09938382357358932,
+       "p95": 0.2409878373146057,
+       "p99": 0.34532225131988525
+      },
+      "note": null
+     },
+     "bands": {
+      "edges_hz": [
+       0.05,
+       1.0,
+       3.0,
+       10.0,
+       30.0,
+       100.0
+      ],
+      "unit": "deg/s（Welch 功率譜在帶內積分的 RMS；只到取樣率一半，不是完整陀螺頻譜）",
+      "actual": [
+       7.205791849058228,
+       0.41330904803295904,
+       0.08997494111075517,
+       0.017279851358391652,
+       0.003923268439984395
+      ],
+      "target": [
+       21.79718202891527,
+       0.6651901707265754,
+       0.1459651126613641,
+       0.024569154531363973,
+       0.005654460485801979
+      ],
+      "error": [
+       21.69672593386348,
+       0.7630824444011711,
+       0.16815729113272995,
+       0.03003996399377556,
+       0.006905529588102579
+      ]
+     },
+     "pid": null
+    }
+   }
+  }
+ ],
+ "segment_limitations": [
+  "沒有 BAT：無法看壓降（也就無法判斷推力的電壓補償是否起作用）",
+  "沒有 XKF4：無法看 EKF 創新值檢驗比"
+ ],
+ "unchanged_after_read": true
+}

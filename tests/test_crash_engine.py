@@ -1136,6 +1136,35 @@ def test_124_report_wording_and_timeline():
 
 
 
+def test_collapse_repeated_messages():
+    """週期性重複的 STATUSTEXT 合併成一筆(重複 N 次,至 t);跨因果標籤、間隔過久、非訊息類都不合併。"""
+    from core.crash.engine import TimelineEvent, collapse_repeats
+    E = TimelineEvent
+    evs = [E(10.0, "msg", "VIO invalid: a", "precursor"), E(11.0, "msg", "VIO invalid: b", "precursor"),
+           E(12.0, "msg", "VIO invalid: a", "precursor"), E(13.0, "err", "GPS:Glitch (2)", "precursor"),
+           E(14.0, "msg", "VIO invalid: a", "precursor"), E(15.0, "msg", "VIO invalid: b", "precursor"),
+           E(16.0, "msg", "VIO invalid: a", "consequence"), E(17.0, "msg", "VIO invalid: a", "consequence"),
+           E(100.0, "msg", "VIO invalid: a", "precursor"), E(101.0, "msg", "VIO invalid: a", "precursor"),
+           E(102.0, "msg", "VIO invalid: a", "precursor"),
+           E(20.0, "ev", "EKF_YAW_RESET", "precursor"), E(21.0, "ev", "EKF_YAW_RESET", "precursor"),
+           E(22.0, "ev", "EKF_YAW_RESET", "precursor")]
+    evs.sort(key=lambda e: e.t)
+    out = collapse_repeats(evs)
+    a_pre = [e for e in out if e.label.startswith("VIO invalid: a") and e.tag == "precursor"]
+    assert [e.t for e in a_pre] == [10.0, 100.0], [e.t for e in a_pre]       # 間隔 > 30 s 另起一串
+    assert a_pre[0].repeat == 3 and a_pre[0].t_last == 14.0 and "重複 3 次,至 14.0 s" in a_pre[0].label
+    assert a_pre[1].repeat == 3 and a_pre[1].t_last == 102.0
+    b = [e for e in out if e.label.startswith("VIO invalid: b")]
+    assert len(b) == 2 and all(e.repeat == 1 for e in b)                      # 只出現 2 次:不合併
+    a_con = [e for e in out if e.label.startswith("VIO invalid: a") and e.tag == "consequence"]
+    assert len(a_con) == 2 and all(e.repeat == 1 for e in a_con)              # 後果不併進先兆,自己也不到 3 次
+    assert len([e for e in out if e.category == "ev"]) == 3                   # 事件類每筆都保留
+    assert len([e for e in out if e.category == "err"]) == 1
+    d = out[0].to_dict()
+    assert d["repeat"] == 3 and d["t_last"] == 14.0
+    print("  重複訊息合併:同串 ≥3 次合併、間隔 >30 s 另起、跨因果標籤 / 非訊息類不合併")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0

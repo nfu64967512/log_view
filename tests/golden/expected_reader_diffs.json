@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "doc": "共用讀取器(LogIndex 轉接器)相對舊 DataFlashLog 的『讀取層』已宣告差異,給 tests/tools/reader_parity.py 的 compare_readers 用(管線層的差異在 EXPECTED_DIFFS.json)。只有兩條規則,其餘一律是缺陷:每項 {message, field, kind, reason}。",
+ "expected_reader_diffs": [
+  {
+   "message": "*",
+   "field": "格式字元為 c / C / e / E / L 的欄位",
+   "kind": "scale_division",
+   "reason": "舊讀取器是 int * 0.01(L 是 int * 1e-7);共用讀取器與 pymavlink 的 DFMessage.__getattr__ 一致:int / 100.0(L 是 int / 1e7)。新值必須恰等於『用原始整數重算的除法結果』,且與舊值最多差 1 ulp;Hero 有 33 個欄位的少數列因此差 1 ulp,但七個子命令的輸出位元相同(Hero 0 個差異、logs 117~123 0 個浮點差異;log 124 只有 segments.json $.segments[28].detail.max_ratio 1.1300000000000001 → 1.13,即 E-SCALE-124)。"
+  },
+  {
+   "message": "*",
+   "field": "census 的 n(inventory)",
+   "kind": "census_truncated_tail",
+   "reason": "檔尾被截斷(SD 卡 log)時,舊讀取器的 n 含不完整的最後一筆,與 read() 的列數不一致;新的 n = 可讀筆數(舊 n - 1),並另附 raw_count(= 舊 n)與 truncated_tail: true。只有被截斷的那個訊息有這兩個鍵,Hero(檔尾完整)位元不變。對應 EXPECTED_DIFFS.json 的 E-TRUNC-N。"
+  }
+ ]
+}

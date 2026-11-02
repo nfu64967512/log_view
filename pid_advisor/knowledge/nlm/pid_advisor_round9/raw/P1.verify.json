@@ -1,0 +1,397 @@
+{
+ "stats": {
+  "quotes_counted": 22,
+  "pass": 21,
+  "fail": 1,
+  "short": 10,
+  "attribution_mismatch": 0
+ },
+ "quote_checks": [
+  {
+   "i": 0,
+   "quote": "Step 1: Battery and expo settings",
+   "level": "short",
+   "alnum": 27
+  },
+  {
+   "i": 1,
+   "quote": "Step 2: Motors setup",
+   "level": "short",
+   "alnum": 16
+  },
+  {
+   "i": 2,
+   "quote": "Step 3: PID Controller Initial Setup",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 3,
+   "quote": "Step 4: Pilot's preparation for first flight",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 4,
+   "quote": "Step 5: First Flight",
+   "level": "short",
+   "alnum": 16
+  },
+  {
+   "i": 5,
+   "quote": "Step 6: Initial aircraft tune",
+   "level": "short",
+   "alnum": 24
+  },
+  {
+   "i": 6,
+   "quote": "Step 7: Test QHOVER",
+   "level": "short",
+   "alnum": 15
+  },
+  {
+   "i": 7,
+   "quote": "Step 8: Yaw Bias",
+   "level": "short",
+   "alnum": 12
+  },
+  {
+   "i": 8,
+   "quote": "Step 9: Notch Filtering",
+   "level": "short",
+   "alnum": 19
+  },
+  {
+   "i": 9,
+   "quote": "Step 10: Manual tuning of Roll and Pitch",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 10,
+   "quote": "Step 11: Evaluating the aircraft tune",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 11,
+   "quote": "Step 12: Autotuning",
+   "level": "short",
+   "alnum": 16
+  },
+  {
+   "i": 12,
+   "quote": "Step 13: Setting the input shaping parameters",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 13,
+   "quote": "The initial tune of the aircraft should be done in the aircraft's most agile configuration. This generally means that the aircraft will be at its minimum take off weight with fully charged batteries.",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    13
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 14,
+   "quote": "Before starting the manual tune you should go back and check you have fully completed the steps above, and ensure you have a good notch filter setup to remove noise from the gyros.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    7
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 15,
+   "quote": "The pilot should not take off in QHOVER until the altitude controller has been tested in flight. This should be done by taking off in QSTABILIZE and switching to QHOVER.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    14
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 16,
+   "quote": "After your have QHOVER flying without oscillations the next step is to get get a good notch filter setup to reduce noise to the VTOL PID controllers.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    6
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 17,
+   "quote": "You need to evaluate the aircraft's tune to see if the previous steps have resulted in a tune which is good enough for a transition flight or for autotuning.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    8
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 18,
+   "quote": "If the aircraft appears stable enough to attempt autotuning and you have sufficient battery to last through an autotuning session then you can autotune using one of two methods",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    9
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 19,
+   "quote": "All flights after a significant tuning change should be done in QSTABILIZE. QSTABIILIZE provides the pilot with significantly more control over the aircraft in the event that the attitude controllers are unstable.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    14
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 20,
+   "quote": "The pilot should not take off in QHOVER until the altitude controller has been tested in flight. This should be done by taking off in QSTABILIZE and switching to QHOVER.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    14
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 21,
+   "quote": "Arm and takeoff in QLOITER mode and climb to a height of about 3m",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    15
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 22,
+   "quote": "While you may be tempted to jump straight to autotuning, this is not recommended. Most QuadPlanes need some manual tuning of roll and pitch before they can handle an autotune.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    7
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 23,
+   "quote": "In step 10, using the QuickTune LUA script is preferable to manual TX tuning, or using the AUTOTUNE mode.",
+   "level": "verbatim",
+   "matched_source": [
+    "b6b92e57 Tips for Improving QuadPlane Safe Operation — Plane document"
+   ],
+   "cited_numbers": [
+    16
+   ],
+   "cited_source": [
+    "b6b92e57 Tips for Improving QuadPlane Safe Operation — Plane document"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 24,
+   "quote": "You may run QUICKTUNE without this step to obtain initial fine tune, see Manual tuning of Roll and Pitch if the vehicle can't do an initial hover stably.",
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    17
+   ],
+   "cited_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 25,
+   "quote": "You need to evaluate the aircraft's tune to see if the previous steps have resulted in a tune which is good enough for a transition flight or for autotuning.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    8
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 26,
+   "quote": "Be sure to autocal the airspeed sensor in the first Fixed Wing flight and follow the Fixed Wing Tuning and subsequent tuning pages' instructions.",
+   "level": "verbatim",
+   "matched_source": [
+    "b6b92e57 Tips for Improving QuadPlane Safe Operation — Plane document"
+   ],
+   "cited_numbers": [
+    16
+   ],
+   "cited_source": [
+    "b6b92e57 Tips for Improving QuadPlane Safe Operation — Plane document"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 27,
+   "quote": "For normal Quadplanes follow Tuning Process Instructions for detailed tuning steps",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    18
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 28,
+   "quote": "Normally, it's best to start by tuning the Rate Roll/Pitch P in QSTABILIZE mode then move onto tuning altitude hold in QHOVER mode, then QLOITER (which often needs no tuning) and finally the waypoint navigation performance in Auto mode.",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    19
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 29,
+   "quote": "Filter tuning",
+   "level": "short",
+   "alnum": 12
+  },
+  {
+   "i": 30,
+   "quote": "若先優化濾波，D 項將獲得最佳調參成果",
+   "level": "short",
+   "alnum": 1
+  },
+  {
+   "i": 31,
+   "quote": "An optimum tune will be obtained on the D terms, below, if the filtering has been optimized first.",
+   "level": "near",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    20
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok",
+   "shingle_frac": 0.929
+  }
+ ]
+}

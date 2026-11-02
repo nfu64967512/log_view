@@ -1,0 +1,61 @@
+{
+ "min_alnum": 20,
+ "rows": [
+  {
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "alnum": 43,
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "alnum": 43,
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "QuadPlane VTOL Tuning Overview — Plane documentation",
+   "alnum": 45,
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ]
+  },
+  {
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "alnum": 43,
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  },
+  {
+   "quote": "VTOL QUICKTUNE — Plane documentation",
+   "alnum": 31,
+   "level": "verbatim",
+   "matched_source": [
+    "6853b8e6 VTOL QUICKTUNE — Plane documentation - ArduPilot"
+   ]
+  },
+  {
+   "quote": "Tailsitter VTOL Tuning — Plane documentation",
+   "alnum": 38,
+   "level": "verbatim",
+   "matched_source": [
+    "2ee5f32b Tailsitter VTOL Tuning — Plane documentation - ArduPilot"
+   ]
+  },
+  {
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "alnum": 43,
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ]
+  }
+ ]
+}

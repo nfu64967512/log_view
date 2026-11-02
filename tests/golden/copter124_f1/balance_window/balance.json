@@ -1,0 +1,73 @@
+{
+ "file": "output\\00000124.BIN",
+ "sha256": "23817f07b8dfe28e359d31efa581af415b6d055b4bc6d2557441b41eaca012f9",
+ "firmware": "ArduCopter V4.6.1 (57591cb8)",
+ "firmware_verified": false,
+ "geometry_source": "874611a libraries/AP_Motors/AP_MotorsMatrix.cpp:592-602",
+ "channel_source": "874611a libraries/SRV_Channel/SRV_Channel.h:82-129（33–40＝Motor1–8、82–85＝Motor9–12）",
+ "windows": [
+  {
+   "t0": 340.0,
+   "t1": 600.0,
+   "duration_s": 260.0,
+   "motors": {
+    "1": {
+     "channel": 1,
+     "mean_us": 1450.5805952841129,
+     "std_us": 58.988267903412684,
+     "min_us": 1100.0,
+     "max_us": 1525.0
+    },
+    "2": {
+     "channel": 2,
+     "mean_us": 1427.8948589099343,
+     "std_us": 54.54064209001956,
+     "min_us": 1100.0,
+     "max_us": 1509.0
+    },
+    "3": {
+     "channel": 3,
+     "mean_us": 1472.857750289911,
+     "std_us": 63.18744441622995,
+     "min_us": 1100.0,
+     "max_us": 1515.0
+    },
+    "4": {
+     "channel": 4,
+     "mean_us": 1402.532663316583,
+     "std_us": 52.6394552564012,
+     "min_us": 1100.0,
+     "max_us": 1525.0
+    }
+   },
+   "label": "指定區間",
+   "terms": {
+    "roll_out_mean": 0.003320267436021617,
+    "pitch_out_mean": 0.03932423624294138,
+    "yaw_out_mean": -0.021945701053795865
+   }
+  }
+ ],
+ "limitations": [
+  "不是 Quad／X（Q_FRAME_CLASS／Q_FRAME_TYPE 不是 1／1）：只給逐顆輸出，不算前後左右與旋向差異"
+ ],
+ "motor_channels": {
+  "1": 1,
+  "2": 2,
+  "3": 3,
+  "4": 4,
+  "5": 5,
+  "6": 6
+ },
+ "frame": {
+  "Q_FRAME_CLASS": null,
+  "Q_FRAME_TYPE": null,
+  "quad_x": false
+ },
+ "segment_limitations": [
+  "沒有 STAT.isFlying：離地／落地只能從高度推估，本版未做",
+  "沒有 QTUN.CRt：懸停判斷沒有用爬升率",
+  "沒有 QTUN.ThO／ThH：懸停判斷沒有用油門，地面怠速可能被當成懸停"
+ ],
+ "unchanged_after_read": true
+}

@@ -1,0 +1,350 @@
+{
+ "file": "output\\00000124.BIN",
+ "sha256": "23817f07b8dfe28e359d31efa581af415b6d055b4bc6d2557441b41eaca012f9",
+ "firmware": "ArduCopter V4.6.1 (57591cb8)",
+ "firmware_verified": false,
+ "vehicle": {
+  "kind": "copter",
+  "label": "多旋翼",
+  "supported": true,
+  "reason": "",
+  "confidence": "high",
+  "evidence": [
+   "VER: ArduCopter V4.6.1",
+   "FRAME_CLASS=2"
+  ],
+  "firmware": {
+   "vehicle": "ArduCopter",
+   "version": "4.6.1",
+   "hash": "57591cb8"
+  },
+  "overridden": false,
+  "prefix": {
+   "att": "ATC_",
+   "mot": "MOT_",
+   "pos": "PSC_",
+   "frame": ""
+  },
+  "pid_msgs": {
+   "roll": "PIDR",
+   "pitch": "PIDP",
+   "yaw": "PIDY",
+   "alt": "PIDA"
+  },
+  "thr_msg": "CTUN",
+  "frame_class": 2,
+  "frame_type": 1,
+  "frame_text": "hexa X",
+  "lift_layout": ""
+ },
+ "params_used": {
+  "ATC_RAT_YAW_P": 0.23999999463558197,
+  "ATC_ANG_YAW_P": 4.5,
+  "ATC_RAT_YAW_I": 0.017999999225139618,
+  "ATC_RAT_YAW_FF": 0.0
+ },
+ "constants": {
+  "dt_s": 0.005,
+  "min_window_s": 15.0,
+  "ring_band_hz": [
+   0.08,
+   1.5
+  ],
+  "min_cycles": 6.0,
+  "min_cycles_pooled": 20.0,
+  "min_band_frac": 0.35,
+  "hover_thr_frac": 0.7,
+  "edge_margin_s": [
+   4.0,
+   2.0
+  ],
+  "pulse_min_dev_us": 80.0,
+  "pulse_min_r2": 0.5,
+  "note": "MIN_*、HOVER_THR_FRAC、EDGE_MARGIN_S、PULSE_* 是報告提示值或找區段用的設定，沒有文獻依據"
+ },
+ "windows": [
+  {
+   "label": "指定區間",
+   "t0": 340.0,
+   "t1": 600.0,
+   "duration_s": 260.0,
+   "trim_note": null,
+   "window_before_trim": [
+    340.0,
+    600.0
+   ],
+   "window_source": "手動區間(未驗證在空中)",
+   "window_note": "指定區間有 8.8 s（3.4%）不在空中區間內；空中區間 348.8–623.7 s、887.2–1264.7 s：yaw 誤差、擺動頻譜與串級模型的統計含地面或起降暫態，不要當成懸停結果（改指定到空中區間內）",
+   "yaw_stick": {
+    "channel": "RCIN.C4",
+    "median_us": 1511.0,
+    "deadzone_us": 20.0,
+    "active_frac": 0.01173076923076923
+   },
+   "error": {
+    "mean_deg": 0.18604999163583932,
+    "std_deg": 3.123919001888906,
+    "ptp_deg": 45.615336744781374,
+    "p1_deg": -1.4356237627323334,
+    "p99_deg": 1.4963545235465703
+   },
+   "heading_target": {
+    "desyaw_std_deg": 2.97019115868151
+   },
+   "ringing": {
+    "f_hz": 0.1708984375,
+    "band_power_frac": 0.4114111160872765,
+    "freq_resolution_hz": 0.05,
+    "period_s": 5.851428571428571,
+    "cycles_in_window": 44.43359375,
+    "error_band_rms_deg": 2.5007428937719554,
+    "single_tone": true,
+    "acf": {
+     "zeta": 0.4036233988896003,
+     "rho_at_period": 0.06254583526666847,
+     "period_from_acf_s": 6.37,
+     "valley": -0.36935622531673706,
+     "valley_lag_s": 1.7850000000000001,
+     "method": "第一個負谷之後的第一個正峰 ρ；ζ = δ/√(4π²+δ²)，δ = −ln ρ（白雜訊激勵的二階系統）",
+     "reliable": true
+    }
+   },
+   "outer_loop": {
+    "effective_gain": {
+     "gain": 2.101944057477387,
+     "band_hz": [
+      0.05,
+      0.3
+     ]
+    },
+    "param_K": 4.5
+   },
+   "quadrature": {
+    "stick_free_frac": 0.9781153846153846,
+    "lag_s": 0.5249999999995225,
+    "corr": 0.3552460427077441,
+    "reliable": true,
+    "quarter_period_s": 1.4628571428571429,
+    "matches_quarter_period": false,
+    "meaning": "matches＝True：YDes→Y 的延遲≈擺動週期 1/4，是外環運動學造成的，不含內迴圈資訊（容許 ±30%，提示用）"
+   },
+   "authority": {
+    "bias_note": "閉迴路估計，合成測試偏低 5–30%；真值可能更高",
+    "regression": {
+     "k_dps2": 8.47105650374612,
+     "corr": 0.12376537921739257
+    },
+    "cross_spectral": {
+     "k_dps2": 18.629653280649432,
+     "f_hz": 0.1708984375,
+     "gain": 17.349493951362202,
+     "phase_deg": -94.71090739359317,
+     "coherence": 0.404527331206404,
+     "phase_ok": true,
+     "note": "k = |Y/YOut|·ω；相位應接近 −90°（積分器）"
+    },
+    "k_used_dps2": 13.550354892197776
+   },
+   "cascade": {
+    "inputs": {
+     "P": 0.23999999463558197,
+     "K_effective": 2.101944057477387,
+     "K_source": "實測 err→YDes",
+     "k_dps2": 13.550354892197776
+    },
+    "omega_r_1ps": 0.05675959257514161,
+    "wn_rad_s": 0.34540626560350135,
+    "fn_hz": 0.05497311454570934,
+    "zeta": 0.08216352485090277,
+    "inner_over_outer": 0.027003379263699667,
+    "observed_fn_hz": 0.1708984375,
+    "observed_zeta_acf": 0.4036233988896003,
+    "fn_ratio_model_over_observed": 0.32167125311317923,
+    "zeta_ratio_model_over_observed": 0.20356482076346685,
+    "consistent": false,
+    "criterion": "頻率差 ≤ 30% 且阻尼差在 2 倍內（提示用）；「說得通」只代表這個簡單模型沒被推翻，不代表原因已證實",
+    "sensitivity": {
+     "rows": [
+      {
+       "P_scale": 1.0,
+       "K_scale": 1.0,
+       "P": 0.23999999463558197,
+       "K": 2.101944057477387,
+       "fn_hz": 0.05497311454570934,
+       "zeta": 0.08216352485090277
+      },
+      {
+       "P_scale": 1.5,
+       "K_scale": 1.0,
+       "P": 0.35999999195337296,
+       "K": 2.101944057477387,
+       "fn_hz": 0.06732804010427988,
+       "zeta": 0.10062935567659854
+      },
+      {
+       "P_scale": 2.0,
+       "K_scale": 1.0,
+       "P": 0.47999998927116394,
+       "K": 2.101944057477387,
+       "fn_hz": 0.07774372415643183,
+       "zeta": 0.11619677117652552
+      },
+      {
+       "P_scale": 3.0,
+       "K_scale": 1.0,
+       "P": 0.7199999839067459,
+       "K": 2.101944057477387,
+       "fn_hz": 0.09521622744347226,
+       "zeta": 0.14231139957071165
+      },
+      {
+       "P_scale": 1.0,
+       "K_scale": 0.6666666666666666,
+       "P": 0.23999999463558197,
+       "K": 1.4012960383182578,
+       "fn_hz": 0.04488536006951992,
+       "zeta": 0.10062935567659854
+      },
+      {
+       "P_scale": 1.5,
+       "K_scale": 0.6666666666666666,
+       "P": 0.35999999195337296,
+       "K": 1.4012960383182578,
+       "fn_hz": 0.05497311454570934,
+       "zeta": 0.12324528727635416
+      },
+      {
+       "P_scale": 2.0,
+       "K_scale": 0.6666666666666666,
+       "P": 0.47999998927116394,
+       "K": 1.4012960383182578,
+       "fn_hz": 0.06347748496231484,
+       "zeta": 0.14231139957071168
+      },
+      {
+       "P_scale": 3.0,
+       "K_scale": 0.6666666666666666,
+       "P": 0.7199999839067459,
+       "K": 1.4012960383182578,
+       "fn_hz": 0.07774372415643181,
+       "zeta": 0.1742951567647883
+      },
+      {
+       "P_scale": 1.0,
+       "K_scale": 0.5,
+       "P": 0.23999999463558197,
+       "K": 1.0509720287386934,
+       "fn_hz": 0.03887186207821591,
+       "zeta": 0.11619677117652552
+      },
+      {
+       "P_scale": 1.5,
+       "K_scale": 0.5,
+       "P": 0.35999999195337296,
+       "K": 1.0509720287386934,
+       "fn_hz": 0.04760811372173613,
+       "zeta": 0.14231139957071165
+      },
+      {
+       "P_scale": 2.0,
+       "K_scale": 0.5,
+       "P": 0.47999998927116394,
+       "K": 1.0509720287386934,
+       "fn_hz": 0.05497311454570934,
+       "zeta": 0.16432704970180553
+      },
+      {
+       "P_scale": 3.0,
+       "K_scale": 0.5,
+       "P": 0.7199999839067459,
+       "K": 1.0509720287386934,
+       "fn_hz": 0.06732804010427988,
+       "zeta": 0.2012587113531971
+      }
+     ],
+     "note": "這是模型敏感度，不是建議值：k 只估到約 ±30%，且模型沒有馬達／ESC 遲滯、輸出飽和與雜訊放大"
+    },
+    "preliminary": true
+   },
+   "altitude": {
+    "median_m": 44.018070220947266,
+    "p90_m": 44.072061920166014,
+    "min_m": -0.0029087308794260025,
+    "max_m": 44.14657211303711,
+    "range_m": 44.149480843916535,
+    "frac_above_split": 0.9482145617560674,
+    "steady": false,
+    "source": "POS.RelHomeAlt"
+   }
+  }
+ ],
+ "pooled": {
+  "zeta": 0.40362339888949544,
+  "rho_at_period": 0.06254583526672232,
+  "period_from_acf_s": 6.37,
+  "valley": -0.36935622531649176,
+  "valley_lag_s": 1.7850000000000001,
+  "method": "第一個負谷之後的第一個正峰 ρ；ζ = δ/√(4π²+δ²)，δ = −ln ρ（白雜訊激勵的二階系統）",
+  "n_windows": 1,
+  "total_s": 260.0,
+  "cycles_total": 40.816326530612244,
+  "reliable": true
+ },
+ "stick_pulses": {
+  "n_events": 0,
+  "events": [],
+  "reason": "沒有偏離中位超過 80 µs 的桿量",
+  "airborne_only": true,
+  "airborne_windows": [
+   [
+    348.80008599999996,
+    600.0
+   ]
+  ],
+  "excluded": {
+   "n": 7,
+   "events": [
+    {
+     "t_on_s": 153.400352,
+     "peak_dev_us": 424.0
+    },
+    {
+     "t_on_s": 341.300069,
+     "peak_dev_us": 424.0
+    },
+    {
+     "t_on_s": 625.0003889999999,
+     "peak_dev_us": -416.0
+    },
+    {
+     "t_on_s": 879.2002709999999,
+     "peak_dev_us": 423.0
+    },
+    {
+     "t_on_s": 1060.900148,
+     "peak_dev_us": -115.0
+    },
+    {
+     "t_on_s": 1067.400146,
+     "peak_dev_us": 100.0
+    },
+    {
+     "t_on_s": 1265.9004029999999,
+     "peak_dev_us": 97.0
+    }
+   ],
+   "reason": "地面解鎖／上鎖的舵量、落地尾段，或分析視窗以外：不是飛行中的 yaw 指令，不納入內環頻寬"
+  }
+ },
+ "segment_limitations": [
+  "落地偵測缺失,視窗尾端可能含地面段（887.2–1270.3 s：CTUN 油門從 1264.1 s 起歸零，比視窗終點早 6.2 s；EV 17／18 缺失或太晚）"
+ ],
+ "preliminary": {
+  "level": "prelim",
+  "notes": [
+   "串級模型（ω_r = P·k、f_n、ζ）只在 QuadPlane 實機 log 與合成資料上驗證；在多旋翼（含 hexa）上的有效性未驗證——模型比對只當線索，結論標『初步』",
+   "沒有 yaw 桿脈衝的懸停資料裡，偏航權限 k 的估計（回歸／跨譜）相關性低、不可採信；內環頻寬 ω_r 只能由飛手的空中桿脈衝量到（沒有脈衝就沒有 ω_r）"
+  ]
+ },
+ "unchanged_after_read": true
+}

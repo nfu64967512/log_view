@@ -1,0 +1,335 @@
+{
+ "file": "syn_flight.BIN",
+ "sha256": "59430b7f36727eebac8013f14749c03d7aa021b3be4d007ae53e949b235c3db0",
+ "firmware": "ArduPlane V4.8.0-dev (874611aa)",
+ "firmware_verified": true,
+ "geometry_source": "874611a libraries/AP_Motors/AP_MotorsMatrix.cpp:592-602",
+ "channel_source": "874611a libraries/SRV_Channel/SRV_Channel.h:82-129（33–40＝Motor1–8、82–85＝Motor9–12）",
+ "windows": [
+  {
+   "t0": 15.0,
+   "t1": 24.814999999999998,
+   "duration_s": 9.814999999999998,
+   "motors": {
+    "1": {
+     "channel": 9,
+     "mean_us": 1450.0,
+     "std_us": 0.0,
+     "min_us": 1450.0,
+     "max_us": 1450.0,
+     "mean_frac": 0.45
+    },
+    "2": {
+     "channel": 10,
+     "mean_us": 1500.0,
+     "std_us": 0.0,
+     "min_us": 1500.0,
+     "max_us": 1500.0,
+     "mean_frac": 0.5
+    },
+    "3": {
+     "channel": 11,
+     "mean_us": 1400.0,
+     "std_us": 0.0,
+     "min_us": 1400.0,
+     "max_us": 1400.0,
+     "mean_frac": 0.4
+    },
+    "4": {
+     "channel": 12,
+     "mean_us": 1650.0,
+     "std_us": 0.0,
+     "min_us": 1650.0,
+     "max_us": 1650.0,
+     "mean_frac": 0.65
+    }
+   },
+   "imbalance_us": {
+    "front_minus_rear": -150.0,
+    "right_minus_left": 100.0,
+    "ccw_minus_cw": -50.0,
+    "mean_all": 1500.0,
+    "spread_max_minus_min": 250.0,
+    "note": "正值＝前（右、CCW 組）的輸出較高。馬達輸出較高的一側不一定是「較重的一側」：效率較低的馬達／槳也要更高的輸出才出同樣的推力。"
+   },
+   "label": "steady_hover",
+   "terms": {
+    "roll_I_mean": 0.0020000000949949026,
+    "pitch_I_mean": 0.0020000000949949026,
+    "yaw_I_mean": 0.0020000000949949026,
+    "roll_out_mean": 0.0,
+    "pitch_out_mean": 0.0,
+    "yaw_out_mean": 0.0,
+    "qtun_tho_mean": 0.4000000059604645,
+    "qtun_thh_mean": 0.3799999952316284
+   }
+  },
+  {
+   "t0": 35.265,
+   "t1": 45.675,
+   "duration_s": 10.409999999999997,
+   "motors": {
+    "1": {
+     "channel": 9,
+     "mean_us": 1450.0,
+     "std_us": 0.0,
+     "min_us": 1450.0,
+     "max_us": 1450.0,
+     "mean_frac": 0.45
+    },
+    "2": {
+     "channel": 10,
+     "mean_us": 1500.0,
+     "std_us": 0.0,
+     "min_us": 1500.0,
+     "max_us": 1500.0,
+     "mean_frac": 0.5
+    },
+    "3": {
+     "channel": 11,
+     "mean_us": 1400.0,
+     "std_us": 0.0,
+     "min_us": 1400.0,
+     "max_us": 1400.0,
+     "mean_frac": 0.4
+    },
+    "4": {
+     "channel": 12,
+     "mean_us": 1650.0,
+     "std_us": 0.0,
+     "min_us": 1650.0,
+     "max_us": 1650.0,
+     "mean_frac": 0.65
+    }
+   },
+   "imbalance_us": {
+    "front_minus_rear": -150.0,
+    "right_minus_left": 100.0,
+    "ccw_minus_cw": -50.0,
+    "mean_all": 1500.0,
+    "spread_max_minus_min": 250.0,
+    "note": "正值＝前（右、CCW 組）的輸出較高。馬達輸出較高的一側不一定是「較重的一側」：效率較低的馬達／槳也要更高的輸出才出同樣的推力。"
+   },
+   "label": "steady_hover",
+   "terms": {
+    "roll_I_mean": 0.0020000000949949026,
+    "pitch_I_mean": 0.0020000000949949026,
+    "yaw_I_mean": 0.0020000000949949026,
+    "roll_out_mean": 0.0,
+    "pitch_out_mean": 0.0,
+    "yaw_out_mean": 0.0,
+    "qtun_tho_mean": 0.4000000059604645,
+    "qtun_thh_mean": 0.3799999952316284
+   }
+  },
+  {
+   "t0": 48.445,
+   "t1": 65.0,
+   "duration_s": 16.555,
+   "motors": {
+    "1": {
+     "channel": 9,
+     "mean_us": 1450.0,
+     "std_us": 0.0,
+     "min_us": 1450.0,
+     "max_us": 1450.0,
+     "mean_frac": 0.45
+    },
+    "2": {
+     "channel": 10,
+     "mean_us": 1500.0,
+     "std_us": 0.0,
+     "min_us": 1500.0,
+     "max_us": 1500.0,
+     "mean_frac": 0.5
+    },
+    "3": {
+     "channel": 11,
+     "mean_us": 1400.0,
+     "std_us": 0.0,
+     "min_us": 1400.0,
+     "max_us": 1400.0,
+     "mean_frac": 0.4
+    },
+    "4": {
+     "channel": 12,
+     "mean_us": 1650.0,
+     "std_us": 0.0,
+     "min_us": 1650.0,
+     "max_us": 1650.0,
+     "mean_frac": 0.65
+    }
+   },
+   "imbalance_us": {
+    "front_minus_rear": -150.0,
+    "right_minus_left": 100.0,
+    "ccw_minus_cw": -50.0,
+    "mean_all": 1500.0,
+    "spread_max_minus_min": 250.0,
+    "note": "正值＝前（右、CCW 組）的輸出較高。馬達輸出較高的一側不一定是「較重的一側」：效率較低的馬達／槳也要更高的輸出才出同樣的推力。"
+   },
+   "label": "steady_hover",
+   "terms": {
+    "roll_I_mean": 0.0020000000949949026,
+    "pitch_I_mean": 0.0020000000949949026,
+    "yaw_I_mean": 0.0020000000949949026,
+    "roll_out_mean": 0.0,
+    "pitch_out_mean": 0.0,
+    "yaw_out_mean": 0.0,
+    "qtun_tho_mean": 0.4000000059604645,
+    "qtun_thh_mean": 0.3799999952316284
+   }
+  },
+  {
+   "t0": 15.0,
+   "t1": 40.0,
+   "duration_s": 25.0,
+   "motors": {
+    "1": {
+     "channel": 9,
+     "mean_us": 1450.0,
+     "std_us": 0.0,
+     "min_us": 1450.0,
+     "max_us": 1450.0,
+     "mean_frac": 0.45
+    },
+    "2": {
+     "channel": 10,
+     "mean_us": 1500.0,
+     "std_us": 0.0,
+     "min_us": 1500.0,
+     "max_us": 1500.0,
+     "mean_frac": 0.5
+    },
+    "3": {
+     "channel": 11,
+     "mean_us": 1400.0,
+     "std_us": 0.0,
+     "min_us": 1400.0,
+     "max_us": 1400.0,
+     "mean_frac": 0.4
+    },
+    "4": {
+     "channel": 12,
+     "mean_us": 1650.0,
+     "std_us": 0.0,
+     "min_us": 1650.0,
+     "max_us": 1650.0,
+     "mean_frac": 0.65
+    }
+   },
+   "imbalance_us": {
+    "front_minus_rear": -150.0,
+    "right_minus_left": 100.0,
+    "ccw_minus_cw": -50.0,
+    "mean_all": 1500.0,
+    "spread_max_minus_min": 250.0,
+    "note": "正值＝前（右、CCW 組）的輸出較高。馬達輸出較高的一側不一定是「較重的一側」：效率較低的馬達／槳也要更高的輸出才出同樣的推力。"
+   },
+   "label": "VTOL 區段：QSTABILIZE",
+   "terms": {
+    "roll_I_mean": 0.0020000000949949026,
+    "pitch_I_mean": 0.0020000000949949026,
+    "yaw_I_mean": 0.0020000000949949026,
+    "roll_out_mean": 0.0,
+    "pitch_out_mean": 0.0,
+    "yaw_out_mean": 0.0,
+    "qtun_tho_mean": 0.4000000059604645,
+    "qtun_thh_mean": 0.3799999952316284
+   }
+  },
+  {
+   "t0": 40.0,
+   "t1": 65.0,
+   "duration_s": 25.0,
+   "motors": {
+    "1": {
+     "channel": 9,
+     "mean_us": 1450.0,
+     "std_us": 0.0,
+     "min_us": 1450.0,
+     "max_us": 1450.0,
+     "mean_frac": 0.45
+    },
+    "2": {
+     "channel": 10,
+     "mean_us": 1500.0,
+     "std_us": 0.0,
+     "min_us": 1500.0,
+     "max_us": 1500.0,
+     "mean_frac": 0.5
+    },
+    "3": {
+     "channel": 11,
+     "mean_us": 1400.0,
+     "std_us": 0.0,
+     "min_us": 1400.0,
+     "max_us": 1400.0,
+     "mean_frac": 0.4
+    },
+    "4": {
+     "channel": 12,
+     "mean_us": 1650.0,
+     "std_us": 0.0,
+     "min_us": 1650.0,
+     "max_us": 1650.0,
+     "mean_frac": 0.65
+    }
+   },
+   "imbalance_us": {
+    "front_minus_rear": -150.0,
+    "right_minus_left": 100.0,
+    "ccw_minus_cw": -50.0,
+    "mean_all": 1500.0,
+    "spread_max_minus_min": 250.0,
+    "note": "正值＝前（右、CCW 組）的輸出較高。馬達輸出較高的一側不一定是「較重的一側」：效率較低的馬達／槳也要更高的輸出才出同樣的推力。"
+   },
+   "label": "VTOL 區段：QHOVER",
+   "terms": {
+    "roll_I_mean": 0.0020000000949949026,
+    "pitch_I_mean": 0.0020000000949949026,
+    "yaw_I_mean": 0.0020000000949949026,
+    "roll_out_mean": 0.0,
+    "pitch_out_mean": 0.003999200219560733,
+    "yaw_out_mean": 0.0,
+    "qtun_tho_mean": 0.4000000059604645,
+    "qtun_thh_mean": 0.3799999952316284
+   }
+  }
+ ],
+ "limitations": [],
+ "motor_channels": {
+  "1": 9,
+  "2": 10,
+  "3": 11,
+  "4": 12
+ },
+ "frame": {
+  "Q_FRAME_CLASS": 1.0,
+  "Q_FRAME_TYPE": 1.0,
+  "quad_x": true
+ },
+ "segment_limitations": [],
+ "steady_hover_weighted": {
+  "n_segments": 3,
+  "duration_s": 36.779999999999994,
+  "imbalance_us": {
+   "front_minus_rear": -150.0,
+   "right_minus_left": 99.99999999999999,
+   "ccw_minus_cw": -49.99999999999999,
+   "mean_all": 1500.0,
+   "spread_max_minus_min": 250.0
+  },
+  "terms": {
+   "roll_I_mean": 0.0020000000949949026,
+   "pitch_I_mean": 0.0020000000949949026,
+   "yaw_I_mean": 0.0020000000949949026,
+   "roll_out_mean": 0.0,
+   "pitch_out_mean": 0.0,
+   "yaw_out_mean": 0.0,
+   "qtun_tho_mean": 0.4000000059604645,
+   "qtun_thh_mean": 0.3799999952316284
+  }
+ },
+ "unchanged_after_read": true
+}

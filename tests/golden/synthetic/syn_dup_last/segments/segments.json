@@ -1,0 +1,310 @@
+{
+ "file": "syn_dup_last.BIN",
+ "sha256": "e978b001b0b1e14b11b73bc6edbf6b0e857876556995f1ebf2556a3cbe01899f",
+ "firmware": "ArduPlane V4.8.0-dev (874611aa)",
+ "firmware_verified": true,
+ "time_span_s": [
+  10.0,
+  69.0
+ ],
+ "config": {
+  "hover_min_s": 5.0,
+  "hover_rate_rms_dps": 10.0,
+  "hover_climb_mps": 0.5,
+  "hover_min_thr_frac": 0.7,
+  "maneuver_des_dps": 15.0,
+  "maneuver_merge_s": 1.0,
+  "maneuver_min_s": 0.3,
+  "volt_sag_v": 1.0,
+  "ekf_test_ratio": 1.0,
+  "limit_min_s": 0.2
+ },
+ "segments": [
+  {
+   "kind": "armed",
+   "start_s": 10.0,
+   "end_s": 69.0,
+   "detail": {},
+   "fields": [
+    "ARM.ArmState"
+   ],
+   "duration_s": 59.0
+  },
+  {
+   "kind": "mode",
+   "start_s": 10.0,
+   "end_s": 40.0,
+   "detail": {
+    "num": 17,
+    "name": "QSTABILIZE",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 30.0
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 10.0,
+   "end_s": 14.899999999999999,
+   "detail": {
+    "message": "PIQR",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "否"
+   },
+   "fields": [
+    "PIQR.Flags"
+   ],
+   "duration_s": 4.899999999999999
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 10.0,
+   "end_s": 14.899999999999999,
+   "detail": {
+    "message": "PIQP",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "否"
+   },
+   "fields": [
+    "PIQP.Flags"
+   ],
+   "duration_s": 4.899999999999999
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 10.0,
+   "end_s": 14.899999999999999,
+   "detail": {
+    "message": "PIQY",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "否"
+   },
+   "fields": [
+    "PIQY.Flags"
+   ],
+   "duration_s": 4.899999999999999
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 10.0,
+   "end_s": 14.899999999999999,
+   "detail": {
+    "message": "PIQA",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "否"
+   },
+   "fields": [
+    "PIQA.Flags"
+   ],
+   "duration_s": 4.899999999999999
+  },
+  {
+   "kind": "flying",
+   "start_s": 15.0,
+   "end_s": 65.0,
+   "detail": {
+    "source": "Plane 自己的 isFlying 判斷（STAT 約 5 Hz 取樣）"
+   },
+   "fields": [
+    "STAT.isFlying"
+   ],
+   "duration_s": 50.0
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 15.0,
+   "end_s": 24.814999999999998,
+   "detail": {
+    "max_rate_rms_dps": 9.816286433629527
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 9.814999999999998
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 25.125,
+   "end_s": 34.875,
+   "detail": {
+    "peak_des_dps": 40.0
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 9.75
+  },
+  {
+   "kind": "voltage_sag",
+   "start_s": 28.0,
+   "end_s": 29.0,
+   "detail": {
+    "instance": 0,
+    "max_sag_v": 1.5,
+    "min_v": 48.5,
+    "in_flight": "是"
+   },
+   "fields": [
+    "BAT.Volt"
+   ],
+   "duration_s": 1.0
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 30.0,
+   "end_s": 31.0,
+   "detail": {
+    "message": "PIQR",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "是"
+   },
+   "fields": [
+    "PIQR.Flags"
+   ],
+   "duration_s": 1.0
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 30.0,
+   "end_s": 31.0,
+   "detail": {
+    "message": "PIQP",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "是"
+   },
+   "fields": [
+    "PIQP.Flags"
+   ],
+   "duration_s": 1.0
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 30.0,
+   "end_s": 31.0,
+   "detail": {
+    "message": "PIQY",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "是"
+   },
+   "fields": [
+    "PIQY.Flags"
+   ],
+   "duration_s": 1.0
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 30.0,
+   "end_s": 31.0,
+   "detail": {
+    "message": "PIQA",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "是"
+   },
+   "fields": [
+    "PIQA.Flags"
+   ],
+   "duration_s": 1.0
+  },
+  {
+   "kind": "vibe_clip_increase",
+   "start_s": 33.0,
+   "end_s": 33.0,
+   "detail": {
+    "imu": 0,
+    "clip_total": 1,
+    "in_flight": "是"
+   },
+   "fields": [
+    "VIBE.Clip"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 35.265,
+   "end_s": 45.675,
+   "detail": {
+    "max_rate_rms_dps": 9.857201617078891
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 10.409999999999997
+  },
+  {
+   "kind": "mode",
+   "start_s": 40.0,
+   "end_s": 69.0,
+   "detail": {
+    "num": 18,
+    "name": "QHOVER",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 29.0
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 46.0,
+   "end_s": 47.995,
+   "detail": {
+    "peak_des_dps": 30.0
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 1.9949999999999974
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 48.445,
+   "end_s": 65.0,
+   "detail": {
+    "max_rate_rms_dps": 9.811659857459894
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 16.555
+  },
+  {
+   "kind": "ekf_test_ratio_high",
+   "start_s": 55.0,
+   "end_s": 56.0,
+   "detail": {
+    "core": 0,
+    "max_ratio": 1.5,
+    "in_flight": "是"
+   },
+   "fields": [
+    "XKF4.SV",
+    "XKF4.SP",
+    "XKF4.SH",
+    "XKF4.SM"
+   ],
+   "duration_s": 1.0
+  }
+ ],
+ "limitations": [],
+ "unchanged_after_read": true
+}

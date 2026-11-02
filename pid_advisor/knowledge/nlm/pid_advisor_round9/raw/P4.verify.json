@@ -1,0 +1,602 @@
+{
+ "stats": {
+  "quotes_counted": 41,
+  "pass": 41,
+  "fail": 0,
+  "short": 6,
+  "attribution_mismatch": 0
+ },
+ "quote_checks": [
+  {
+   "i": 0,
+   "quote": "峰值比（peak ratio）",
+   "level": "short",
+   "alnum": 9
+  },
+  {
+   "i": 1,
+   "quote": "是否觸發臨界振盪（oscillation）",
+   "level": "short",
+   "alnum": 11
+  },
+  {
+   "i": 2,
+   "quote": "放開搖桿後的過衝（overshoot）",
+   "level": "short",
+   "alnum": 9
+  },
+  {
+   "i": 3,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 4,
+   "quote": "If the aircraft begins to overshoot significantly or oscillate after the stick input, halt the tests before the situation begins to endanger the aircraft.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 5,
+   "quote": "Halt the tests if the aircraft overshoots level significantly or if the aircraft oscillates and go back to manual tuning.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    4
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 6,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 7,
+   "quote": "The structure of QuadPlanes sometimes means that oscillations may not be externally visible. You should use the RATE, PIQR and PIQP messages to look for oscillations.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 8,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 9,
+   "quote": "Start with the roll parameters, then move onto the pitch.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 10,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 11,
+   "quote": "Increase the D term in steps of 50% until oscillation is observed",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 12,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 13,
+   "quote": "Reduce the D term in steps of 10% until the oscillation disappears",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 14,
+   "quote": "Reduce the D term by a further 25%",
+   "level": "short",
+   "alnum": 26
+  },
+  {
+   "i": 15,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 16,
+   "quote": "Increase the P term in steps of 50% until oscillation is observed",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 17,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 18,
+   "quote": "Reduce the P term in steps of 10% until the oscillation disappears",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 19,
+   "quote": "Reduce the P term by a further 25%",
+   "level": "short",
+   "alnum": 26
+  },
+  {
+   "i": 20,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 21,
+   "quote": "Each time the P term is changed in the above steps you should set the corresponding I term equal to the P term.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 22,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 23,
+   "quote": "Hover the aircraft in QSTABILIZE or QHOVER modes, in low wind, with good sky view and good GPS lock. You should adjust the rate gains as described below, using small “twitches” on the sticks after each change to try to trigger oscillation.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    6
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 24,
+   "quote": "If oscillations start do not make large or sudden stick inputs. Reduce the throttle smoothly to land the aircraft while using very slow and small roll and pitch inputs to control the aircraft position.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    6
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 25,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 26,
+   "quote": "If the aircraft begins to overshoot significantly or oscillate after the stick input, halt the tests before the situation begins to endanger the aircraft. The aircraft may require more manual tuning before autotuning can be run.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 27,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 28,
+   "quote": "To test the stabilization loops independent of the input shaping, set the parameter: Q_A_RATE_FF_ENAB to 0.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 29,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 30,
+   "quote": "Halt the tests if the aircraft overshoots level significantly or if the aircraft oscillates and go back to manual tuning.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    4
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 31,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 32,
+   "quote": "Set Q_A_RATE_FF_ENAB to 1 after the tests are complete.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    4
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 33,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 34,
+   "quote": "If the VTOL motors do not tilt, then the Q_A_RAT_PIT_FF and Q_A_RAT_YAW_FF will be zero and corrections are dominated by P/I/D.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 35,
+   "quote": "QuadPlane VTOL Tuning Overview — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 36,
+   "quote": "If not a tailsitter, then the Q_A_RAT_PIT_FF will be zero and corrections are dominated by P/I/D.",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    7
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 37,
+   "quote": "In non-tailsitters, then the Q_A_RAT_YAW_FF will be zero and corrections are dominated by P/I/D.",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    8
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 38,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 39,
+   "quote": "You should check the amount of thrust being used to maintain yaw by looking at the RATE YOut value in your hover logs. If it is over 10% (a value of 0.1) when hovering in no wind with no pilot input,then you have a problem with yaw asymmetry that should be fixed.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    9
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 40,
+   "quote": "QuadPlane VTOL Tuning Overview — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 41,
+   "quote": "The Angle Yaw and Rate Yaw parameters control the yaw response. With QuadPlanes, these often need tuning to get the desired YAW response, since configurations vary widely.",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    8
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 42,
+   "quote": "看不出來的振盪（Hidden Oscillation）",
+   "level": "short",
+   "alnum": 17
+  },
+  {
+   "i": 43,
+   "quote": "Tuning Process Instructions — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 44,
+   "quote": "After you have gone through the above steps you should carefully look at your logs to ensure you don't have a hidden oscillation. The structure of QuadPlanes sometimes means that oscillations may not be externally visible. You should use the RATE, PIQR and PIQP messages to look for oscillations.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 45,
+   "quote": "QuadPlane VTOL Tuning Overview — Plane documentation",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [],
+   "cited_source": [],
+   "attribution": null
+  },
+  {
+   "i": 46,
+   "quote": "An objective view of the overall Roll and Pitch performance can be seen by graphing the dataflash log's ATT message's DesRoll vs Roll and DesPit vs Pitch. The “Roll” (i.e. actual roll) should closely follow the “DesRoll” while in stabilized modes. Pitch should similarly closely follow DesPit.",
+   "level": "verbatim",
+   "matched_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "cited_numbers": [
+    12
+   ],
+   "cited_source": [
+    "24e02cea QuadPlane VTOL Tuning Overview — Plane documentation - ArduP"
+   ],
+   "attribution": "ok"
+  }
+ ]
+}

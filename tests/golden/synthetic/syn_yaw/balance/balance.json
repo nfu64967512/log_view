@@ -1,0 +1,12 @@
+{
+ "file": "syn_yaw.BIN",
+ "sha256": "efa95f64f7b722e4f541c7fe7bc9d3aa5ac73373a4ac7272759ae5b618cdc9e4",
+ "firmware": "ArduPlane V4.6.3 (3fc7011a)",
+ "firmware_verified": false,
+ "geometry_source": "874611a libraries/AP_Motors/AP_MotorsMatrix.cpp:592-602",
+ "channel_source": "874611a libraries/SRV_Channel/SRV_Channel.h:82-129（33–40＝Motor1–8、82–85＝Motor9–12）",
+ "windows": [],
+ "limitations": [],
+ "error": "Log 有 RCOU 的格式定義但 0 筆資料（可能 LOG_BITMASK 沒開或該模式沒跑到）",
+ "unchanged_after_read": true
+}

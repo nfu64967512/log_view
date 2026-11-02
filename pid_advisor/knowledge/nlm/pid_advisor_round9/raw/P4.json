@@ -1,0 +1,173 @@
+{
+ "turn": "P4",
+ "notebook_id": "66502048-873d-4890-abba-e36dab184d12",
+ "asked_at_utc": "2026-10-26T17:20:11+00:00",
+ "elapsed_s": 103.7,
+ "conversation_id_in": "722074e9-5f23-4ba8-a3b8-eccb13663242",
+ "source_scope_count": 194,
+ "question": "背景（本專案自己的整理，不是文獻）：我們主張用 rate 迴路步階響應的峰值比或響應形狀來判讀 P:D，只是證據之一；下結論前還要看目標與實際、相位落後、振盪頻率、P／I／D／FF 各項輸出、飽和旗標與多次激勵的可重複性。官方 QuadPlane 手調的停止條件不是某個 P:D 比值，而是「開始振盪」與「明顯過衝」。我們整理的官方 Step 10 是：先 roll 後 pitch；先調 D 再調 P；大步增加到振盪，再小步減到振盪消失，再多退一段；改 P 時 I 跟著設；升力馬達不傾轉的 QuadPlane，rate FF 為 0。Step 11 會把 Q_A_RATE_FF_ENAB 設 0 來單獨測穩定迴路，測完設回。\n\n問題四：\n(1) 來源有沒有提到用 P:D 比值、峰值比或步階響應形狀來判讀 rate 調參？如果有，有沒有說它的限制或其他要一起看的證據？\n(2) Step 10 手調 roll／pitch 的程序與停止條件原文是什麼？D 與 P 的先後、增加與減少的步幅、退多少？I 怎麼跟著 P 設？\n(3) Step 11 評估時要做哪些輸入、看哪些現象、出現什麼就要回 Step 10？Q_A_RATE_FF_ENAB 設 0 的測試怎麼做、看什麼？\n(4) 來源有沒有說不傾轉升力馬達的 QuadPlane rate FF 為 0、yaw 的調法與 roll／pitch 不同？\n(5) 來源有沒有用 log（例如 RATE、PIQR／PIQP／PIQY、ATT）檢查 rate 追蹤或「看不出來的振盪」的具體做法？\n\n【逐字】的原文請保留來源本來的英文，不要翻譯。\n\n回答規則：(1) 每一條意見都附上支撐它的來源標題與一句逐字原文，標【逐字】；(2) 沒有來源逐字支撐的意見標【推論】；(3) 來源沒有討論的就說「來源中沒有」，不要補；(4) 不要把我摘要裡的數字當成文獻內容引用；(5) 用繁體中文回答。",
+ "answer": "針對您提出的五個問題，以下依據 ArduPilot 官方 QuadPlane VTOL 調參手冊與相關文件內容進行逐項解答。所有的【逐字】引文均保留原始英文未作翻譯，非逐字引述之解析與總結均標標為【推論】，來源未提及之部分則明確說明。\n\n---\n\n### (1) 關於 P:D 比值、峰值比或步階響應形狀判讀 Rate 調參\n\n*   **P:D 比值與峰值比（Peak Ratio）：**\n    *   **來源中沒有：** 官方調參來源中完全沒有提及使用「P:D 比值」或「峰值比（peak ratio）」來判讀或計算 rate 調參的相關討論 [1, 2]。\n    *   【推論】官方手調邏輯是以「是否觸發臨界振盪（oscillation）」與「放開搖桿後的過衝（overshoot）」作為增益增減的判斷依據，而非設定固定的 P:D 比值目標。\n*   **步階響應形狀（過衝與振盪）：**\n    *   在 Step 11 評估測試中，有說明透過打舵後快速放回中立點（給予步階輸入），觀察機體自主回復平飛時的過衝與振盪現象 [2, 3]。\n    *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n    *   【逐字】\"If the aircraft begins to overshoot significantly or oscillate after the stick input, halt the tests before the situation begins to endanger the aircraft.\" [2]\n    *   【逐字】\"Halt the tests if the aircraft overshoots level significantly or if the aircraft oscillates and go back to manual tuning.\" [4]\n*   **限制與其他需一起看的證據：**\n    *   【推論】僅靠飛行視覺或手感觀察步階響應有其局限，因為機體結構特性可能會遮蔽微幅振盪。\n    *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n    *   【逐字】\"The structure of QuadPlanes sometimes means that oscillations may not be externally visible. You should use the RATE, PIQR and PIQP messages to look for oscillations.\" [5]\n\n---\n\n### (2) Step 10 手調 Roll／Pitch 的程序與停止條件\n\n*   **先後順序：**\n    *   官方程序規定必須先調整 Roll 軸參數，完成後再調整 Pitch 軸參數 [1]。\n    *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n    *   【逐字】\"Start with the roll parameters, then move onto the pitch.\" [1]\n*   **D 與 P 增減步幅、停止條件與退回幅度：**\n    1. **增加 D 項：** 以 50% 為步幅增加 D 項，直到觀察到振盪 [1]。\n       *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n       *   【逐字】\"Increase the D term in steps of 50% until oscillation is observed\" [1]\n    2. **減少 D 項（停止與退回）：** 出現振盪後，以 10% 為步幅減少 D 項直到振盪消失，接著**再額外減少 25%** [1]。\n       *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n       *   【逐字】\"Reduce the D term in steps of 10% until the oscillation disappears\" [1]\n       *   【逐字】\"Reduce the D term by a further 25%\" [1]\n    3. **增加 P 項：** 以 50% 為步幅增加 P 項，直到觀察到振盪 [1]。\n       *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n       *   【逐字】\"Increase the P term in steps of 50% until oscillation is observed\" [1]\n    4. **減少 P 項（停止與退回）：** 出現振盪後，以 10% 為步幅減少 P 項直到振盪消失，接著**再額外減少 25%** [1]。\n       *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n       *   【逐字】\"Reduce the P term in steps of 10% until the oscillation disappears\" [1]\n       *   【逐字】\"Reduce the P term by a further 25%\" [1]\n*   **I 項連動設定：**\n    *   在上述步驟中，每次修改 P 項時，必須將對應的 I 項設定為等於 P 項的值 [5]。\n    *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n    *   【逐字】\"Each time the P term is changed in the above steps you should set the corresponding I term equal to the P term.\" [5]\n*   **手調環境與停止／降落處置原文：**\n    *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n    *   【逐字】\"Hover the aircraft in QSTABILIZE or QHOVER modes, in low wind, with good sky view and good GPS lock. You should adjust the rate gains as described below, using small “twitches” on the sticks after each change to try to trigger oscillation.\" [6]\n    *   【逐字】\"If oscillations start do not make large or sudden stick inputs. Reduce the throttle smoothly to land the aircraft while using very slow and small roll and pitch inputs to control the aircraft position.\" [6]\n\n---\n\n### (3) Step 11 評估測試作法與 Q_A_RATE_FF_ENAB 設 0 測試\n\n*   **Step 11 一般評估測試：**\n    *   **輸入做法：** 在 QHOVER 或 QSTABILIZE 模式下起飛，給予 5 度的 Roll／Pitch 小幅度打舵後放回中立點（包含前後左右與 4 個對角方向），隨後逐步增加打舵幅度至全舵（100%），並進行快速彈回中立點的測試 [3]。\n    *   **出現什麼需停止並回 Step 10：**\n        *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n        *   【逐字】\"If the aircraft begins to overshoot significantly or oscillate after the stick input, halt the tests before the situation begins to endanger the aircraft. The aircraft may require more manual tuning before autotuning can be run.\" [2]\n*   **`Q_A_RATE_FF_ENAB` 設 0 的測試：**\n    *   **目的與參數設定：** 將 `Q_A_RATE_FF_ENAB` 設為 0，以獨立測試穩定迴路（stabilization loops）的效能，排除輸入整形（input shaping）的影響 [2]。\n        *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n        *   【逐字】\"To test the stabilization loops independent of the input shaping, set the parameter: Q_A_RATE_FF_ENAB to 0.\" [2]\n    *   **測試作法：** 在 QHOVER 或 QSTABILIZE 模式起飛，按住 Roll 或 Pitch 輸入，然後放開搖桿，觀察機體自我改平時的過衝現象，並逐漸將打舵幅度增加至 100% [2]。\n    *   **出現什麼需停止並回 Step 10：**\n        *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n        *   【逐字】\"Halt the tests if the aircraft overshoots level significantly or if the aircraft oscillates and go back to manual tuning.\" [4]\n    *   **測試結束復原：** 測試完成後必須將 `Q_A_RATE_FF_ENAB` 設回 1 [4]。\n        *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n        *   【逐字】\"Set Q_A_RATE_FF_ENAB to 1 after the tests are complete.\" [4]\n\n---\n\n### (4) 不傾轉升力馬達的 QuadPlane Rate FF 為 0 與 Yaw 調法差異\n\n*   **不傾轉升力馬達的 QuadPlane Rate FF 為 0：**\n    *   來源明確指出，若 VTOL 升力馬達不傾轉，Pitch 與 Yaw 的角速率前饋（FF）項均為 0，控制完全由 P/I/D 主導 [1, 7, 8]。\n    *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n    *   【逐字】\"If the VTOL motors do not tilt, then the Q_A_RAT_PIT_FF and Q_A_RAT_YAW_FF will be zero and corrections are dominated by P/I/D.\" [1]\n    *   **來源標題：** \"QuadPlane VTOL Tuning Overview — Plane documentation\"\n    *   【逐字】\"If not a tailsitter, then the Q_A_RAT_PIT_FF will be zero and corrections are dominated by P/I/D.\" [7]\n    *   【逐字】\"In non-tailsitters, then the Q_A_RAT_YAW_FF will be zero and corrections are dominated by P/I/D.\" [8]\n*   **Yaw 的調法是否與 Roll／Pitch 不同：**\n    *   **是的，Yaw 的調法與 Roll／Pitch 顯著不同 [1, 8, 9]：**\n        1.  Step 10 的手調步幅程序僅適用於 Roll 與 Pitch，並未將 Yaw 併入相同的 D/P 手調步驟中 [1]。\n        2.  Yaw 軸在手調前需先透過 Step 8 檢查是否存在非對稱偏航（Yaw Bias）問題（如馬達安裝微小傾角或機架受力扭曲），並透過觀察 Log 中的 `RATE.YOut` 進行修正 [9, 10]。\n            *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n            *   【逐字】\"You should check the amount of thrust being used to maintain yaw by looking at the RATE YOut value in your hover logs. If it is over 10% (a value of 0.1) when hovering in no wind with no pilot input,then you have a problem with yaw asymmetry that should be fixed.\" [9]\n        3.  Yaw 響應主要依賴機型構型設定與輸入整形（Input Shaping）參數（如 `Q_A_RAT_YAW_P`）來調整 [8, 11]。\n            *   **來源標題：** \"QuadPlane VTOL Tuning Overview — Plane documentation\"\n            *   【逐字】\"The Angle Yaw and Rate Yaw parameters control the yaw response. With QuadPlanes, these often need tuning to get the desired YAW response, since configurations vary widely.\" [8]\n\n---\n\n### (5) 使用 Log 檢查 Rate 追蹤與「看不出來的振盪」具體做法\n\n*   **檢查「看不出來的振盪（Hidden Oscillation）」：**\n    *   **來源標題：** \"Tuning Process Instructions — Plane documentation\"\n    *   【逐字】\"After you have gone through the above steps you should carefully look at your logs to ensure you don't have a hidden oscillation. The structure of QuadPlanes sometimes means that oscillations may not be externally visible. You should use the RATE, PIQR and PIQP messages to look for oscillations.\" [5]\n    *   **具體做法：** 【推論】由於 QuadPlane 的複合機身結構可能會吸收或遮蔽肉眼可見的振盪，在完成 Step 10 後，必須下載 Dataflash Log，繪製 `RATE`（角速率追蹤與輸出）、`PIQR`（Roll PID 各分量與總輸出）以及 `PIQP`（Pitch PID 各分量與總輸出）的訊號波形，檢查 PID 輸出曲線中是否含有高頻鋸齒或持續性的微幅波動。\n*   **檢查 Rate 與姿態追蹤（DesRoll vs Roll / DesPit vs Pitch）：**\n    *   **來源標題：** \"QuadPlane VTOL Tuning Overview — Plane documentation\"\n    *   【逐字】\"An objective view of the overall Roll and Pitch performance can be seen by graphing the dataflash log's ATT message's DesRoll vs Roll and DesPit vs Pitch. The “Roll” (i.e. actual roll) should closely follow the “DesRoll” while in stabilized modes. Pitch should similarly closely follow DesPit.\" [12]\n    *   **具體做法：** 在數據分析軟體中繪製 `ATT` 訊息下的 `DesRoll` 與 `Roll`、`DesPit` 與 `Pitch` 曲線對比，確認實際姿態在自穩模式下能緊密貼合期望姿態 [12]；同時可對照 `RATE` 訊息中的期望角速率（`RDes`, `PDes`, `YDes`）與實際角速率（`R`, `P`, `Y`）進行細部追蹤評估 [13]。\n\n💡 如果您需要進一步分析特定飛行 Log 中的 `PIQR` / `PIQP` 波形，或討論自動調參（QuickTune）的調校細節，歡迎隨時告知！",
+ "conversation_id": "722074e9-5f23-4ba8-a3b8-eccb13663242",
+ "sources_used": [
+  "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+  "a5943bfb-ae84-4551-b413-3803ab3cdfc9"
+ ],
+ "citations": {
+  "1": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "2": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "3": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "4": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "5": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "6": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "7": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+  "8": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+  "9": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "10": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "11": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+  "12": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+  "13": "a5943bfb-ae84-4551-b413-3803ab3cdfc9"
+ },
+ "references": [
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 1,
+   "cited_text": "Note If the VTOL motors do not tilt, then the Q_A_RAT_PIT_FF and Q_A_RAT_YAW_FF will be zero and corrections are dominated by P/I/D. But if pitch or yaw control is primarily by tilting the motors, then the FF terms dominate and P/D are primarily for disturbance correction. For tuning a tilted motor controlled axis, see Pitch and Yaw Tuning . Start with the roll parameters, then move onto the pitch. Increase the D term in steps of 50% until oscillation is observed Reduce the D term in steps of 10% until the oscillation disappears Reduce the D term by a further 25% Increase the P term in steps of 50% until oscillation is observed Reduce the P term in steps of 10% until the oscillation disappears Reduce the P term by a further 25%"
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 2,
+   "cited_text": "If the aircraft begins to overshoot significantly or oscillate after the stick input, halt the tests before the situation begins to endanger the aircraft. The aircraft may require more manual tuning before autotuning can be run. To test the stabilization loops independent of the input shaping, set the parameter: Q_A_RATE_FF_ENAB to 0. Take off in QHOVER or QSTABILIZE Hold a roll or pitch input Release the stick and observe the overshoot as the aircraft levels itself Gradually increase the stick deflection to 100%"
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 3,
+   "cited_text": "After you have gone through the above steps you should carefully look at your logs to ensure you don't have a hidden oscillation. The structure of QuadPlanes sometimes means that oscillations may not be externally visible. You should use the RATE, PIQR and PIQP messages to look for oscillations. Step 11: Evaluating the aircraft tune ¶ You need to evaluate the aircraft's tune to see if the previous steps have resulted in a tune which is good enough for a transition flight or for autotuning. Take off in QHOVER or QSTABILIZE Apply small roll and pitch inputs. Start with 5 degree inputs and releasing the stick to centre, pitch, left, right, roll forward back, then all 4 points on the diagonal Increase inputs gradually to full stick deflection Go to full stick deflection, quickly momentarily, and let the sticks spring back to centre"
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 4,
+   "cited_text": "Halt the tests if the aircraft overshoots level significantly or if the aircraft oscillates and go back to manual tuning. Set Q_A_RATE_FF_ENAB to 1 after the tests are complete. Step 12: Autotuning ¶ Often, the default params or a good manual tune will be sufficient. However, autotuning can usually improve the tune. If the aircraft appears stable enough to attempt autotuning and you have sufficient battery to last through an autotuning session then you can autotune using one of two methods: QUICKTUNE QAUTOTUNE Mode (no longer the recommended method, and is not compiled into most firmware)."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 5,
+   "cited_text": "Each time the P term is changed in the above steps you should set the corresponding I term equal to the P term. Those parameters can be changed on ground and preferably disarmed. Alternatively, a confident pilot could set them in flight with a GCS, or use the transmitter tuning option. See Transmitter Based Tuning Note that it is common that once you have properly setup notch filtering that you will be able to increase the D value a lot from the default value. Increases of 10x over the default are not uncommon. Being able to use a larger D gain is one of the main advantages of good notch filtering, and can produce a much better tune."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 6,
+   "cited_text": "Step 10: Manual tuning of Roll and Pitch ¶ While you may be tempted to jump straight to autotuning, this is not recommended. Most QuadPlanes need some manual tuning of roll and pitch before they can handle an autotune. If you jump straight to an autotune then your aircraft may become unstable enough to crash. A good manual tune will also reduce the amount of time an autotune will take, which can be critical given the small VTOL hover times of many QuadPlanes. Before starting the manual tune you should go back and check you have fully completed the steps above, and ensure you have a good notch filter setup to remove noise from the gyros."
+  },
+  {
+   "source_id": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+   "citation_number": 7,
+   "cited_text": "Roll/Pitch tuning ¶ The Q_A_RAT_RLL_x and Q_A_RAT_PIT_x Roll/Pitch Rate parameters which convert the desired rotation rate into a motor output are the most important. If not a tailsitter, then the Q_A_RAT_PIT_FF will be zero and corrections are dominated by P/I/D. In tailsitters, then the FF terms dominate (Pitch axis only) and P/D are primarily for disturbance correction. For tuning tailsitter pitch axis, see Pitch and Yaw Tuning . The Q_A_ANG_RLL_P and Q_A_ANG_PIT_P Roll/Pitch P converts the desired angle into a desired rotation rate which is then fed to the Rate controller."
+  },
+  {
+   "source_id": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+   "citation_number": 8,
+   "cited_text": "Alternatively you may wish to try automatically tuning the rate parameters using the QUICKTUNE . Yaw Tuning ¶ The Angle Yaw and Rate Yaw parameters control the yaw response. With QuadPlanes, these often need tuning to get the desired YAW response, since configurations vary widely. In non-tailsitters, then the Q_A_RAT_YAW_FF will be zero and corrections are dominated by P/I/D. But in tailsitters, the FF term dominates and P/D are primarily for disturbance correction. For tuning a tailsitter yaw axis, see Pitch and Yaw Tuning ."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 9,
+   "cited_text": "Note for an X frame type ( Q_FRAME_TYPE = 1), the motors should be tilted outwards. For an H frame ( Q_FRAME_TYPE = 3) they should be tilted inwards. You should check the amount of thrust being used to maintain yaw by looking at the RATE YOut value in your hover logs. If it is over 10% (a value of 0.1) when hovering in no wind with no pilot input,then you have a problem with yaw asymmetry that should be fixed. Just hovering in place may look fine and you may not see the problem until you examine the log."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 10,
+   "cited_text": "Step 8: Yaw Bias ¶ A common problem in QuadPlanes is excessive amount of VTOL power being used to maintain yaw hold instead of providing lift. This can be caused by: small misalignment of the VTOL motors frame twist (often caused by wing twist) as thrust is applied obstructed prop air flow by wings in TVBS type tailsitters making vectored yaw by motor tilt less effective. This can also cause enough reduction in normal thrust to make hovering and VTOL climb difficult. If too much power is needed to maintain yaw then the aircraft could lose yaw control during transitions, or could lose roll and pitch stability. The most common symptom is a high hover throttle point, or even the inability to rise into a hover at high throttle stick position. For larger QuadPlanes it is common to need to deliberately tilt the motors by a couple of degrees to increase yaw authority."
+  },
+  {
+   "source_id": "46fcc80e-58fc-4fae-9b8c-3599ca32edbf",
+   "citation_number": 11,
+   "cited_text": "These values should only be changed if QAUTOTUNE produces higher values. Small aerobatic aircraft may prefer to keep these values as high as possible. Step 13: Setting the input shaping parameters ¶ QuadPlane has a set of parameters that define the way the aircraft feels to fly. This allows the aircraft to be set up with a very aggressive tune but still feel like a very docile and friendly aircraft to fly. The most important of these parameters is: Q_A_RAT_YAW_P : yaw rate x 45 degrees/s Q_A_ANGLE_MAX : maximum lean angle Q_A_ACC_P_MAX : Pitch rate acceleration Q_A_ACC_R_MAX : Roll rate acceleration Q_A_ACC_Y_MAX : Yaw rate acceleration Q_A_ANG_LIM_TC : Aircraft smoothing time"
+  },
+  {
+   "source_id": "24e02cea-545a-46f2-b3cd-69b3aca87e88",
+   "citation_number": 12,
+   "cited_text": "A higher value will make the QuadPlane more responsive to roll/pitch inputs, a lower value will make it smoother If set too high, the QuadPlane will oscillate on the roll and/or pitch axis If set too low the QuadPlane will become sluggish to inputs An objective view of the overall Roll and Pitch performance can be seen by graphing the dataflash log's ATT message's DesRoll vs Roll and DesPit vs Pitch. The “Roll” (i.e. actual roll) should closely follow the “DesRoll” while in stabilized modes. Pitch should similarly closely follow DesPit."
+  },
+  {
+   "source_id": "a5943bfb-ae84-4551-b413-3803ab3cdfc9",
+   "citation_number": 13,
+   "cited_text": "RATE ¶ Desired and achieved vehicle attitude rates. Not logged in Fixed Wing Plane modes. <cited_table>",
+   "cited_table": {
+    "num_columns": 3,
+    "rows": [
+     [
+      "TimeUS",
+      "μs",
+      "Time since system startup"
+     ],
+     [
+      "RDes",
+      "deg/s",
+      "vehicle desired roll rate"
+     ],
+     [
+      "R",
+      "deg/s",
+      "achieved vehicle roll rate"
+     ],
+     [
+      "ROut",
+      "",
+      "normalized output for Roll"
+     ],
+     [
+      "PDes",
+      "deg/s",
+      "vehicle desired pitch rate"
+     ],
+     [
+      "P",
+      "deg/s",
+      "vehicle pitch rate"
+     ],
+     [
+      "POut",
+      "",
+      "normalized output for Pitch"
+     ],
+     [
+      "YDes",
+      "deg/s",
+      "vehicle desired yaw rate"
+     ],
+     [
+      "Y",
+      "deg/s",
+      "achieved vehicle yaw rate"
+     ],
+     [
+      "YOut",
+      "",
+      "normalized output for Yaw"
+     ],
+     [
+      "ADes",
+      "cm/s/s",
+      "desired vehicle vertical acceleration"
+     ],
+     [
+      "A",
+      "cm/s/s",
+      "achieved vehicle vertical acceleration"
+     ],
+     [
+      "AOut",
+      "",
+      "percentage of vertical thrust output current being used"
+     ],
+     [
+      "AOutSlew",
+      "",
+      "vertical thrust output slew rate"
+     ]
+    ]
+   }
+  }
+ ]
+}

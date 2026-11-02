@@ -1,0 +1,668 @@
+{
+ "before": "output\\00000124.BIN",
+ "after": "output\\00000124.BIN",
+ "firmware_note": null,
+ "unmatched_before": [],
+ "unmatched_after": [],
+ "rows": [
+  {
+   "label": "FBWA（VTOL 段 1）",
+   "duration_s": {
+    "before": 335.09828,
+    "after": 335.09828
+   },
+   "conditions": [
+    {
+     "field": "bat_volt_mean",
+     "before": 50.62663518175385,
+     "after": 50.62663518175385,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "qtun_thh_mean",
+     "before": null,
+     "after": null,
+     "rel": null,
+     "flag": false
+    },
+    {
+     "field": "qtun_tho_mean",
+     "before": null,
+     "after": null,
+     "rel": null,
+     "flag": false
+    },
+    {
+     "field": "roll_target_rms_dps",
+     "before": 2.0746730403033182,
+     "after": 2.0746730403033182,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "pitch_target_rms_dps",
+     "before": 0.6420385413489103,
+     "after": 0.6420385413489103,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "yaw_target_rms_dps",
+     "before": 0.05147808321543372,
+     "after": 0.05147808321543372,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "roll_target_main_hz",
+     "before": 0.06216585851056257,
+     "after": 0.06216585851056257,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "pitch_target_main_hz",
+     "before": 0.06216585851056257,
+     "after": 0.06216585851056257,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "yaw_target_main_hz",
+     "before": 0.06216585851056257,
+     "after": 0.06216585851056257,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "alt_median_m",
+     "before": 0.7437460422515869,
+     "after": 0.7437460422515869,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "alt_range_m",
+     "before": 2.866680860519409,
+     "after": 2.866680860519409,
+     "rel": 0.0,
+     "flag": false
+    }
+   ],
+   "comparable": true,
+   "flagged": [],
+   "unchecked": [
+    "qtun_thh_mean",
+    "qtun_tho_mean"
+   ],
+   "fully_checked": false,
+   "axes": {
+    "roll": {
+     "rmse": {
+      "before": 2.0749058050011335,
+      "after": 2.0749058050011335,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 2.073332776781284,
+      "after": 2.073332776781284,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 4.5586020946502686,
+      "after": 4.5586020946502686,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": 2.073255239128561,
+      "after": 2.073255239128561,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": null,
+      "after": null,
+      "rel": null
+     },
+     "corr": {
+      "before": -0.056046890514671995,
+      "after": -0.056046890514671995,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": null,
+      "after": null
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    },
+    "pitch": {
+     "rmse": {
+      "before": 0.6663307393685356,
+      "after": 0.6663307393685356,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 0.646506858377153,
+      "after": 0.646506858377153,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 5.231922626495361,
+      "after": 5.231922626495361,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": 0.6381749997567178,
+      "after": 0.6381749997567178,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": null,
+      "after": null,
+      "rel": null
+     },
+     "corr": {
+      "before": -0.08008184601358981,
+      "after": -0.08008184601358981,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": null,
+      "after": null
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    },
+    "yaw": {
+     "rmse": {
+      "before": 0.5165376870110654,
+      "after": 0.5165376870110654,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 0.09051965362868634,
+      "after": 0.09051965362868634,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 12.841519698384218,
+      "after": 12.841519698384218,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": 0.01207950171910231,
+      "after": 0.01207950171910231,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": null,
+      "after": null,
+      "rel": null
+     },
+     "corr": {
+      "before": 0.00032575051999727384,
+      "after": 0.00032575051999727384,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": null,
+      "after": null
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    }
+   }
+  },
+  {
+   "label": "FBWA（VTOL 段 1） #2",
+   "duration_s": {
+    "before": 537.899983,
+    "after": 537.899983
+   },
+   "conditions": [
+    {
+     "field": "bat_volt_mean",
+     "before": 48.29979311403586,
+     "after": 48.29979311403586,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "qtun_thh_mean",
+     "before": null,
+     "after": null,
+     "rel": null,
+     "flag": false
+    },
+    {
+     "field": "qtun_tho_mean",
+     "before": null,
+     "after": null,
+     "rel": null,
+     "flag": false
+    },
+    {
+     "field": "roll_target_rms_dps",
+     "before": 2.763356509390039,
+     "after": 2.763356509390039,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "pitch_target_rms_dps",
+     "before": 2.504967946115892,
+     "after": 2.504967946115892,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "yaw_target_rms_dps",
+     "before": 6.5921922874693,
+     "after": 6.5921922874693,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "roll_target_main_hz",
+     "before": 0.12932428063380658,
+     "after": 0.12932428063380658,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "pitch_target_main_hz",
+     "before": 0.4433975336016226,
+     "after": 0.4433975336016226,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "yaw_target_main_hz",
+     "before": 0.07389958893360377,
+     "after": 0.07389958893360377,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "alt_median_m",
+     "before": 7.675220966339111,
+     "after": 7.675220966339111,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "alt_range_m",
+     "before": 44.50761541724205,
+     "after": 44.50761541724205,
+     "rel": 0.0,
+     "flag": false
+    }
+   ],
+   "comparable": true,
+   "flagged": [],
+   "unchecked": [
+    "qtun_thh_mean",
+    "qtun_tho_mean"
+   ],
+   "fully_checked": false,
+   "axes": {
+    "roll": {
+     "rmse": {
+      "before": 3.0721787248579235,
+      "after": 3.0721787248579235,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 2.4752148293895644,
+      "after": 2.4752148293895644,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 73.17678833007812,
+      "after": 73.17678833007812,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": 1.2871618168722114,
+      "after": 1.2871618168722114,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": null,
+      "after": null,
+      "rel": null
+     },
+     "corr": {
+      "before": 0.12854956732593636,
+      "after": 0.12854956732593636,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": null,
+      "after": null
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    },
+    "pitch": {
+     "rmse": {
+      "before": 2.5693837095461993,
+      "after": 2.5693837095461993,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 2.0018593904520525,
+      "after": 2.0018593904520525,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 39.89767265319824,
+      "after": 39.89767265319824,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": 0.8995968316211149,
+      "after": 0.8995968316211149,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": null,
+      "after": null,
+      "rel": null
+     },
+     "corr": {
+      "before": 0.48597561790197163,
+      "after": 0.48597561790197163,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": null,
+      "after": null
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    },
+    "yaw": {
+     "rmse": {
+      "before": 6.626461479586203,
+      "after": 6.626461479586203,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 1.4573894062840946,
+      "after": 1.4573894062840946,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 124.6190299987793,
+      "after": 124.6190299987793,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": 0.01885044750440372,
+      "after": 0.01885044750440372,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": 1.0051984515351657,
+      "after": 1.0051984515351657,
+      "rel": 0.0
+     },
+     "corr": {
+      "before": 0.002777288188767762,
+      "after": 0.002777288188767762,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": null,
+      "after": null
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    }
+   }
+  },
+  {
+   "label": "FBWA（VTOL 段 1） #3",
+   "duration_s": {
+    "before": 416.6788980000001,
+    "after": 416.6788980000001
+   },
+   "conditions": [
+    {
+     "field": "bat_volt_mean",
+     "before": 46.25495458652549,
+     "after": 46.25495458652549,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "qtun_thh_mean",
+     "before": null,
+     "after": null,
+     "rel": null,
+     "flag": false
+    },
+    {
+     "field": "qtun_tho_mean",
+     "before": null,
+     "after": null,
+     "rel": null,
+     "flag": false
+    },
+    {
+     "field": "roll_target_rms_dps",
+     "before": 64.58813720219331,
+     "after": 64.58813720219331,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "pitch_target_rms_dps",
+     "before": 54.04984094854529,
+     "after": 54.04984094854529,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "yaw_target_rms_dps",
+     "before": 8.534877795844576,
+     "after": 8.534877795844576,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "roll_target_main_hz",
+     "before": 0.16042065861242458,
+     "after": 0.16042065861242458,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "pitch_target_main_hz",
+     "before": 0.39213938771926005,
+     "after": 0.39213938771926005,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "yaw_target_main_hz",
+     "before": 0.17824517623602731,
+     "after": 0.17824517623602731,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "alt_median_m",
+     "before": 41.8313045501709,
+     "after": 41.8313045501709,
+     "rel": 0.0,
+     "flag": false
+    },
+    {
+     "field": "alt_range_m",
+     "before": 44.54433751106262,
+     "after": 44.54433751106262,
+     "rel": 0.0,
+     "flag": false
+    }
+   ],
+   "comparable": true,
+   "flagged": [],
+   "unchecked": [
+    "qtun_thh_mean",
+    "qtun_tho_mean"
+   ],
+   "fully_checked": false,
+   "axes": {
+    "roll": {
+     "rmse": {
+      "before": 65.81773200187791,
+      "after": 65.81773200187791,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 20.144403580243292,
+      "after": 20.144403580243292,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 607.0130767822266,
+      "after": 607.0130767822266,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": -17.545359401129875,
+      "after": -17.545359401129875,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": 1.0190374711664985,
+      "after": 1.0190374711664985,
+      "rel": 0.0
+     },
+     "corr": {
+      "before": -0.0630278547323379,
+      "after": -0.0630278547323379,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": null,
+      "after": null
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    },
+    "pitch": {
+     "rmse": {
+      "before": 54.80099737171553,
+      "after": 54.80099737171553,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 16.561122069701145,
+      "after": 16.561122069701145,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 672.0739898681641,
+      "after": 672.0739898681641,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": 10.263591018224936,
+      "after": 10.263591018224936,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": 1.0138974770320848,
+      "after": 1.0138974770320848,
+      "rel": 0.0
+     },
+     "corr": {
+      "before": -0.0600400135829632,
+      "after": -0.0600400135829632,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": null,
+      "after": null
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    },
+    "yaw": {
+     "rmse": {
+      "before": 7.980014749266836,
+      "after": 7.980014749266836,
+      "rel": 0.0
+     },
+     "mae": {
+      "before": 2.54690912063976,
+      "after": 2.54690912063976,
+      "rel": 0.0
+     },
+     "peak_abs_err": {
+      "before": 120.04377095401287,
+      "after": 120.04377095401287,
+      "rel": 0.0
+     },
+     "bias": {
+      "before": 0.40138370401704476,
+      "after": 0.40138370401704476,
+      "rel": 0.0
+     },
+     "rel_rmse": {
+      "before": 0.9349887532252789,
+      "after": 0.9349887532252789,
+      "rel": 0.0
+     },
+     "corr": {
+      "before": 0.3838781168332297,
+      "after": 0.3838781168332297,
+      "rel": 0.0
+     },
+     "lag_s": {
+      "before": 0.0,
+      "after": 0.0
+     },
+     "limit_frac": {
+      "before": null,
+      "after": null
+     }
+    }
+   }
+  }
+ ],
+ "comparability_thresholds": {
+  "bat_volt_mean": 0.05,
+  "qtun_thh_mean": 0.1,
+  "qtun_tho_mean": 0.15,
+  "roll_target_rms_dps": 0.3,
+  "pitch_target_rms_dps": 0.3,
+  "yaw_target_rms_dps": 0.3,
+  "roll_target_main_hz": 0.5,
+  "pitch_target_main_hz": 0.5,
+  "yaw_target_main_hz": 0.5,
+  "alt_median_m": "任一方向差 > 2 倍（較小者至少當 0.5 m）",
+  "alt_range_m": "相差 > 2 m"
+ },
+ "note": "可比性門檻是提示值、沒有文獻依據；條件差異大時不宣稱改善完全來自參數修改。"
+}

@@ -31,9 +31,9 @@ from .ekfsource import EkfSourcePanel
 from .fieldplot import FieldPlot
 # QtWebEngine 必須在 QApplication 建立之前載入:run() 與測試都先 import 本模組
 from .map3d import Map3DWidget, build_scene
+from .pid.panel import PidPanel
 from .sidebar import FieldBrowser, MessagesPanel, ParamsPanel
 from .timeline import PlaybackPanel, guard_popup_keys
-from .tuning import TuningPanel
 from .widgets import Card, LegendChip, StatsTable, StatTile
 
 
@@ -430,11 +430,15 @@ class MainWindow(QMainWindow):
         self.p_axis = plots.AxisErrorPlot()
         self.p_dist = plots.DistributionPlot()
         self.tabs.addTab(self.p_map, "3D 地圖")
-        self.p_tune = TuningPanel()
-        self.p_tune.seekRequested.connect(self._seek)
-        self.p_tune.analyzeRequested.connect(lambda: self._run_tuning(force=True))
-        self.p_tune.set_report(None, message="載入 log 後,在這裡分析 Roll / Pitch / Yaw 的追蹤與震盪,給 PID 調整方向")
-        self.tabs.addTab(self.p_tune, "PID 調參")
+        # PID 調參分頁 = PidPanel(header + 事件 / 調參 / 盤點);p_tune 是它的別名,代理內嵌 TuningPanel(引擎 A)的公開 API
+        self.p_pid = PidPanel()
+        self.p_tune = self.p_pid
+        self.p_pid.seekRequested.connect(self._seek)
+        self.p_pid.analyzeRequested.connect(lambda: self._run_tuning(force=True))
+        self.p_pid.windowRequested.connect(self._on_window_requested)
+        self.p_pid.message.connect(lambda m: self.statusBar().showMessage(m, 6000))
+        self.p_pid.set_report(None, message="載入 log 後,在這裡分析 Roll / Pitch / Yaw 的追蹤與震盪,給 PID 調整方向")
+        self.tabs.addTab(self.p_pid, "PID 調參")
         self.p_crash = CrashPanel()
         self.p_crash.seekRequested.connect(self._seek)
         self.p_crash.analyzeRequested.connect(lambda: self._run_crash(force=True))
@@ -642,6 +646,7 @@ class MainWindow(QMainWindow):
         self._tune_key = None
         self.p_tune.set_busy(False)
         self.p_tune.set_report(None, message="切到這個分頁時開始分析")
+        self.p_pid.set_logdata(logdata)        # 換 log:取消 J1、作廢舊的機型 / 盤點 / 事件(分頁顯示時才重新開始)
         self._crash_gen += 1                   # 舊 log 的失事分析作廢
         self._crash_key = None
         self.p_crash.set_busy(False)
@@ -816,6 +821,7 @@ class MainWindow(QMainWindow):
         t0, t1 = self._window_abs()
         if t1 > t0:                             # 起訖顛倒時不把它當成有效區間顯示
             self.playback.set_window(t0, t1)
+            self.p_pid.set_window(t0, t1)
             if self.tabs.currentWidget() is self.p_tune:
                 self._tune_timer.start()        # 分頁開著:區間停手後重新分析
 
@@ -843,9 +849,10 @@ class MainWindow(QMainWindow):
             self._refresh_map(self._map_pending[0])
         if w is self.p_tune:
             self._run_tuning()
+            self.p_pid.activate()               # J1(機型 / 盤點 / 事件)第一次顯示才開始;沒開著的時候不會跑
         if w is self.p_crash:
             self._run_crash()
-        if isinstance(w, (plots.PlotWidget, Map3DWidget, TuningPanel, EkfSourcePanel, CrashPanel)):
+        if hasattr(w, "set_time"):              # 各分頁(圖、地圖、調參、EKF 來源、失事分析、PID)都跟著播放頭
             w.set_time(self.playback.time())
 
     def _field_plot_visible(self) -> bool:
@@ -853,7 +860,7 @@ class MainWindow(QMainWindow):
 
     def _on_time(self, t: float):
         w = self.tabs.currentWidget()
-        if isinstance(w, (plots.PlotWidget, Map3DWidget, TuningPanel, EkfSourcePanel, CrashPanel)):
+        if hasattr(w, "set_time"):
             w.set_time(t)
         if self._field_plot_visible():
             self.fplot.set_time(t)
@@ -1246,7 +1253,7 @@ class MainWindow(QMainWindow):
 
     def on_export_png(self):
         w = self.tabs.currentWidget()
-        if not isinstance(w, (plots.PlotWidget, Map3DWidget)):
+        if not isinstance(w, (plots.PlotWidget, Map3DWidget)) and not callable(getattr(w, "export_png", None)):
             QMessageBox.information(self, "無法存圖", "目前分頁不是圖表,請切到任一張圖再存。")
             return
         res, ld = self.result, self.logdata
@@ -1262,8 +1269,10 @@ class MainWindow(QMainWindow):
             if isinstance(w, Map3DWidget):
                 if not w.grab_map().save(path, "PNG"):
                     raise OSError("無法寫入 PNG")
-            else:
+            elif isinstance(w, plots.PlotWidget):
                 w.save_png(path, dpi=160)
+            elif not w.export_png(path):                # 非 PlotWidget 的分頁(例:PID 調參)自己存目前那一頁
+                raise OSError("無法寫入 PNG")
         except OSError as e:
             QMessageBox.critical(self, "寫入失敗", str(e))
             return
@@ -1275,6 +1284,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, ev):
         self.playback.pause()
         self._cancel_load()
+        self.p_pid.shutdown()                   # PID 分頁的背景執行緒(取消 + 限時等待;daemon,不擋關閉)
         if self._thread is not None and self._thread.is_alive():
             self._thread.join(timeout=1.0)      # 取消後通常立刻結束;沒結束也是 daemon,不擋關閉
         ev.accept()

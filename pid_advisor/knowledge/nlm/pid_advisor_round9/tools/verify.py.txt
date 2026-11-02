@@ -1,0 +1,223 @@
+raise SystemExit(1)  # ARCHIVED（2026-10-28 移植時封存）：NotebookLM 諮詢的歷史工具，會用 nlm CLI 呼叫使用者的 NotebookLM 帳號（筆記本 ID 寫死在裡面）。
+# 不要執行、不要改回 .py；留著只是當第九輪諮詢怎麼做的紀錄。仿照來源專案 legacy/ 的做法（*.py.txt＋第一行退出）。
+"""第六輪：NotebookLM 回答的引文逐字核對（只讀本機來源文字層，不呼叫 NotebookLM）。
+
+用法：
+    python verify.py --answer-json <raw/Tn.json> [--out <raw/Tn.verify.json>]
+    python verify.py --text-file <任意文字檔> [--out ...]        # 核對報告自己用的引文
+
+來源文字層：環境變數 NLM6_SRC 指的目錄，裡面是 `nlm source content --json <id>` 的輸出 `<source_id>.json`
+（欄位 content／title）。原文不放 repo（著作權），只在 text_layers.json 記 sha256 與字數。
+
+核對等級（沿用第四、五輪的定義）：
+* verbatim            統一空白、引號、破折號，去掉網址、[n] 引用標記、markdown 符號後逐字相同
+* verbatim_formatting 再忽略大小寫、標點、空白
+* verbatim_ellipsis   以 ... ／ … 分段，各段 verbatim_formatting 且依序出現在同一個來源
+* math_segments_ok    含 LaTeX 的引文：去掉數學片段後，文字片段 verbatim_formatting 且依序出現（數學本身不核對）
+* near                沒通過，但 5 字詞片段有 ≥ 60 % 出現在同一個來源（要人工判讀：改字、拼接、翻譯）
+* not_found           以上都不是
+* short               < 30 個英數字（不計入引文）
+英數字只算 ASCII 字母與數字；中文引號內的中文多半是 NotebookLM 的翻譯，英數字不足 30 時記為 short。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+SRC_DIR = Path(os.environ.get("NLM6_SRC", ""))
+MIN_ALNUM = 30
+
+_QUOTE_PATTERNS = [
+    re.compile(r'"([^"\n]{8,}?)"'),
+    re.compile(r"“([^”\n]{8,}?)”"),
+    re.compile(r"「([^」\n]{8,}?)」"),
+    re.compile(r"『([^』\n]{8,}?)』"),
+]
+_CITE = re.compile(r"\s*\[(\d+(?:\s*[,，\-–]\s*\d+)*)\]")
+
+
+def load_sources() -> dict[str, dict]:
+    if not SRC_DIR.is_dir():
+        raise SystemExit(f"NLM6_SRC 不是目錄：{SRC_DIR!r}")
+    out = {}
+    for f in sorted(SRC_DIR.glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        out[f.stem] = {"title": d.get("title", ""), "content": d.get("content") or ""}
+    return out
+
+
+def _unify(s: str) -> str:
+    s = unicodedata.normalize("NFKC", s)
+    s = re.sub(r"https?://\S+", " ", s)
+    s = re.sub(r"\[\d+(?:\s*[,，\-–]\s*\d+)*\]", " ", s)
+    s = s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    s = re.sub(r"[‐‑‒–—―−]", "-", s)
+    s = re.sub(r"[*_`#>]", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _loose(s: str) -> str:
+    s = unicodedata.normalize("NFKC", s).lower()
+    s = re.sub(r"https?://\S+", "", s)
+    s = re.sub(r"\[\d+(?:\s*[,，\-–]\s*\d+)*\]", "", s)
+    return "".join(ch for ch in s if ch.isalnum())
+
+
+def _strip_math(s: str) -> list[str]:
+    """把 $...$、\\(...\\)、\\[...\\] 與 \\command 切掉，回傳剩下的文字片段。"""
+    s = re.sub(r"\$\$.*?\$\$|\$[^$]*\$|\\\(.*?\\\)|\\\[.*?\\\]", "\x00", s)
+    s = re.sub(r"\\[A-Za-z]+(\{[^}]*\})?|[_^{}\\]", "\x00", s)
+    return [p for p in s.split("\x00") if _alnum(p) >= 8]
+
+
+def _alnum(s: str) -> int:
+    return sum(1 for ch in s if ch.isascii() and ch.isalnum())
+
+
+class Corpus:
+    def __init__(self, sources: dict[str, dict]):
+        self.src = sources
+        self.unified = {k: _unify(v["content"]) for k, v in sources.items()}
+        self.loose = {k: _loose(v["content"]) for k, v in sources.items()}
+
+    def find(self, quote: str) -> tuple[str, list[str], dict]:
+        q_u = _unify(quote)
+        hits = [k for k, t in self.unified.items() if q_u and q_u in t]
+        if hits:
+            return "verbatim", hits, {}
+        q_l = _loose(quote)
+        hits = [k for k, t in self.loose.items() if q_l and q_l in t]
+        if hits:
+            return "verbatim_formatting", hits, {}
+        pieces = [p for p in re.split(r"\.\.\.|…", quote) if _alnum(p) >= 8]
+        if len(pieces) >= 2:
+            hits = [k for k, t in self.loose.items() if _in_order([_loose(p) for p in pieces], t)]
+            if hits:
+                return "verbatim_ellipsis", hits, {"pieces": len(pieces)}
+        if re.search(r"\$|\\\(|\\\[|\\[A-Za-z]", quote):
+            pieces = _strip_math(quote)
+            if pieces:
+                hits = [k for k, t in self.loose.items() if _in_order([_loose(p) for p in pieces], t)]
+                if hits:
+                    return "math_segments_ok", hits, {"pieces": len(pieces)}
+        best_k, best_frac = None, 0.0
+        words = re.findall(r"[A-Za-z0-9]+", unicodedata.normalize("NFKC", quote).lower())
+        shingles = [" ".join(words[i:i + 5]) for i in range(max(0, len(words) - 4))]
+        if shingles:
+            for k, v in self.src.items():
+                text = " ".join(re.findall(r"[A-Za-z0-9]+", unicodedata.normalize("NFKC", v["content"]).lower()))
+                frac = sum(1 for s in shingles if s in text) / len(shingles)
+                if frac > best_frac:
+                    best_k, best_frac = k, frac
+        if best_k is not None and best_frac >= 0.6:
+            return "near", [best_k], {"shingle_frac": round(best_frac, 3)}
+        return "not_found", [], {"best_source": best_k, "shingle_frac": round(best_frac, 3)}
+
+
+def _in_order(pieces: list[str], text: str) -> bool:
+    pos = 0
+    for p in pieces:
+        i = text.find(p, pos)
+        if i < 0:
+            return False
+        pos = i + len(p)
+    return True
+
+
+def extract_quotes(answer: str) -> list[dict]:
+    """抽出引號內文字＋緊接其後的 [n] 引用編號。同一位置只取一次。"""
+    found: dict[int, dict] = {}
+    for pat in _QUOTE_PATTERNS:
+        for m in pat.finditer(answer):
+            if any(m.start() >= f["start"] and m.end() <= f["end"] for f in found.values()):
+                continue
+            cite = _CITE.match(answer, m.end())
+            nums = []
+            if cite:
+                for part in re.split(r"[,，]", cite.group(1)):
+                    part = part.strip()
+                    if re.fullmatch(r"\d+\s*[\-–]\s*\d+", part):
+                        a, b = (int(x) for x in re.split(r"[\-–]", part))
+                        nums.extend(range(a, b + 1))
+                    elif part.isdigit():
+                        nums.append(int(part))
+            found[m.start()] = {"start": m.start(), "end": m.end(), "quote": m.group(1).strip(), "cited_numbers": nums}
+    return [found[k] for k in sorted(found)]
+
+
+def references_map(raw: dict) -> dict[int, str]:
+    out = {}
+    for r in raw.get("references") or []:
+        n = r.get("citation_number")
+        sid = r.get("source_id")
+        if isinstance(n, int) and sid:
+            out[n] = sid
+    return out
+
+
+def check(answer: str, corpus: Corpus, refs: dict[int, str]) -> dict:
+    rows = []
+    for i, q in enumerate(extract_quotes(answer)):
+        n_alnum = _alnum(q["quote"])
+        if n_alnum < MIN_ALNUM:
+            rows.append({"i": i, "quote": q["quote"], "level": "short", "alnum": n_alnum})
+            continue
+        level, hits, extra = corpus.find(q["quote"])
+        cited = sorted({refs[n] for n in q["cited_numbers"] if n in refs})
+        attribution = None
+        if cited and hits:
+            attribution = "ok" if set(cited) & set(hits) else "mismatch"
+        rows.append({
+            "i": i, "quote": q["quote"], "level": level,
+            "matched_source": [f"{h[:8]} {corpus.src[h]['title'][:60]}" for h in hits],
+            "cited_numbers": q["cited_numbers"],
+            "cited_source": [f"{c[:8]} {corpus.src.get(c, {}).get('title', '?')[:60]}" for c in cited],
+            "attribution": attribution, **extra,
+        })
+    counted = [r for r in rows if r["level"] != "short"]
+    passed = [r for r in counted if r["level"] in ("verbatim", "verbatim_formatting", "verbatim_ellipsis",
+                                                   "math_segments_ok")]
+    stats = {"quotes_counted": len(counted), "pass": len(passed), "fail": len(counted) - len(passed),
+             "short": len(rows) - len(counted),
+             "attribution_mismatch": sum(1 for r in counted if r.get("attribution") == "mismatch")}
+    return {"stats": stats, "quote_checks": rows}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--answer-json")
+    g.add_argument("--text-file")
+    ap.add_argument("--out")
+    args = ap.parse_args()
+    corpus = Corpus(load_sources())
+    if args.answer_json:
+        raw = json.loads(Path(args.answer_json).read_text(encoding="utf-8"))
+        answer = raw.get("answer") or ""
+        refs = references_map(raw)
+    else:
+        answer = Path(args.text_file).read_text(encoding="utf-8")
+        refs = {}
+    res = check(answer, corpus, refs)
+    if args.out:
+        Path(args.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    s = res["stats"]
+    print(f"引文 {s['quotes_counted']} 則：通過 {s['pass']}、未通過 {s['fail']}；短片語 {s['short']}；"
+          f"歸屬不符 {s['attribution_mismatch']}")
+    for r in res["quote_checks"]:
+        if r["level"] in ("short",):
+            continue
+        tag = "OK " if r["level"] in ("verbatim", "verbatim_formatting", "verbatim_ellipsis", "math_segments_ok") else "!! "
+        print(f"{tag}[{r['level']}] {r['quote'][:110]}  → {r.get('matched_source')}  cited={r.get('cited_source')}"
+              f"{'  ATTRIBUTION MISMATCH' if r.get('attribution') == 'mismatch' else ''}")
+
+
+if __name__ == "__main__":
+    main()

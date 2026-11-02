@@ -1,0 +1,215 @@
+{
+ "file": "syn_yaw.BIN",
+ "sha256": "efa95f64f7b722e4f541c7fe7bc9d3aa5ac73373a4ac7272759ae5b618cdc9e4",
+ "firmware": "ArduPlane V4.6.3 (3fc7011a)",
+ "firmware_verified": false,
+ "time_span_s": [
+  10.0,
+  90.0
+ ],
+ "config": {
+  "hover_min_s": 5.0,
+  "hover_rate_rms_dps": 10.0,
+  "hover_climb_mps": 0.5,
+  "hover_min_thr_frac": 0.7,
+  "maneuver_des_dps": 15.0,
+  "maneuver_merge_s": 1.0,
+  "maneuver_min_s": 0.3,
+  "volt_sag_v": 1.0,
+  "ekf_test_ratio": 1.0,
+  "limit_min_s": 0.2
+ },
+ "segments": [
+  {
+   "kind": "armed",
+   "start_s": 10.0,
+   "end_s": 94.0,
+   "detail": {},
+   "fields": [
+    "ARM.ArmState"
+   ],
+   "duration_s": 84.0
+  },
+  {
+   "kind": "mode",
+   "start_s": 10.0,
+   "end_s": 90.0,
+   "detail": {
+    "num": 18,
+    "name": "QHOVER（編號依 874611a，未驗證）",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 80.0
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 10.695,
+   "end_s": 18.195,
+   "detail": {
+    "peak_des_dps": 76.04417419433594
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 7.5
+  },
+  {
+   "kind": "flying",
+   "start_s": 15.0,
+   "end_s": 90.0,
+   "detail": {
+    "source": "Plane 自己的 isFlying 判斷（STAT 約 5 Hz 取樣）"
+   },
+   "fields": [
+    "STAT.isFlying"
+   ],
+   "duration_s": 75.0
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 19.474999999999998,
+   "end_s": 24.735,
+   "detail": {
+    "peak_des_dps": 43.40400314331055
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 5.260000000000002
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 23.215,
+   "end_s": 30.45,
+   "detail": {
+    "max_rate_rms_dps": 9.975281137856499
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 7.234999999999999
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 28.2,
+   "end_s": 55.404999999999994,
+   "detail": {
+    "peak_des_dps": 104.24312591552734
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 27.204999999999995
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 37.824999999999996,
+   "end_s": 43.934999999999995,
+   "detail": {
+    "max_rate_rms_dps": 9.97532862136707
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 6.109999999999999
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 56.595,
+   "end_s": 62.879999999999995,
+   "detail": {
+    "peak_des_dps": 43.588592529296875
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 6.284999999999997
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 61.065,
+   "end_s": 81.59,
+   "detail": {
+    "max_rate_rms_dps": 9.966118429256358
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 20.525000000000006
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 64.49,
+   "end_s": 65.27,
+   "detail": {
+    "peak_des_dps": 18.870738983154297
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 0.7800000000000011
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 66.625,
+   "end_s": 66.95,
+   "detail": {
+    "peak_des_dps": 15.599862098693848
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 0.32500000000000284
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 76.47999999999999,
+   "end_s": 87.585,
+   "detail": {
+    "peak_des_dps": 31.47793197631836
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 11.105000000000004
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 82.22,
+   "end_s": 89.99499999999999,
+   "detail": {
+    "max_rate_rms_dps": 9.993812899593472
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 7.7749999999999915
+  }
+ ],
+ "limitations": [
+  "沒有 BAT：無法看壓降（也就無法判斷推力的電壓補償是否起作用）",
+  "沒有 XKF4：無法看 EKF 創新值檢驗比"
+ ],
+ "unchanged_after_read": true
+}

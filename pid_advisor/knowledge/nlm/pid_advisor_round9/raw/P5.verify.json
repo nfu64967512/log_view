@@ -1,0 +1,429 @@
+{
+ "stats": {
+  "quotes_counted": 24,
+  "pass": 24,
+  "fail": 0,
+  "short": 4,
+  "attribution_mismatch": 0
+ },
+ "quote_checks": [
+  {
+   "i": 0,
+   "quote": "INS_GYRO_FILTER: 80Hz for 5 inch props, 40Hz for 10 inch props, 20Hz for 20 inch props",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 1,
+   "quote": "Q_A_ACC_P_MAX: 1100 for 10 inch props, 500 for 20 inch props, 200 for 30 inch props",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 2,
+   "quote": "Q_A_ACC_R_MAX: 1100 for 10 inch props, 500 for 20 inch props, 200 for 30 inch props",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 3,
+   "quote": "Q_A_ACC_Y_MAX: 75 for 6 inch props, 67.5 for 10 inch props, 45 for 20 inch props, 22.5 for 30 inch props",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    2
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 4,
+   "quote": "Q_A_RAT_PIT_FLTD: INS_GYRO_FILTER / 2",
+   "level": "short",
+   "alnum": 26
+  },
+  {
+   "i": 5,
+   "quote": "Q_M_THST_EXPO: 0.55 for 5 inch props, 0.65 for 10 inch props, 0.75 for 20 inch props.",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    1
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 6,
+   "quote": "bit 8(+256), if set, QASSIST will only affect VTOL motors. If not set, QAssist will also use flying surfaces to stabilize",
+   "level": "verbatim",
+   "matched_source": [
+    "32c6d437 QuadPlane Parameter setup — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    3
+   ],
+   "cited_source": [
+    "32c6d437 QuadPlane Parameter setup — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 7,
+   "quote": "A common problem in QuadPlanes is excessive amount of VTOL power being used to maintain yaw hold instead of providing lift. This can be caused by: ... frame twist (often caused by wing twist) as thrust is applied",
+   "level": "verbatim_ellipsis",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok",
+   "pieces": 2
+  },
+  {
+   "i": 8,
+   "quote": "Flexible frame or payload mount.",
+   "level": "short",
+   "alnum": 27
+  },
+  {
+   "i": 9,
+   "quote": "Due to their greater mass and surface area, most QuadPlanes do not have as robust YAW authority as compared to small quadcopters (unless vectored thrust is employed with tilt rotors).",
+   "level": "verbatim",
+   "matched_source": [
+    "28df78d4 Building a QuadPlane — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    7
+   ],
+   "cited_source": [
+    "28df78d4 Building a QuadPlane — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 10,
+   "quote": "The default SCHED_LOOP_RATE for a QuadPlane is to 300 (Hz). Most QuadPlanes do not need this to be raised... In heavier vehicles, their higher inertia results in lower effective control response rates, so they do not benefit from a higher loop rate.",
+   "level": "verbatim_ellipsis",
+   "matched_source": [
+    "32c6d437 QuadPlane Parameter setup — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    8
+   ],
+   "cited_source": [
+    "32c6d437 QuadPlane Parameter setup — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok",
+   "pieces": 2
+  },
+  {
+   "i": 11,
+   "quote": "The Q_M_SPIN_MIN and Q_M_SPIN_MAX values are used to select a sub-range of the outputs to your motors which is linear.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    9
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 12,
+   "quote": "Q_M_SPIN_MAX: 0.95",
+   "level": "short",
+   "alnum": 12
+  },
+  {
+   "i": 13,
+   "quote": "voltage sag as throttle is increased or the forward motor is engaged. This is very common in QuadPlanes",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    11
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 14,
+   "quote": "the Hover throttle value is only",
+   "level": "short",
+   "alnum": 27
+  },
+  {
+   "i": 15,
+   "quote": "when the attitude is not being commanded by the pilot, or autopilot (ie QLOITER,etc.), to exceed 5 degrees from neutral for two seconds.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    13
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 16,
+   "quote": "If the Q_M_THST_HOVER learned should be ~0.3-0.6.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    12
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 17,
+   "quote": "unlock on the maiden flight …〔2026-11-03 遮蔽：VID-7 逐字引文，依 KB 著作權處理不存原文〕",
+   "level": "verbatim_ellipsis",
+   "matched_source": [
+    "b760692d Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-"
+   ],
+   "cited_numbers": [
+    14
+   ],
+   "cited_source": [
+    "b760692d Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-"
+   ],
+   "attribution": "ok",
+   "pieces": 2,
+   "quote_redacted": "2026-11-03",
+   "quote_words": 26,
+   "quote_sha256": "4879252352dee166eeaa7f9442ff12fb795c6a81a496666072d28737fb2f866f"
+  },
+  {
+   "i": 18,
+   "quote": "you can see that this …〔2026-11-03 遮蔽：VID-7 逐字引文，依 KB 著作權處理不存原文〕",
+   "level": "verbatim",
+   "matched_source": [
+    "b760692d Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-"
+   ],
+   "cited_numbers": [
+    14
+   ],
+   "cited_source": [
+    "b760692d Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-"
+   ],
+   "attribution": "ok",
+   "quote_redacted": "2026-11-03",
+   "quote_words": 33,
+   "quote_sha256": "e802ec9f5c0f3b94b87d6f35758cf5222c81bb3a2df6d1e3f98e7973eef506ff"
+  },
+  {
+   "i": 19,
+   "quote": "aircraft with large wingspans like …〔2026-11-03 遮蔽：VID-7 逐字引文，依 KB 著作權處理不存原文〕",
+   "level": "verbatim",
+   "matched_source": [
+    "b760692d Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-"
+   ],
+   "cited_numbers": [
+    14
+   ],
+   "cited_source": [
+    "b760692d Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-"
+   ],
+   "attribution": "ok",
+   "quote_redacted": "2026-11-03",
+   "quote_words": 44,
+   "quote_sha256": "41b6769d6f81cd8045ca07c163da2ac920784ecaa9048f1424ca07c7ed42b804"
+  },
+  {
+   "i": 20,
+   "quote": "parameters like this P I …〔2026-11-03 遮蔽：VID-7 逐字引文，依 KB 著作權處理不存原文〕",
+   "level": "verbatim",
+   "matched_source": [
+    "b760692d Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-"
+   ],
+   "cited_numbers": [
+    14
+   ],
+   "cited_source": [
+    "b760692d Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) | Step-"
+   ],
+   "attribution": "ok",
+   "quote_redacted": "2026-11-03",
+   "quote_words": 18,
+   "quote_sha256": "1973e6c39e2b873e0dfde7cb3e7c4ba2c2e8ac5c4899b4a82c7fed6bcedc1a45"
+  },
+  {
+   "i": 21,
+   "quote": "Increases of 10x over the default are not uncommon. Being able to use a larger D gain is one of the main advantages of good notch filtering, and can produce a much better tune.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    16
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 22,
+   "quote": "In fact, this effect can be used to actually increase yaw authority by purposely tilting one or both pairs of adjacent rotating motors in the natural direction of their torque 1 or 2 degrees (inward for H frame, outward for X and + frames).",
+   "level": "verbatim",
+   "matched_source": [
+    "28df78d4 Building a QuadPlane — Plane documentation - ArduPilot"
+   ],
+   "cited_numbers": [
+    7
+   ],
+   "cited_source": [
+    "28df78d4 Building a QuadPlane — Plane documentation - ArduPilot"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 23,
+   "quote": "For larger QuadPlanes it is common to need to deliberately tilt the motors by a couple of degrees to increase yaw authority.",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    5
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 24,
+   "quote": "for an X frame type (Q_FRAME_TYPE = 1), the motors should be tilted outwards. For an H frame (Q_FRAME_TYPE = 3) they should be tilted inwards.",
+   "level": "verbatim_formatting",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "cited_numbers": [
+    21
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 25,
+   "quote": "The increasing of δ can increase the component of the thrust... Both of them can increase the yaw control moment",
+   "level": "verbatim_ellipsis",
+   "matched_source": [
+    "de059cc0 Zhang et al. ICAS 2018 — Analysis and Optimization of Anti-W"
+   ],
+   "cited_numbers": [
+    26
+   ],
+   "cited_source": [
+    "de059cc0 Zhang et al. ICAS 2018 — Analysis and Optimization of Anti-W"
+   ],
+   "attribution": "ok",
+   "pieces": 2
+  },
+  {
+   "i": 26,
+   "quote": "Fixing yaw asymmetry can involve mechanical improvements such as stiffening the airframe to resist twisting",
+   "level": "verbatim",
+   "matched_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo",
+    "8e8bcd80 ardupilot_wiki/plane/source/docs/quadplane-vtol-tuning-proce"
+   ],
+   "cited_numbers": [
+    22
+   ],
+   "cited_source": [
+    "46fcc80e Tuning Process Instructions — Plane documentation - ArduPilo"
+   ],
+   "attribution": "ok"
+  },
+  {
+   "i": 27,
+   "quote": "float yaw_allowed_min = (float)_yaw_headroom * 0.001f; ... Let yaw access minimum amount of head room",
+   "level": "verbatim_ellipsis",
+   "matched_source": [
+    "bb9f946d ardupilot/libraries/AP_Motors/AP_MotorsMatrix.cpp at master "
+   ],
+   "cited_numbers": [
+    27
+   ],
+   "cited_source": [
+    "bb9f946d ardupilot/libraries/AP_Motors/AP_MotorsMatrix.cpp at master "
+   ],
+   "attribution": "ok",
+   "pieces": 2
+  }
+ ],
+ "redaction": {
+  "date": "2026-11-03",
+  "by": "使用者同意（「遮蔽並重新核對」）後由 Claude 處理",
+  "reason": "quote_checks[17]–[20] 是 VID-7（YouTube sqXzf9jb9SQ）的長段逐字字幕，[19] 還含作者設的 D 值；和 KB 的著作權處理與數字政策不一致。",
+  "what": "quote 改成前 5 個字＋遮蔽標記；原句的字數與 sha256 留在 quote_words／quote_sha256；level、attribution 等判定欄位與 stats 不動（判定是遮蔽前做的）。"
+ }
+}

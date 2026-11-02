@@ -1,0 +1,824 @@
+{
+ "file": "var\\pid_advisor\\flights\\20261026_hero_01\\raw\\2026-10-26 15-32-54.bin",
+ "sha256": "d1d9c093abce994671012560a474f4dd9b5021d359320c3c34c3892d2458da52",
+ "firmware": "ArduPlane V4.6.3 (3fc7011a)",
+ "firmware_verified": false,
+ "time_span_s": [
+  62.180108,
+  339.929911
+ ],
+ "config": {
+  "hover_min_s": 5.0,
+  "hover_rate_rms_dps": 10.0,
+  "hover_climb_mps": 0.5,
+  "hover_min_thr_frac": 0.7,
+  "maneuver_des_dps": 15.0,
+  "maneuver_merge_s": 1.0,
+  "maneuver_min_s": 0.3,
+  "volt_sag_v": 1.0,
+  "ekf_test_ratio": 1.0,
+  "limit_min_s": 0.2
+ },
+ "segments": [
+  {
+   "kind": "pid_limit",
+   "start_s": 62.190661,
+   "end_s": 63.190614,
+   "detail": {
+    "message": "PIQR",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "否"
+   },
+   "fields": [
+    "PIQR.Flags"
+   ],
+   "duration_s": 0.9999529999999979
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 62.190683,
+   "end_s": 63.190618,
+   "detail": {
+    "message": "PIQP",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "否"
+   },
+   "fields": [
+    "PIQP.Flags"
+   ],
+   "duration_s": 0.9999350000000007
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 62.190704999999994,
+   "end_s": 63.190621,
+   "detail": {
+    "message": "PIQY",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "否"
+   },
+   "fields": [
+    "PIQY.Flags"
+   ],
+   "duration_s": 0.999916000000006
+  },
+  {
+   "kind": "mode",
+   "start_s": 62.891233,
+   "end_s": 104.010464,
+   "detail": {
+    "num": 17,
+    "name": "QSTABILIZE（編號依 874611a，未驗證）",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 41.119231
+  },
+  {
+   "kind": "qtun_trn_change",
+   "start_s": 63.135365,
+   "end_s": 63.135365,
+   "detail": {
+    "from": 2.0,
+    "to": 0.0,
+    "note": "Trn 數值意義依韌體而定，未在此解讀"
+   },
+   "fields": [
+    "QTUN.Trn"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "flying",
+   "start_s": 63.310981999999996,
+   "end_s": 180.910616,
+   "detail": {
+    "source": "Plane 自己的 isFlying 判斷（STAT 約 5 Hz 取樣）"
+   },
+   "fields": [
+    "STAT.isFlying"
+   ],
+   "duration_s": 117.59963400000001
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 70.521125,
+   "end_s": 70.83520399999999,
+   "detail": {
+    "peak_des_dps": 16.109907150268555
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.31407899999999245
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 70.54522899999999,
+   "end_s": 81.50505299999999,
+   "detail": {
+    "peak_des_dps": 56.991817474365234
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 10.959823999999998
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 72.580047,
+   "end_s": 73.035349,
+   "detail": {
+    "peak_des_dps": 26.196935653686523
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.4553020000000032
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 82.745031,
+   "end_s": 84.379948,
+   "detail": {
+    "peak_des_dps": 20.247983932495117
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 1.6349170000000015
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 84.21629899999999,
+   "end_s": 86.500188,
+   "detail": {
+    "peak_des_dps": 29.627897262573242
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 2.283889000000002
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 86.905367,
+   "end_s": 88.470072,
+   "detail": {
+    "peak_des_dps": 23.0925350189209
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 1.5647050000000036
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 89.016215,
+   "end_s": 89.76516199999999,
+   "detail": {
+    "peak_des_dps": 26.410959243774414
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 0.7489469999999869
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 92.622322,
+   "end_s": 94.465345,
+   "detail": {
+    "peak_des_dps": 24.055618286132812
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 1.8430230000000023
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 93.485365,
+   "end_s": 95.440001,
+   "detail": {
+    "peak_des_dps": 26.2796573638916
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 1.9546359999999936
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 94.85521,
+   "end_s": 96.99000099999999,
+   "detail": {
+    "peak_des_dps": 30.157386779785156
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 2.1347909999999928
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 97.43526399999999,
+   "end_s": 97.970005,
+   "detail": {
+    "peak_des_dps": 21.469161987304688
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.534741000000011
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 99.37000499999999,
+   "end_s": 100.250132,
+   "detail": {
+    "peak_des_dps": 34.836402893066406
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 0.8801270000000017
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 100.865256,
+   "end_s": 102.95526699999999,
+   "detail": {
+    "peak_des_dps": 24.42649269104004
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 2.09001099999999
+  },
+  {
+   "kind": "mode",
+   "start_s": 104.010464,
+   "end_s": 130.75050099999999,
+   "detail": {
+    "num": 18,
+    "name": "QHOVER（編號依 874611a，未驗證）",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 26.740036999999987
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 104.475027,
+   "end_s": 105.350245,
+   "detail": {
+    "peak_des_dps": 27.542287826538086
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.8752180000000038
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 105.07022699999999,
+   "end_s": 118.65022499999999,
+   "detail": {
+    "peak_des_dps": 57.149391174316406
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 13.579998000000003
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 109.135229,
+   "end_s": 110.170301,
+   "detail": {
+    "peak_des_dps": 21.323904037475586
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 1.0350719999999995
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 112.92112399999999,
+   "end_s": 115.57523599999999,
+   "detail": {
+    "peak_des_dps": 40.6032600402832
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 2.654111999999998
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 115.665003,
+   "end_s": 117.47015499999999,
+   "detail": {
+    "peak_des_dps": 23.0496883392334
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 1.8051519999999925
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 118.385121,
+   "end_s": 119.81008399999999,
+   "detail": {
+    "peak_des_dps": 22.965164184570312
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 1.424962999999991
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 122.460059,
+   "end_s": 123.75027999999999,
+   "detail": {
+    "peak_des_dps": 21.151363372802734
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 1.2902209999999883
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 125.715334,
+   "end_s": 126.39559,
+   "detail": {
+    "peak_des_dps": 23.95647430419922
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 0.680256
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 125.715334,
+   "end_s": 128.295323,
+   "detail": {
+    "peak_des_dps": 24.991134643554688
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 2.5799889999999976
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 129.660193,
+   "end_s": 150.805061,
+   "detail": {
+    "peak_des_dps": 48.172489166259766
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 21.144868000000002
+  },
+  {
+   "kind": "mode",
+   "start_s": 130.75050099999999,
+   "end_s": 339.929911,
+   "detail": {
+    "num": 19,
+    "name": "QLOITER（編號依 874611a，未驗證）",
+    "reason": 1,
+    "names_source": "874611a ArduPlane/mode.h:38-73"
+   },
+   "fields": [
+    "MODE.ModeNum",
+    "MODE.Rsn"
+   ],
+   "duration_s": 209.17941000000002
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 131.260265,
+   "end_s": 132.140311,
+   "detail": {
+    "peak_des_dps": 23.150514602661133
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.880045999999993
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 135.81018,
+   "end_s": 143.93518899999998,
+   "detail": {
+    "max_rate_rms_dps": 9.98643638270053
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 8.125008999999977
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 148.700184,
+   "end_s": 155.425042,
+   "detail": {
+    "max_rate_rms_dps": 9.982153423920478
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 6.724857999999983
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 152.515368,
+   "end_s": 157.935033,
+   "detail": {
+    "peak_des_dps": 46.00770950317383
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 5.419665000000009
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 160.221214,
+   "end_s": 161.950304,
+   "detail": {
+    "peak_des_dps": 22.531843185424805
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 1.7290899999999851
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 161.615278,
+   "end_s": 162.175177,
+   "detail": {
+    "peak_des_dps": 19.401443481445312
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.5598990000000015
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 163.690324,
+   "end_s": 164.680305,
+   "detail": {
+    "peak_des_dps": 21.07999038696289
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 0.9899810000000002
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 166.120331,
+   "end_s": 177.090315,
+   "detail": {
+    "peak_des_dps": 57.32548141479492
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 10.96998400000001
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 177.99031,
+   "end_s": 264.910807,
+   "detail": {
+    "message": "PIQR",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "部分"
+   },
+   "fields": [
+    "PIQR.Flags"
+   ],
+   "duration_s": 86.92049699999998
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 177.99031399999998,
+   "end_s": 264.91081099999997,
+   "detail": {
+    "message": "PIQP",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "部分"
+   },
+   "fields": [
+    "PIQP.Flags"
+   ],
+   "duration_s": 86.92049699999998
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 177.990318,
+   "end_s": 264.910815,
+   "detail": {
+    "message": "PIQY",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "部分"
+   },
+   "fields": [
+    "PIQY.Flags"
+   ],
+   "duration_s": 86.92049700000001
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 178.15060599999998,
+   "end_s": 264.910818,
+   "detail": {
+    "message": "PIQA",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "部分"
+   },
+   "fields": [
+    "PIQA.Flags"
+   ],
+   "duration_s": 86.76021200000002
+  },
+  {
+   "kind": "armed",
+   "start_s": 263.370528,
+   "end_s": 324.931378,
+   "detail": {},
+   "fields": [
+    "ARM.ArmState"
+   ],
+   "duration_s": 61.560850000000016
+  },
+  {
+   "kind": "qtun_trn_change",
+   "start_s": 263.37501199999997,
+   "end_s": 263.37501199999997,
+   "detail": {
+    "from": 0.0,
+    "to": 2.0,
+    "note": "Trn 數值意義依韌體而定，未在此解讀"
+   },
+   "fields": [
+    "QTUN.Trn"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 263.645004,
+   "end_s": 264.13996099999997,
+   "detail": {
+    "peak_des_dps": 18.893512725830078
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 0.4949569999999994
+  },
+  {
+   "kind": "qtun_trn_change",
+   "start_s": 264.66520199999997,
+   "end_s": 264.66520199999997,
+   "detail": {
+    "from": 2.0,
+    "to": 0.0,
+    "note": "Trn 數值意義依韌體而定，未在此解讀"
+   },
+   "fields": [
+    "QTUN.Trn"
+   ],
+   "duration_s": 0.0
+  },
+  {
+   "kind": "flying",
+   "start_s": 264.710561,
+   "end_s": 323.51063899999997,
+   "detail": {
+    "source": "Plane 自己的 isFlying 判斷（STAT 約 5 Hz 取樣）"
+   },
+   "fields": [
+    "STAT.isFlying"
+   ],
+   "duration_s": 58.800077999999985
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 264.990306,
+   "end_s": 266.230466,
+   "detail": {
+    "message": "PIQA",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "是"
+   },
+   "fields": [
+    "PIQA.Flags"
+   ],
+   "duration_s": 1.240160000000003
+  },
+  {
+   "kind": "maneuver_roll",
+   "start_s": 267.509991,
+   "end_s": 268.670467,
+   "detail": {
+    "peak_des_dps": 36.42406463623047
+   },
+   "fields": [
+    "RATE.RDes"
+   ],
+   "duration_s": 1.16047599999996
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 267.66520199999997,
+   "end_s": 268.730128,
+   "detail": {
+    "peak_des_dps": 47.39865493774414
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 1.064926000000014
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 267.925771,
+   "end_s": 271.36499499999996,
+   "detail": {
+    "peak_des_dps": 49.71345901489258
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 3.4392239999999674
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 273.455015,
+   "end_s": 286.105547,
+   "detail": {
+    "peak_des_dps": 49.871826171875
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 12.650531999999998
+  },
+  {
+   "kind": "maneuver_pitch",
+   "start_s": 278.885113,
+   "end_s": 279.445118,
+   "detail": {
+    "peak_des_dps": 26.479040145874023
+   },
+   "fields": [
+    "RATE.PDes"
+   ],
+   "duration_s": 0.5600049999999896
+  },
+  {
+   "kind": "steady_hover",
+   "start_s": 283.631193,
+   "end_s": 294.980272,
+   "detail": {
+    "max_rate_rms_dps": 9.956684170599878
+   },
+   "fields": [
+    "RATE.R",
+    "RATE.P",
+    "RATE.Y",
+    "QTUN.CRt",
+    "QTUN.ThO／ThH"
+   ],
+   "duration_s": 11.349079000000017
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 288.000551,
+   "end_s": 289.595486,
+   "detail": {
+    "peak_des_dps": 22.854106903076172
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 1.5949350000000209
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 291.18003,
+   "end_s": 294.109986,
+   "detail": {
+    "peak_des_dps": 22.915925979614258
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 2.9299560000000042
+  },
+  {
+   "kind": "maneuver_yaw",
+   "start_s": 297.91022799999996,
+   "end_s": 324.931124,
+   "detail": {
+    "peak_des_dps": 60.89143371582031
+   },
+   "fields": [
+    "RATE.YDes"
+   ],
+   "duration_s": 27.02089600000005
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 320.590597,
+   "end_s": 325.03022699999997,
+   "detail": {
+    "message": "PIQR",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "部分"
+   },
+   "fields": [
+    "PIQR.Flags"
+   ],
+   "duration_s": 4.4396299999999655
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 320.590601,
+   "end_s": 325.030232,
+   "detail": {
+    "message": "PIQP",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "部分"
+   },
+   "fields": [
+    "PIQP.Flags"
+   ],
+   "duration_s": 4.43963100000002
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 320.590605,
+   "end_s": 325.030236,
+   "detail": {
+    "message": "PIQY",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "部分"
+   },
+   "fields": [
+    "PIQY.Flags"
+   ],
+   "duration_s": 4.43963100000002
+  },
+  {
+   "kind": "pid_limit",
+   "start_s": 320.83027999999996,
+   "end_s": 325.03024,
+   "detail": {
+    "message": "PIQA",
+    "flag_source": "874611a libraries/AP_Logger/LogFile.cpp:504-525（LIMIT＝輸出飽和／I 抗積分飽和啟動）",
+    "in_flight": "部分"
+   },
+   "fields": [
+    "PIQA.Flags"
+   ],
+   "duration_s": 4.199960000000033
+  }
+ ],
+ "limitations": [
+  "沒有 BAT：無法看壓降（也就無法判斷推力的電壓補償是否起作用）"
+ ],
+ "unchanged_after_read": true
+}

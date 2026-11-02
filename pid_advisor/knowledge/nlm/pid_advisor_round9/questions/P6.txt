@@ -1,0 +1,9 @@
+背景（本專案自己的整理，不是文獻）：我們主張 (a) Step 8 yaw bias：無風、無桿量懸停時看 RATE.YOut，超過官方門檻就是 yaw 不對稱，要修機構（馬達傾角、機架抗扭），不是改增益；(b) QUICKTUNE 是建議的自動調參方法，QAUTOTUNE 已經不是建議方法、多數韌體沒有編入；QUICKTUNE 預設會連 PID 濾波一起設；(c) 由 Q_A_ACC_Y_MAX 換算 Q_A_RAT_YAW_P 的式子，在 Step 3 與 Step 13 兩處的寫法似乎不同；(d) Q_A_RAT_YAW_FLTE 的初值依「向量偏航」或「其他 QuadPlane」分開規定。
+
+問題六：
+(1) Step 8 yaw bias 的檢查方式、門檻與處置原文是什麼？
+(2) 自動調參的建議方法、前提（穩定度、電量、一次幾軸）是什麼？《VTOL QUICKTUNE》頁的重點：在哪些模式下執行、怎麼存結果、會不會改濾波、怎麼中止或還原？
+(3) 請逐字列出 Step 3 與 Step 13 中所有把 Q_A_ACC_Y_MAX 與 Q_A_RAT_YAW_P 互相換算的式子；兩處是否一致？如果不一致，差在哪裡？
+(4) Q_A_RAT_YAW_FLTE（以及其他 PID 濾波 FLTD／FLTT）初值規定的原文是什麼？
+
+【逐字】的原文請保留來源本來的英文，不要翻譯。

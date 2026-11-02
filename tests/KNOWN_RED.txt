@@ -1,0 +1,3 @@
+# 已知的紅燈測試(以名稱列入白名單;其他任何紅燈都是缺陷)。每行:<測試檔>::<測試名>  # 原因
+# 閘門(tests/tools/run_gate.py)只在「失敗的測試名稱集合」恰等於此清單時才算通過——清單外多一個、或清單內的好了(清單過期)都算失敗。
+tests/test_dflog.py::test_sim_sources_unchanged  # 以 bit-exact sha256 釘模擬軌跡指紋(GPS 0eccaf1e4b8a6815…),在 Python 3.14.3 / numpy 2.3.5 上失敗;計畫調查時乾淨的 git archive HEAD 也紅,與 PID 整合無關(基準 18/19)
