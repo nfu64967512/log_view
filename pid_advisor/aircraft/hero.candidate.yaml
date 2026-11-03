@@ -47,6 +47,7 @@ lift_propeller:
   source: "SPECS（手冊 p11）"
   confirmed: false
 forward_motor:
+  # 2026-11-04 使用者已貼 X3520 KV500 規格圖與台架測試表，見 hero.yaml；前推槳尺寸矛盾仍未解
   value: "定製 X3520 KV500，218 g；前推槳尺寸來源矛盾（中文 15 吋、英文 16 in）"
   source: "SPECS（手冊 p11）"
   confirmed: false

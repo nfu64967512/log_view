@@ -1,0 +1,169 @@
+# Pioneer 實機資料（2026-11-04 建立）。只放「使用者提供的 Log、參數檔或規格圖直接證實」的欄位（confirmed: true）；
+# 手冊與專案紀錄來的、還沒經使用者確認的值留在 pioneer.candidate.yaml，這裡維持 null。
+# 目前只有使用者 2026-11-04 貼的兩顆馬達規格圖與台架測試表；還沒有 Log 與參數檔（README「開始分析前要拿到的資料」六項只有 3 部分）。
+schema: 1
+profile_id: pioneer_001
+aircraft_name: Pioneer（开拓者 PNP）
+updated: 2026-11-04
+confirmed_by_user: false   # 整份還沒經使用者逐欄確認；下面的 confirmed: true 只表示「使用者提供了規格圖（lift_motor、forward_motor）」，不是實測
+
+configuration:
+  value: null
+  source: "候選見 pioneer.candidate.yaml（QuadPlane 4+1，出自 HIL 板參數，未確認）"
+  confirmed: false
+firmware_version:
+  value: null
+  source: "候選見 pioneer.candidate.yaml（4.6.3／4.7.1／HIL 4.8.0-dev 三種紀錄，都不能代表實機現況）"
+  confirmed: false
+firmware_hash:
+  value: null
+  source: null
+  confirmed: false
+flight_controller:
+  value: null
+  source: "HIL 用的 Pioneer 板是 Cube Orange+；實機飛控現況未知"
+  confirmed: false
+takeoff_mass_kg:
+  value: null
+  source: "候選見 pioneer.candidate.yaml（24.6／24.9 kg 兩組紀錄，未實測）"
+  confirmed: false
+cg_description:
+  value: null
+  source: "手冊：機身塑料件重心掛環處（候選）；實機重心未量測"
+  confirmed: false
+wing_span_m:
+  value: 3.2
+  source: "手冊（見 pioneer.candidate.yaml）"
+  confirmed: false
+lift_motor:
+  # 台架測試表是廠商數據（44.4 V 定電壓、靜態），不是這架實機的量測；表頭「電流 (V)」是筆誤，數值是安培
+  value:
+    count: 4                     # Quad X（升力馬達通道依原廠參數是 SERVO9–12，未經 Log 證實）
+    model: "6518 KV200"          # 規格圖寫法；手冊寫 M6518 KV200
+    kv: 200
+    slot_pole: "24N28P"
+    size_mm: "72.8×42.4"         # 規格圖原文
+    mass_g: 423
+    rated_voltage: "12S (44.4 V)"
+    no_load_current_a: 2.4       # @20 V
+    phase_resistance_mohm: 24    # 相間內阻
+    max_current_a: 87
+    rated_power_w: 1200
+    max_thrust_g: 14700
+    max_torque_nm: 3.74
+    esc_recommended_a: 100
+    propeller_recommended: "2278 碳纖槳"
+    stator: "進口材料／表面防鏽處理"
+    magnet_wire_rating: "耐 180°C"
+    magnet_rating: "耐 180°C"
+    centrifugal_cooling: true    # 離心散熱設計
+    rotor_balance: "≤5 mg"
+    coil_hipot: "500 V AC"       # 線圈耐壓測試
+    ip_rating: "IP35"
+    lead_length_mm: 100
+    prop_mount_holes: "M4×16×4"
+    motor_mount_holes: "M4×8×4"
+    bench_test:
+      propeller: "碳纖維 2278"
+      columns: [voltage_v, current_a, thrust_g, power_w, efficiency_g_per_w]
+      rows:
+        - [44.4,  2.4,  1025,  106.56, 9.62]
+        - [44.4,  3.3,  1291,  146.52, 8.81]
+        - [44.4,  4.5,  1610,  199.8,  8.06]
+        - [44.4,  5.2,  1794,  230.88, 7.77]
+        - [44.4,  6.8,  2219,  301.92, 7.35]
+        - [44.4, 12.1,  3588,  537.24, 6.68]
+        - [44.4, 14.6,  4225,  648.24, 6.52]
+        - [44.4, 19.6,  5380,  870.24, 6.18]
+        - [44.4, 23.2,  6105, 1030.08, 5.93]
+        - [44.4, 28.0,  7050, 1243.2,  5.67]
+        - [44.4, 32.7,  7755, 1451.88, 5.34]
+        - [44.4, 38.9,  8763, 1727.16, 5.07]
+        - [44.4, 46.6, 10250, 2069.04, 4.95]
+        - [44.4, 52.1, 11175, 2313.24, 4.83]
+        - [44.4, 62.9, 12512, 2792.76, 4.48]
+        - [44.4, 75.7, 13748, 3361.08, 4.09]
+        - [44.4, 87.4, 14737, 3880.56, 3.80]
+  source: "使用者 2026-11-04 貼的馬達規格圖（基本參數、技術參數、台架測試表；未存進 repo，廠商資料）；型號、重量與手冊一致"
+  confirmed: true   # 使用者提供；沒有拆機實測
+lift_propeller:
+  value: null
+  source: "台架測試槳是碳纖維 2278；手冊寫 22 吋（同徑），實裝槳型號未經使用者確認（見 pioneer.candidate.yaml）"
+  confirmed: false
+forward_motor:
+  # confirmed 只涵蓋馬達本體規格；實裝前推槳仍未確認（propeller_installed: null）
+  # 台架測試表用 2113E 槳、0 空速靜態——實裝槳不同時不適用，也不能直接換算巡航功率；表頭「電流 (V)」是筆誤
+  value:
+    count: 1                     # 前推（原廠參數 SERVO3_FUNCTION 70，未經 Log 證實）
+    model: "6525 KV180"          # 規格圖寫法；手冊寫 X6525 KV180
+    kv: 180
+    slot_pole: "24N28P"
+    size_mm: "72.8×50.4"         # 規格圖原文
+    mass_g: 563
+    rated_voltage: "12S (44.4 V)"
+    no_load_current_a: 1.3       # @20 V
+    phase_resistance_mohm: 18.4  # 相間內阻
+    max_current_a: 85
+    rated_power_w: 1500
+    max_thrust_g: 11900
+    max_torque_nm: 3.9
+    esc_recommended: "12S 120 A"
+    propeller_recommended: "2113E"
+    propeller_installed: null    # 手冊寫 21 吋（與 2113E 同徑），型號未確認
+    stator: "特殊表面防鏽處理"
+    magnet_wire_rating: "耐 210°C"
+    magnet_rating: "耐 210°C"
+    centrifugal_cooling: true    # 離心散熱設計
+    rotor_balance: "≤5 mg"
+    coil_hipot: "500 V AC"       # 線圈耐壓測試
+    ip_rating: "IP35"
+    lead_length_mm: 100
+    prop_mount_holes: "M4×8×4"
+    motor_mount_holes: "M4×8×4"
+    bench_test:
+      propeller: "2113E"
+      columns: [voltage_v, current_a, thrust_g, power_w, efficiency_g_per_w]
+      rows:
+        - [44.4,  2.6,  1175,  115.44, 10.18]
+        - [44.4,  3.5,  1505,  155.4,   9.68]
+        - [44.4,  5.5,  2101,  244.2,   8.60]
+        - [44.4,  6.3,  2320,  279.72,  8.29]
+        - [44.4,  8.2,  2805,  364.08,  7.70]
+        - [44.4, 10.1,  3257,  448.44,  7.26]
+        - [44.4, 12.9,  3898,  572.76,  6.81]
+        - [44.4, 15.4,  4515,  683.76,  6.60]
+        - [44.4, 18.6,  5225,  825.84,  6.33]
+        - [44.4, 27.9,  6675, 1238.76,  5.39]
+        - [44.4, 37.9,  8030, 1682.76,  4.77]
+        - [44.4, 44.4,  8845, 1971.36,  4.49]
+        - [44.4, 50.5,  9713, 2242.2,   4.33]
+        - [44.4, 63.4, 10910, 2814.96,  3.88]
+        - [44.4, 69.5, 11544, 3085.8,   3.74]
+        - [44.4, 75.7, 11748, 3361.08,  3.50]
+        - [44.4, 85.7, 11952, 3805.08,  3.14]
+  source: "使用者 2026-11-04 貼的馬達規格圖（基本參數、性能參數、台架測試表；未存進 repo，廠商資料）；型號、重量與手冊一致"
+  confirmed: true   # 使用者提供；沒有拆機實測
+battery:
+  value: null
+  source: "候選見 pioneer.candidate.yaml（12S；容量手冊未列，原廠參數 BATT_CAPACITY 60000）"
+  confirmed: false
+esc_protocol:
+  value: null
+  source: "候選見 pioneer.candidate.yaml（原廠參數 Normal PWM；升力 MFE12100 12S 100A ×4、前推 MFE12160）"
+  confirmed: false
+rpm_telemetry:
+  value: null
+  source: null
+  confirmed: false
+airspeed_sensor:
+  value: null
+  source: null
+  confirmed: false
+payload:
+  value: null
+  source: "候選見 pioneer.candidate.yaml"
+  confirmed: false
+known_issues:
+  value: []
+  source: null
+  confirmed: false

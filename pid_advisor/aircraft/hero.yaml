@@ -6,8 +6,8 @@
 schema: 1
 profile_id: hero_001
 aircraft_name: Hero（逆行者 PNP）
-updated: 2026-10-28
-confirmed_by_user: false   # 整份還沒經使用者逐欄確認；下面的 confirmed: true 只表示「Log／參數檔直接證實」或「使用者提供了規格圖（lift_motor、lift_propeller）」，不是實測
+updated: 2026-11-04
+confirmed_by_user: false   # 整份還沒經使用者逐欄確認；下面的 confirmed: true 只表示「Log／參數檔直接證實」或「使用者提供了規格圖（lift_motor、lift_propeller、forward_motor）」，不是實測
 
 configuration:
   value: "QuadPlane 4+1：Q_FRAME_CLASS 1（Quad）、Q_FRAME_TYPE 1（X）、Q_TILT_ENABLE 0、Q_TAILSIT_ENABLE 0（Log 開機訊息「QuadPlane Frame: QUAD/X」）；升力馬達 SERVO9–12＝Motor1–4（RCOU.C9–C12）；前推 SERVO3_FUNCTION 70；V 尾（SERVO2_FUNCTION 79、SERVO4_FUNCTION 80）"
@@ -38,8 +38,57 @@ wing_span_m:
   source: "手冊（見 hero.candidate.yaml）"
   confirmed: false
 lift_motor:
-  value: "M4112 KV460（12N14P、49.8×27 mm、177 g、6S 額定、最大拉力 4100 g、最大扭矩 1.2 N·m、最大電流 39 A、建議電調 50 A；規格圖標示的建議槳是 1550 碳纖槳）"
-  source: "使用者 2026-10-27 貼的馬達規格圖（未存進 repo，廠商資料）；解決手冊 M4112／電裝圖 5008 的矛盾，以使用者為準"
+  # 台架測試表是廠商數據（22.2 V 定電壓、靜態），不是這架實機的量測；測試槳 1550 與實裝升力槳相同（lift_propeller）
+  value:
+    count: 4                     # Quad X，SERVO9–12＝Motor1–4
+    model: "M4112 KV460"
+    kv: 460
+    slot_pole: "12N14P"
+    size_mm: "49.8×27"           # 規格圖原文
+    mass_g: 177
+    rated_voltage: "6S (22.2 V)"
+    no_load_current_a: 1.1       # @20 V
+    phase_resistance_mohm: 113   # 相間內阻
+    max_current_a: 39
+    rated_power_w: 350
+    max_thrust_g: 4100
+    max_torque_nm: 1.2
+    esc_recommended_a: 50
+    propeller_recommended: "1550 碳纖槳"
+    stator: "進口材料／表面防鏽處理"
+    magnet_wire_rating: "耐 180°C"
+    magnet_rating: "耐 180°C"
+    centrifugal_cooling: true    # 離心散熱設計
+    rotor_balance: "≤5 mg"
+    coil_hipot: "500 V AC"       # 線圈耐壓測試
+    ip_rating: "IP35"
+    lead_length_mm: 100
+    prop_mount_holes: "M3 Ø12×4 / M3 Ø15×4"
+    motor_mount_holes: "M3 Ø30×4"
+    bench_test:
+      propeller: "碳纖維 1550"
+      columns: [voltage_v, current_a, thrust_g, power_w, efficiency_g_per_w]
+      rows:
+        - [22.2,  0.8,  294,  17.76, 16.55]
+        - [22.2,  1.4,  442,  31.08, 14.22]
+        - [22.2,  2.5,  675,  55.5,  12.16]
+        - [22.2,  3.0,  731,  66.6,  10.98]
+        - [22.2,  3.6,  801,  79.92, 10.02]
+        - [22.2,  5.0, 1019, 111.0,   9.18]
+        - [22.2,  7.3, 1351, 162.06,  8.34]
+        - [22.2,  8.6, 1472, 190.92,  7.71]
+        - [22.2, 10.1, 1614, 224.22,  7.20]
+        - [22.2, 12.2, 1878, 270.84,  6.93]
+        - [22.2, 15.5, 2201, 344.1,   6.40]
+        - [22.2, 18.0, 2454, 399.6,   6.14]
+        - [22.2, 20.7, 2703, 459.54,  5.88]
+        - [22.2, 23.2, 2868, 515.04,  5.57]
+        - [22.2, 25.9, 3192, 574.98,  5.55]
+        - [22.2, 29.6, 3384, 657.12,  5.15]
+        - [22.2, 32.2, 3542, 714.84,  4.95]
+        - [22.2, 35.9, 3810, 796.98,  4.78]
+        - [22.2, 39.8, 4108, 883.56,  4.65]
+  source: "使用者 2026-10-27 貼的馬達規格圖；2026-11-04 再貼完整基本參數、技術參數與台架測試表（都未存進 repo，廠商資料）。解決手冊 M4112／電裝圖 5008 的矛盾，以使用者為準"
   confirmed: true   # 使用者提供；沒有拆機實測
 lift_propeller:
   value: "1550 全碳纖維正反槳，長度 15 吋（中心孔 4 mm、兩側小孔 3 mm、孔距 12 mm）；正槳＋反槳各一對裝法"
@@ -54,9 +103,56 @@ flight_conditions_20261026:
   source: "使用者 2026-10-27 對話（回答第二份報告 §7 第 3 題）"
   confirmed: false   # 定性說明，沒有量測
 forward_motor:
-  value: null
-  source: "手冊 X3520 KV500；前推槳 15／16 吋矛盾"
-  confirmed: false
+  # confirmed 只涵蓋馬達本體規格；實裝前推槳尺寸仍未確認（propeller_installed: null）
+  # 台架測試表用 1512 槳、0 空速靜態——實裝槳不是 1512 時不適用，也不能直接換算巡航功率
+  value:
+    count: 1                     # SERVO3_FUNCTION 70
+    model: "X3520 KV500"
+    kv: 500
+    slot_pole: "12N14P"
+    size_mm: "49.1×42.5"         # 規格圖原文（圖上沒標哪個是直徑）
+    mass_g: 218
+    rated_voltage: "22.2 V"
+    no_load_current_a: 2.0       # ≤2.0 A @20 V
+    no_load_rpm: "10220 ±5% @20 V"
+    resistance_mohm: 33          # 33 ±4 mΩ @25°C
+    max_continuous_current: "70 A / 30 s"
+    rated_power_w: 280
+    max_thrust_g: 5400
+    esc_recommended_a: "80–100"
+    propeller_recommended: "1512"
+    propeller_installed: null    # 手冊中文 15 吋／英文 16 in 互相矛盾；aeroplan 3D 模型照實機照片用 APC 15×10；都未確認
+    stator: "特殊表面防鏽處理"
+    hipot: "DC 700 V (3 s)"      # 整機耐壓
+    balance: "≤20 mg"            # 整機平衡度
+    face_runout_mm: 0.025        # 端面跳動 ≤
+    radial_runout_mm: 0.025      # 徑向跳動 ≤
+    ip_rating: "IP35"
+    lead_length_mm: 200
+    lead_wire: "矽膠線 16#252，紅黑藍"
+    motor_mount_holes: "M3 Ø25×4"
+    storage_temp_c: [-10, 50]
+    storage_humidity_max_pct: 85
+    operating_temp_c: [-10, 65]
+    bench_test:
+      propeller: "1512"
+      columns: [voltage_v, current_a, thrust_g, power_w, efficiency_g_per_w]
+      rows:
+        - [22.2,  2.2,  500,   49, 10.24]
+        - [22.2,  3.8,  750,   84,  8.89]
+        - [22.2,  5.6, 1000,  124,  8.04]
+        - [22.2,  7.8, 1250,  173,  7.22]
+        - [22.2, 10.0, 1500,  222,  6.76]
+        - [22.2, 12.5, 1750,  278,  6.31]
+        - [22.2, 15.6, 2000,  346,  5.78]
+        - [22.2, 18.8, 2300,  417,  5.51]
+        - [22.2, 23.0, 2600,  511,  5.09]
+        - [22.2, 28.8, 3000,  639,  4.69]
+        - [22.2, 37.5, 3500,  833,  4.20]
+        - [22.2, 46.9, 4000, 1041,  3.84]
+        - [22.2, 59.0, 4500, 1310,  3.44]
+  source: "使用者 2026-11-04 貼的馬達規格圖（基本參數、性能參數、台架測試表；未存進 repo，廠商資料）；型號、重量與手冊一致"
+  confirmed: true   # 使用者提供；沒有拆機實測
 battery:
   value: "6S 22000 mAh（電裝圖）；BATT_MONITOR 0（沒有電池監控、Log 沒有電壓）"
   source: "電裝圖（未確認）；hero.param（BATT_MONITOR）"

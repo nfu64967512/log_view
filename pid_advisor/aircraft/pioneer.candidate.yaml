@@ -41,6 +41,7 @@ wing_span_m:
   source: "SPECS（手冊 p3）"
   confirmed: false
 lift_motor:
+  # 2026-11-04 使用者已貼 6518 KV200 規格圖與台架測試表，見 pioneer.yaml；這裡保留手冊紀錄
   value: "定製 M6518 KV200 ×4，423 g；運行約 1.2 kW、最大約 4.2 kW（手冊數字）"
   source: "SPECS（手冊 p12）"
   confirmed: false
@@ -49,6 +50,7 @@ lift_propeller:
   source: "SPECS（手冊 p12）"
   confirmed: false
 forward_motor:
+  # 2026-11-04 使用者已貼 6525 KV180 規格圖與台架測試表，見 pioneer.yaml；實裝前推槳仍未確認
   value: "定製 X6525 KV180，563 g；前推槳 21 吋（533.4 mm）"
   source: "SPECS（手冊 p12）"
   confirmed: false

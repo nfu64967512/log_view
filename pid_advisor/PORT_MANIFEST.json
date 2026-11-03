@@ -14,14 +14,16 @@
    "dst": "pid_advisor/aircraft/hero.candidate.yaml",
    "src": "pid_advisor/aircraft/hero.candidate.yaml",
    "src_sha256": "9a5442aef3dfcbb52588f74eabc56814c934dfe1c7df6945842e3a54fd7d2894",
-   "dst_sha256": "9a5442aef3dfcbb52588f74eabc56814c934dfe1c7df6945842e3a54fd7d2894",
-   "transform": "copy"
+   "dst_sha256": "3701c5b57d21c55033770fd4e1936c076aa66a1d539f0056efb14530065b14b8",
+   "transform": "copy",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "9a5442aef3dfcbb52588f74eabc56814c934dfe1c7df6945842e3a54fd7d2894"
   },
   {
    "dst": "pid_advisor/aircraft/hero.yaml",
    "src": "pid_advisor/aircraft/hero.yaml",
    "src_sha256": "818083d31be4d86eeedb5778828beb592446333e3f5ab9a34a16781d5d373691",
-   "dst_sha256": "ada68cad5ed8a8a099c007c7701163a6fa5c72c42ea50770bcca2dfe9fc3733e",
+   "dst_sha256": "9083241cf2d63c65cc129555f0e6d8b35dee4f6e27634fc424a001e88aaff8b4",
    "transform": "copy",
    "post_port_edit": true,
    "dst_sha256_at_port": "818083d31be4d86eeedb5778828beb592446333e3f5ab9a34a16781d5d373691"
@@ -30,8 +32,10 @@
    "dst": "pid_advisor/aircraft/pioneer.candidate.yaml",
    "src": "pid_advisor/aircraft/pioneer.candidate.yaml",
    "src_sha256": "92df91d7b4d55cf572ed0cbc3a88aa876d16b732374c8e65d648a84a17fff111",
-   "dst_sha256": "92df91d7b4d55cf572ed0cbc3a88aa876d16b732374c8e65d648a84a17fff111",
-   "transform": "copy"
+   "dst_sha256": "99791ee32cbe0cd268396b68627d151113fe72c373f0f60edce34e2282df3e0c",
+   "transform": "copy",
+   "post_port_edit": true,
+   "dst_sha256_at_port": "92df91d7b4d55cf572ed0cbc3a88aa876d16b732374c8e65d648a84a17fff111"
   },
   {
    "dst": "pid_advisor/experiments/experiment_index.csv",
