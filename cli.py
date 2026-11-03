@@ -9,6 +9,7 @@
   python main.py --cli ekfsrc <log.bin>                   # EKF 來源檢查:有沒有偷參考 GPS
   python main.py --cli crash <log.bin>                    # 失事 / 失效原因分析
   python main.py --cli pid yaw <log.bin>                  # PID 調參顧問(ArduPlane QuadPlane,離線唯讀;見 pid_advisor/)
+  python main.py --cli pid card <log.bin> --png card.png  # PID 摘要圖 1600×900(與 GUI『PID 調參』分頁的摘要卡同一個模型)
   python main.py --cli crash <log.bin> --png card.png     # 另存一張 1600×900 摘要圖(結論 + 關鍵訊號 + 原因檢查)
   python main.py --cli tune <log.bin> --segment 1         # PID 調參建議
   python main.py --cli tune --scenario p_high --slow      # PID 調參模擬情境(10 Hz 記錄)
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from typing import Any
 
 from core import align as align_mod
 from core import clock, ekfsrc, logio, pipeline, sim, sim_tuning, sync, timeline
@@ -95,9 +97,100 @@ def _add_source_args(p):
 
 
 def _pid(rest: list[str]) -> int:
-    """`--cli pid <子指令> …`:原樣交給 pid_advisor(離線唯讀;不載入位置 log)。"""
+    """`--cli pid <子指令> …`:原樣交給 pid_advisor(離線唯讀;不載入位置 log)。
+    唯一的例外是 ``pid card``(摘要圖):要畫圖(matplotlib),在這裡攔下來,``pid_advisor.__main__`` 的匯入閉包維持不含 Qt / matplotlib。"""
+    if rest[:1] == ["card"]:
+        return _pid_card(rest[1:])
     from pid_advisor.__main__ import main as pid_main
     return int(pid_main(rest) or 0)
+
+
+def _pid_card_load(log_path: str):
+    """``LogData``:``LogIndex.open_dataflash(log_path)``(先看檔頭、``allow_fallback=False``,**永不**呼叫 ``mavutil.mavlink_connection``)→
+    ``logio.logdata_from_index(index, log_path)``。``logio.load_bin`` 就是 ``LogIndex.open`` + 這一步,所以 ``t_base`` 與 GUI 相同(D4);
+    不用 ``load_bin``:它的 ``LogIndex.open`` 預設允許後備,不是 DataFlash 的檔會被交給 ``mavlink_connection``(依字串派送 UDP / 執行檔案)。
+    開檔失敗一律是 ``OSError`` / ``ValueError``:``FileNotFoundError``、``NotDataFlash``、``CorruptDataFlash`` 原樣;``allow_fallback=False`` 原樣
+    重新丟出的索引器例外(``AttributeError`` / ``TypeError`` / ``KeyError`` / ``IndexError``、pymavlink 的 ``Exception``『Unsupported format char』…)
+    包成 ``ValueError``——``_pid_card`` 印『無法讀取 log』、結束碼 2,不印 traceback。"""
+    from core.dflog import LogIndex
+    try:
+        index = LogIndex.open_dataflash(log_path)
+    except (OSError, ValueError):
+        raise
+    except Exception as e:  # noqa: BLE001 — 二進位專用開檔只讀這個檔:任何失敗都是『這個檔讀不了』
+        raise ValueError(f"{type(e).__name__}: {e}") from e
+    return logio.logdata_from_index(index, log_path)
+
+
+def _pid_card_analyze(log_path: str, vehicle: str | None = None):
+    """``(SummaryModel, SeriesSink, 各階段的錯誤)``:``_pid_card_load(log_path)``(``LogIndex.open_dataflash`` → ``logio.logdata_from_index``,
+    與 GUI 載入的 ``LogData`` 相同,所以 ``t_base`` 相同)→ ``DataFlashLog.from_index``(共用索引)→ ``api.analyze_all``(rate 的 ``SeriesSink`` 給主圖)→
+    ``build_summary``。"""
+    from core.pid_summary import build_summary
+    from pid_advisor import api
+    from pid_advisor.dflog import DataFlashLog
+    ld = _pid_card_load(log_path)
+    index: Any = ld.index                      # 二進位專用開檔建的 LogIndex(只讀;共用,不開第二份)
+    dlog = DataFlashLog.from_index(index, ld.path, vehicle=vehicle)
+    sink = api.SeriesSink()
+    try:
+        run = api.analyze_all(dlog, ctx=api.RunContext(sink=sink))
+        prof = dlog.profile
+    finally:
+        dlog.close()
+    model = build_summary({k: p.data for k, p in run.products.items()}, (), prof, ld.t_base, failed=dict(run.errors))
+    return model, sink, dict(run.errors)
+
+
+def _pid_card_model(log_path: str, vehicle: str | None = None):
+    """``(SummaryModel, SeriesSink)``:LogIndex.open_dataflash(log_path) → logio.logdata_from_index(index, log_path) →
+    DataFlashLog.from_index(ld.index, ld.path, vehicle=vehicle) → api.analyze_all(dlog, ctx=api.RunContext(sink=sink)) →
+    build_summary({k: p.data}, (), dlog.profile, ld.t_base, failed=run.errors)。
+    t_base 與 GUI 相同(LogData.t_base,core/types.py;``logio.load_bin`` = ``LogIndex.open`` + ``logdata_from_index``),所以 CLI 與 GUI 的卡片是同一個 SummaryModel。"""
+    model, sink, _errors = _pid_card_analyze(log_path, vehicle)
+    return model, sink
+
+
+def _pid_card(rest: list[str]) -> int:
+    """``--cli pid card <log> --png <檔>``:PID 摘要圖(16:9 圖卡,恰好 1600×900)。輸出目錄與其他 PID 子指令同一套安全檢查(不寫在原始 log 旁邊)。
+    ``--png`` 不是 ``.png`` 結尾就補上(``card`` → ``card.png``、``card.jpg`` → ``card.jpg.png``),目錄(含結尾分隔符號)拒絕;印出的是實際寫出的路徑。"""
+    from pathlib import Path
+    p = argparse.ArgumentParser(prog="vio_ate_studio --cli pid card",
+                                description="PID 調參顧問的摘要圖(1600×900 PNG;離線唯讀,不寫在原始 log 旁邊;與 GUI『PID 調參』分頁的摘要卡同一個模型)")
+    p.add_argument("log", help="DataFlash .BIN")
+    p.add_argument("--png", required=True, help="摘要圖存成這個 PNG(不是 .png 結尾會補上 .png;所在目錄不可以是 log 所在的目錄或放著原始 log 的目錄)")
+    p.add_argument("--vehicle", choices=("copter", "quadplane"), help="手動改判機型(預設依 log 自動偵測)")
+    args = p.parse_args(rest)                  # 參數錯誤 → SystemExit(2)
+    # --png 先正規化一次,之後的目錄檢查、存檔、印出的路徑都用它:
+    # 結尾是分隔符號 / 本身是目錄 → 拒絕(否則 Path 去掉結尾分隔符號後 .parent 變成上一層、檢查的不是實際寫入的目錄,matplotlib 卻寫出 <目錄>\.png);
+    # 不是 .png 結尾(不分大小寫)就補上 .png(與 GUI 匯出的 ``exporting.ensure_suffix("card_png", …)`` 同一條規則;不匯入 ui.pid,CLI 的匯入閉包不變)
+    raw_png = str(args.png)
+    png = raw_png if raw_png.lower().endswith(".png") else raw_png + ".png"
+    if raw_png.endswith(("/", "\\")) or Path(raw_png).is_dir() or Path(png).is_dir():
+        print(f"--png 必須是 PNG 檔名,不是目錄:{raw_png}", file=sys.stderr)
+        return 2
+    from pid_advisor import api
+    out = Path(png).parent
+    try:
+        api.check_output_dir([args.log], out, label="--png")
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    try:
+        model, sink, errors = _pid_card_analyze(args.log, args.vehicle)
+    except (OSError, ValueError) as e:
+        print(f"無法讀取 log:{e}", file=sys.stderr)
+        return 2
+    for stage, msg in errors.items():
+        print(f"{stage} 分析失敗:{str(msg).splitlines()[0] if msg else ''}", file=sys.stderr)
+    from ui import pid_card                    # 純 matplotlib(Agg),不需要 Qt
+    try:
+        written = pid_card.save_card_png(model, png, sinks={"rate": sink})
+    except Exception as e:  # noqa: BLE001 — 摘要圖失敗只回報(同 _crash 的 --png)
+        print(f"無法輸出摘要圖:{type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    print(f"已寫出 {written}")
+    return 0
 
 
 def main(argv=None) -> int:
@@ -107,7 +200,7 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="vio_ate_studio --cli", description="VIO/GPS ATE 分析")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("pid", help="PID 調參顧問(ArduPlane QuadPlane,離線唯讀):inventory / params / segments / rate / "
-                               "balance / yaw / compare;用法見 `--cli pid --help`")
+                               "balance / yaw / compare;用法見 `--cli pid --help`;摘要圖 `pid card <log> --png <file>`")
 
     pi = sub.add_parser("info", help="列出 log 中的位置來源、ARM 飛行段與事件")
     _add_source_args(pi)

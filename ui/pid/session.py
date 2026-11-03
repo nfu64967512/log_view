@@ -77,13 +77,15 @@ class ProfileInfo:
 @dataclass(frozen=True)
 class CoreStage:
     """J1 一個階段的結果:``value`` 是產物(失敗或不適用時為 None);``error`` 非空 = 這個階段失敗;``note`` 非空 = 不適用(寫原因);
-    ``extra`` 是階段的附帶產出(事件切段階段:advisor 視窗清單 ``tuple[AdvisorWindow, ...]``，給 header 的範圍選擇器)。"""
+    ``extra`` 是階段的附帶產出(事件切段階段:advisor 視窗清單 ``tuple[AdvisorWindow, ...]``，給 header 的範圍選擇器)。
+    ``md``(Stage 10,尾端欄位):事件切段階段成功時 = 分析器自己的 Markdown(與 CLI 的 ``segments.md`` 逐字相同);其他情況是空字串。"""
     stage: str
     value: Any = None
     error: str = ""
     note: str = ""
     seconds: float = 0.0
     extra: Any = None
+    md: str = field(default="", compare=False, repr=False)
 
     @property
     def ok(self) -> bool:
@@ -123,11 +125,15 @@ class UnitChip:
 
 @dataclass(frozen=True)
 class InventoryModel:
+    """盤點頁的模型。Stage 10 的尾端欄位:``data`` / ``md`` = ``api.run_inventory`` 的產物 dict 與 Markdown 原樣(摘要卡的 N/A 列、匯出與報告用;
+    與 CLI 的 ``inventory.json`` / ``inventory.md`` 同一份內容)。"""
     tiles: tuple[Tile, ...]
     rates: tuple[RateRow, ...]
     units: tuple[UnitChip, ...]
     duration_s: float | None = None
     n_messages: int = 0
+    data: dict | None = field(default=None, compare=False, repr=False)
+    md: str = field(default="", compare=False, repr=False)
 
 
 # ---------------------------------------------------------------- 證據頁(追蹤 / 馬達 / Yaw)的背景工作結果型別
@@ -152,7 +158,7 @@ class Evidence:
     """J2 / J3 / J4 (``rate`` / ``balance`` / ``yaw``)的結果。``data`` 是 ``api.run_*`` 回的產物 dict(與 CLI 寫的 JSON 同一份內容；不適用時為 None，``note`` 寫原因)；
     ``sink`` 是 ``api.SeriesSink``(分析器**實際用來算的**降採樣陣列，圖直接畫它，UI 不重算任何數字)；
     ``notes``：balance 的視窗索引 → 落地尾巴警告(分析器自己的 ``rate.tail_note``，balance 的產物沒有這個欄位)；
-    ``t0`` / ``t1``：指定區間(絕對秒)，None = 預設視窗。"""
+    ``t0`` / ``t1``：指定區間(絕對秒)，None = 預設視窗；``md``(Stage 10,尾端欄位):分析器自己的 Markdown(與 CLI 的 ``<kind>.md`` 逐字相同;不適用時是空字串)。"""
     kind: str
     data: dict | None = None
     sink: Any = field(default=None, compare=False, repr=False)
@@ -162,3 +168,39 @@ class Evidence:
     t1: float | None = None
     seconds: float = 0.0
     level: str = ""                  # ``api.CAPS[機型][分析]``:full / prelim / draft / na(多旋翼的 rate / yaw 是 prelim:頁面標『初步』)
+    md: str = field(default="", compare=False, repr=False)
+
+
+# ---------------------------------------------------------------- 參數頁(Stage 10)的背景工作結果型別
+
+@dataclass(frozen=True)
+class ParamRow:
+    """log 內的一個調參相關參數(PARM 的最後值)。``group`` 是 ``pid_advisor.paramfile.groups_for(profile)`` 的群組名;``text`` = ``pid_advisor.f32.fmt_param(value)``;
+    ``changes`` = 飛行中變更 ``(絕對 log 秒, 舊值文字, 新值文字)``(同一個參數在 log 裡出現多次而且值不同;``DataFlashLog.params()`` 的變更紀錄)。"""
+    name: str
+    group: str
+    value: float
+    text: str
+    changes: tuple[tuple[float, str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class LogParams:
+    """參數頁的『log 內的調參參數』:``rows`` 只含調參群組的參數(群組依 ``groups_for`` 的順序,群組內依名稱);``n_params`` = log 裡全部參數的個數;
+    ``n_changes`` = ``rows`` 裡有飛行中變更的參數個數;``note`` 非空 = 不適用(模擬資料、log 沒有 PARM)。"""
+    rows: tuple[ParamRow, ...]
+    n_params: int = 0
+    n_changes: int = 0
+    note: str = ""
+
+
+@dataclass(frozen=True)
+class ParamFileResult:
+    """載入的 .param:``data`` / ``md`` = ``api.run_params(path, firmware=…, against=…)`` 的產物(與 CLI ``pid params <path> [--against B] [--firmware X]``
+    逐位元相同);``log_diff`` = ``paramfile.diff(檔案 → log 內參數, groups_for(profile))``(相對變化 = (log − 檔案)／|檔案|;log 沒有 PARM 時是 None)。"""
+    path: str
+    against: str | None
+    firmware: str | None
+    data: dict = field(default_factory=dict, compare=False, repr=False)
+    md: str = field(default="", compare=False, repr=False)
+    log_diff: dict | None = field(default=None, compare=False, repr=False)

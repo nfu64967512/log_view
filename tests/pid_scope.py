@@ -233,8 +233,9 @@ def compare(found: dict[tuple[str, str], set[str]], allowed: dict[tuple[str, str
 # (``QNetworkAccessManager``、``QProcess``、``QDesktopServices.openUrl``)，它們不經過上面任何一個名稱——第四批審查實測:在 ``ui/pid/pages/yaw.py`` 匯入
 # ``PyQt6.QtNetwork`` / ``QProcess``，全倉掃描與閉包掃描都抓不到。這一層補上，只掃 PID 分頁的 GUI 檔案(3D 地圖的 WebEngine 需要網路，不在這裡:
 # 它不是 PID 路徑，也已經聲明過『只主張 Python 層級的 PID 路徑離線』)。
-#: PID 分頁的 GUI 檔案(相對專案根目錄;目錄遞迴):分頁本體與各頁(``ui/pid``)、背景工作(``ui/jobs.py``)、內嵌的引擎 A 面板(``ui/tuning.py``)
-QT_TARGETS = ("ui/pid", "ui/jobs.py", "ui/tuning.py")
+#: PID 分頁的 GUI 檔案(相對專案根目錄;目錄遞迴):分頁本體與各頁(``ui/pid``)、背景工作(``ui/jobs.py``)、內嵌的引擎 A 面板(``ui/tuning.py``)、
+#: Stage 10 的摘要卡繪圖(``ui/pid_card.py``)與它的繪圖原語(``ui/card_base.py``;GUI 的摘要頁與命令列 ``pid card`` 共用)
+QT_TARGETS = ("ui/pid", "ui/jobs.py", "ui/tuning.py", "ui/pid_card.py", "ui/card_base.py")
 #: 不准匯入的 Qt 模組(網路、序列埠、藍牙、內嵌瀏覽器、遠端物件)
 QT_BANNED_MODULES = {"QtNetwork", "QtSerialPort", "QtSerialBus", "QtBluetooth", "QtNfc", "QtWebEngineCore", "QtWebEngineWidgets", "QtWebEngineQuick",
                      "QtWebChannel", "QtWebSockets", "QtRemoteObjects", "QtHttpServer"}

@@ -1253,7 +1253,8 @@ class MainWindow(QMainWindow):
 
     def on_export_png(self):
         w = self.tabs.currentWidget()
-        if not isinstance(w, (plots.PlotWidget, Map3DWidget)) and not callable(getattr(w, "export_png", None)):
+        if (not isinstance(w, (plots.PlotWidget, Map3DWidget)) and not callable(getattr(w, "export_png", None))
+                and not callable(getattr(w, "save_card_png", None))):
             QMessageBox.information(self, "無法存圖", "目前分頁不是圖表,請切到任一張圖再存。")
             return
         res, ld = self.result, self.logdata
@@ -1265,14 +1266,27 @@ class MainWindow(QMainWindow):
         if self.logdata is not ld:
             self.statusBar().showMessage("⚠ 選檔期間載入了新的 log,未存圖 — 請再存一次")
             return
+        check = getattr(w, "check_export_target", None)
+        if callable(check):                             # PID 調參分頁:不寫在原始 log / 參數檔旁邊(失事分頁沒有這個檢查,行為不變)
+            try:
+                check(path)
+            except ValueError as e:
+                QMessageBox.warning(self, "無法存圖", str(e))
+                return
         try:
             if isinstance(w, Map3DWidget):
                 if not w.grab_map().save(path, "PNG"):
                     raise OSError("無法寫入 PNG")
             elif isinstance(w, plots.PlotWidget):
                 w.save_png(path, dpi=160)
-            elif not w.export_png(path):                # 非 PlotWidget 的分頁(例:PID 調參)自己存目前那一頁
-                raise OSError("無法寫入 PNG")
+            elif callable(getattr(w, "export_png", None)):
+                if not w.export_png(path):              # 非 PlotWidget 的分頁(例:PID 調參)自己存目前那一頁
+                    raise OSError("無法寫入 PNG")
+            elif callable(getattr(w, "save_card_png", None)):
+                if w.save_card_png(path) is None:       # 失事分頁:摘要圖 1600×900(ui/crash.py 不改)
+                    raise OSError("沒有摘要圖可存(先分析失事原因)")
+            else:
+                raise OSError("目前分頁不能存圖")
         except OSError as e:
             QMessageBox.critical(self, "寫入失敗", str(e))
             return

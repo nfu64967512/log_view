@@ -195,8 +195,10 @@ def flush(page) -> None:
 def make_panel(qapp):
     made: list[PidPanel] = []
 
-    def make(show: bool = True) -> PidPanel:
+    def make(show: bool = True, inner: str | None = "events") -> PidPanel:
         p = PidPanel()
+        if inner == "events":
+            p.tabs.setCurrentWidget(p.page_events)  # D1:摘要是預設頁;舊測試先切到事件頁,原本的『頁面沒開就不啟動』才成立
         p.resize(1300, 800)
         if show:
             p.show()
@@ -830,8 +832,9 @@ def test_page_text_helpers_ignore_hidden_placeholder_state(make_page):
 # ================================================================ 9. 面板:順序、惰性啟動、鍵、advisor 視窗、重新分析
 
 def test_inner_tab_order_and_glyphs(make_panel, synth):
-    p = make_panel()
-    assert [p.tabs.tabText(i) for i in range(p.tabs.count())] == ["事件", "盤點", "調參", "追蹤", "馬達", "Yaw"] and p.tabs.currentWidget() is p.tuning
+    p = make_panel(inner=None)
+    assert [p.tabs.tabText(i) for i in range(p.tabs.count())] == ["摘要", "事件", "盤點", "調參", "追蹤", "馬達", "Yaw", "參數", "比較", "報告"]
+    assert p.tabs.currentWidget() is p.page_summary                                                                     # D1:摘要是預設頁
     assert p.page_tracking.kind == "rate" and p.page_motors.kind == "balance" and p.page_yaw.kind == "yaw"
     assert all(p._glyphs[page].state is None for page in p.evidence_pages.values())
     for page in p.evidence_pages.values():
@@ -841,7 +844,7 @@ def test_inner_tab_order_and_glyphs(make_panel, synth):
 def test_evidence_jobs_start_only_when_their_page_is_shown_and_only_once(make_panel, synth, monkeypatch):
     p = make_panel()
     run_j1(p, synth["qp"].ld)
-    assert all(j.started == 0 for j in p.job_ev.values()) and p.tabs.currentWidget() is p.tuning                    # J1 完成、頁面沒開:證據工作一個都沒啟動
+    assert all(j.started == 0 for j in p.job_ev.values()) and p.tabs.currentWidget() is p.page_events              # J1 完成、頁面沒開:證據工作一個都沒啟動
     assert all(page.placeholder_text == "切到這個分頁時開始分析" for page in p.evidence_pages.values())
     show_inner(p, p.page_tracking)
     assert p.job_ev["rate"].started == 1 and p.job_ev["balance"].started == 0 and p.job_ev["yaw"].started == 0       # 只有被打開的那一頁
@@ -1039,6 +1042,7 @@ def test_main_window_range_selector_to_pages(synth, qapp):
         ld = synth["qp"].ld
         w.set_logdata(ld)
         pump(250)
+        w.p_pid.tabs.setCurrentWidget(w.p_pid.page_events)                  # D1:摘要頁顯示著會啟動追蹤分析;先切到事件頁,下面的 show_inner 才看得到『追蹤頁啟動』
         w.tabs.setCurrentWidget(w.p_pid)
         assert wait_until(lambda: not w.p_pid.job_core.active, 30000)
         show_inner(w.p_pid, w.p_pid.page_tracking)
@@ -1151,7 +1155,8 @@ def test_real_ground_log_117_shows_na_with_reasons_on_every_evidence_page_and_do
 def test_ui_pid_page_sources_have_no_prints_and_do_not_import_pid_advisor_at_module_level():
     import ast
     root = Path(__file__).resolve().parents[1] / "ui" / "pid"
-    for rel in ("charts.py", "pages/evidence.py", "pages/tracking.py", "pages/motors.py", "pages/yaw.py"):
+    for rel in ("charts.py", "pages/evidence.py", "pages/tracking.py", "pages/motors.py", "pages/yaw.py", "pages/summary.py", "pages/params.py",
+                "pages/compare.py", "pages/report.py", "compare_model.py", "exporting.py"):
         src = (root / rel).read_text(encoding="utf-8")
         tree = ast.parse(src)
         assert not [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "print"], rel
@@ -1461,7 +1466,7 @@ def test_clicking_an_evidence_tab_while_j1_runs_says_it_is_waiting_for_the_segme
     p = make_panel()
     p.set_logdata(synth["qp"].ld)
     assert wait_until(lambda: p.job_core.started == 1, 5000)
-    assert p.tabs.currentWidget() is p.tuning and p.page_tracking.placeholder_text == "切到這個分頁時開始分析"          # 還沒切過去:是惰性的說明
+    assert p.tabs.currentWidget() is p.page_events and p.page_tracking.placeholder_text == "切到這個分頁時開始分析"    # 還沒切過去:是惰性的說明
     p.tabs.setCurrentWidget(p.page_tracking)
     pump(120)
     assert p.job_core.active and p.job_ev["rate"].started == 0
@@ -1656,10 +1661,10 @@ def test_inventory_tiles_follow_the_evidence_pages_verdict_through_the_panel(mak
 
 
 def test_disabled_header_buttons_do_not_leak_development_stage_wording(qapp):
-    from ui.pid.header import TIP_SOON, PidHeader
+    from ui.pid.header import PidHeader
     h = PidHeader()
-    tips = [h.btn_param.toolTip(), h.btn_before.toolTip(), h.btn_export.toolTip()]
-    tips += [a.toolTip() for a in h.btn_export.menu().actions() if not a.isSeparator() and a is not h.act_png]            # 『目前頁存成 PNG』是已開放的功能(沒有 log 時只是停用)
-    assert len(tips) >= 6 and TIP_SOON == "尚未開放"
-    assert all("尚未開放" in t and "階段" not in t for t in tips), tips
+    tips = [h.btn_param.toolTip(), h.btn_before.toolTip(), h.btn_export.toolTip()]                                     # Stage 11:全部開放(停用時說明缺什麼)
+    tips += [a.toolTip() for a in (h.act_card_png, h.act_products, h.act_report_md, h.act_proposal_md)]
+    assert len(tips) == 7
+    assert all(t and "尚未開放" not in t and "階段" not in t for t in tips), tips
     h.deleteLater()

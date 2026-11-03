@@ -10,6 +10,11 @@
 * 各分析是否適用看 ``pid_advisor.api.CAPS``(``capability``):不支援的機型(固定翼、直升機、未知)事件切段是 ``na``,不跑。
 * J2 / J3 / J4(``run_evidence``，Stage 9):追蹤頁(rate)、馬達頁(balance)、Yaw 頁(yaw)**第一次顯示**時才各跑一次，重用 J1 算好的事件切段(``seg=``，``segment()`` 全程只算一次)，
   並放一個 ``api.SeriesSink`` 收集分析器**實際用來算的**降採樣陣列——圖直接畫它，UI 不重算任何數字。取消同樣只在交界(開跑前、跑完後)生效。
+* Stage 10:各產物的 **Markdown 一併保留**(``CoreStage.md`` / ``InventoryModel.md`` / ``Evidence.md``,與 CLI 的 ``<stem>.md`` 逐字相同;匯出與報告用);
+  參數頁的背景工作 ``log_params``(log 內的調參參數與飛行中變更)、``param_file``(載入的 .param == CLI ``pid params``,另算檔案 → log 的差異)、
+  ``firmware_choices``(參數名清單的選項)。這裡不匯入任何新的 ``ui.pid.*`` 模組(離線守衛釘住了 worker 的閉包)。
+* Stage 11:比較頁的 ``rate_of_file``(『vs 另一份 .bin』:另一份 log 自己開索引、跑完就關,不取代目前的 log)與 ``compare_rates``(J5,
+  兩份 rate 結果交給不變的分析器 ``compare``)。
 """
 from __future__ import annotations
 
@@ -20,9 +25,13 @@ from typing import Any
 from core.vehicle import KIND_QUADPLANE, detect, facts_from_index
 
 from .session import (CORE_STAGES, EVIDENCE_KINDS, STAGE_INVENTORY, STAGE_PROFILE, STAGE_SEGMENTS, AdvisorWindow, CoreStage, Evidence,
-                      InventoryModel, ProfileInfo, RateRow, Tile, UnitChip)
+                      InventoryModel, LogParams, ParamFileResult, ParamRow, ProfileInfo, RateRow, Tile, UnitChip)
 
 NOTE_SIMULATED = "模擬資料沒有 .bin 位元組(記憶體表格)：只有『調參』頁可用"
+NOTE_NO_PARM = "這份 log 沒有 PARM(參數紀錄)"
+LOG_PARAMS_LABEL = "log 內參數"          # ``paramfile.from_params`` 的顯示名(差異的 b 端)
+#: 參數頁的名單選項(``--firmware`` 的值);``57591cb`` 是 ``copter-4.6.1`` 的別名(同一份檔),不重複列
+FIRMWARE_KEYS = ("874611a", "copter-4.6.1")
 #: 單位晶片優先列出的欄位(依這個機型的訊息名展開;log 沒有的略過)
 _KEY_FIELDS = (("RATE", "R"), ("RATE", "ROut"), ("ATT", "Roll"), ("{thr}", "CRt"), ("{thr}", "ThO"), ("{pid}", "P"), ("RCOU", "C1"), ("BAT", "Volt"))
 
@@ -51,10 +60,12 @@ def profile_info(index: Any, path: str, vehicle: str | None = None) -> ProfileIn
 
 
 def inventory_model(info: ProfileInfo) -> InventoryModel:
-    """盤點產物 → 畫圖用的模型(12 個能力磚、訊息速率、log 自己宣告的單位)。數字全部來自 ``api.run_inventory`` 的 dict,這裡只重排。"""
+    """盤點產物 → 畫圖用的模型(12 個能力磚、訊息速率、log 自己宣告的單位)。數字全部來自 ``api.run_inventory`` 的 dict,這裡只重排;
+    產物 dict 與 Markdown 原樣放在 ``data`` / ``md``(摘要卡與匯出用)。"""
     from pid_advisor import api, inventory
     prof = info.profile
-    entry = api.run_inventory(info.log).data["files"][0]
+    prod = api.run_inventory(info.log)
+    entry = prod.data["files"][0]
     tiles = []
     for label, a in entry["analyses"].items():
         aid = api.analysis_id(label)                      # 不認得的標籤丟 KeyError:新增標籤要先登記穩定 id
@@ -95,13 +106,92 @@ def inventory_model(info: ProfileInfo) -> InventoryModel:
         fi = census.get(msg, {}).get("fields", {}).get(fld)
         if fi is not None:
             units.append(UnitChip(f"{msg}.{fld}", str(fi.get("unit") or ""), fi.get("mult"), notes.get(f"{msg}.{fld}", "")))
-    return InventoryModel(tuple(tiles), tuple(rows), tuple(units), entry.get("duration_s"), len(census))
+    return InventoryModel(tuple(tiles), tuple(rows), tuple(units), entry.get("duration_s"), len(census), data=prod.data, md=prod.md)
 
 
 def segments_product(info: ProfileInfo) -> dict[str, Any]:
     """事件切段產物(``api.run_segments(...).data``，與 CLI 的 segments.json 同一份內容)。"""
     from pid_advisor import api
     return api.run_segments(info.log).data
+
+
+def segments_md(data: dict[str, Any]) -> str:
+    """事件切段產物 → 它的 Markdown。``api._segments_md`` 是 ``api.run_segments(...).md`` 的**同一個**產生函式(``api._segments_product``),
+    所以與 CLI 的 segments.md 逐字相同(測試固定);事件切段只算一次(``segments_product``),不為了 Markdown 再跑一次。"""
+    from pid_advisor import api
+    return api._segments_md(data)
+
+
+def firmware_choices() -> tuple[tuple[str, str], ...]:
+    """參數頁『名單』下拉的選項:``(--firmware 的值, 名單出處說明)``,取自 ``pid_advisor.firmware.PARAM_LIST_SOURCE``(別名 ``57591cb`` 不重複列)。
+    GUI 預設**不選任何名單**(D7:不替 4.6.3 的 log 默默套 874611a 的名單)。"""
+    from pid_advisor import firmware
+    return tuple((k, str(firmware.PARAM_LIST_SOURCE[k]["label"])) for k in FIRMWARE_KEYS)
+
+
+def log_params(info: ProfileInfo) -> LogParams:
+    """log 內的調參相關參數(``DataFlashLog.params()`` 的最後值,依 ``paramfile.groups_for(profile)`` 分組)與飛行中變更。
+    數值文字用分析器的 ``f32.fmt_param``(與 ``params`` 報告同一個格式);模擬資料 / 沒有 PARM → ``LogParams((), note=原因)``。"""
+    if info.log is None:
+        return LogParams((), note=NOTE_SIMULATED)
+    from pid_advisor import f32, paramfile
+    last, changes = info.log.params()
+    if not last:
+        return LogParams((), note=NOTE_NO_PARM)
+    groups = paramfile.groups_for(info.profile)
+    by_group = paramfile.grouped(paramfile.from_params(last, LOG_PARAMS_LABEL), groups)
+    def fmt(v: Any) -> str:
+        try:
+            return f32.fmt_param(float(v))
+        except (TypeError, ValueError):            # 非有限的值(NaN / inf):分析器的格式化拒絕,這裡只顯示破折號
+            return "—"
+
+    hist: dict[str, list[tuple[float, str, str]]] = {}
+    for c in changes:
+        hist.setdefault(str(c["name"]).upper(), []).append((float(c["t"]), fmt(c["old"]), fmt(c["new"])))
+    rows: list[ParamRow] = []
+    for label, _prefixes in groups:
+        for name, v in sorted(by_group.get(label, {}).items()):
+            rows.append(ParamRow(name, label, float(v), fmt(v), tuple(hist.get(name, ()))))
+    return LogParams(tuple(rows), n_params=len(last), n_changes=sum(1 for r in rows if r.changes))
+
+
+def param_file(info: ProfileInfo, path: str, firmware: str | None, against: str | None = None) -> ParamFileResult:
+    """載入一份 .param:``api.run_params(path, firmware=…, against=…)``(不帶 ``vehicle`` ⇒ 與 CLI ``pid params <path> [--against B] [--firmware X]`` 逐位元相同),
+    另算**檔案 → log** 的差異 ``paramfile.diff(檔案, log 內參數, groups_for(profile))``(相對變化 = (log − 檔案)／|檔案|;log 沒有 PARM 或是模擬資料時為 None)。
+    例外照常往外丟(背景工作的 ``failed``)。只讀檔,不寫任何東西。"""
+    from pid_advisor import api, paramfile
+    prod = api.run_params(path, firmware=firmware, against=against)
+    log_diff = None
+    if info.log is not None:
+        last, _changes = info.log.params()
+        if last:
+            log_diff = paramfile.diff(paramfile.parse(path), paramfile.from_params(last, LOG_PARAMS_LABEL), paramfile.groups_for(info.profile))
+    return ParamFileResult(str(path), str(against) if against else None, firmware, prod.data, prod.md, log_diff)
+
+
+def rate_of_file(path: str, ctx: Any) -> tuple[dict[str, Any], str]:
+    """比較頁的『vs 另一份 .bin』(Stage 11,D12c):對**另一份** log 跑 rate(預設視窗、預設 ``max_lag_s`` 0.5,與 J2 相同)。
+    ``api.run_rate(path)`` 自己開 ``DataFlashLog(Path)``(``LogIndex.open_dataflash``),用完由 ``api._use_log`` 關掉——**不碰目前的 log**、不取代它;
+    回傳 ``(產物 dict, Markdown)``(純資料,不帶索引)。取消只在開跑前、跑完後生效。"""
+    ctx.check()
+    ctx.progress("rate", 0, 1)
+    from pid_advisor import api
+    prod = api.run_rate(str(path))
+    ctx.check()
+    ctx.progress("done", 1, 1)
+    return prod.data, prod.md
+
+
+def compare_rates(before: dict[str, Any], after: dict[str, Any], ctx: Any) -> tuple[dict[str, Any], str]:
+    """J5 ``advisor-compare``:兩份 rate 結果(純 dict)交給**不變的**分析器 ``api.run_compare``(``compare.compare`` + ``to_report``)。
+    跨機型照分析器的規則拒絕(``refused: true`` 與原因);回傳 ``(產物 dict, Markdown)``,與 CLI ``pid compare`` 同一份內容。"""
+    ctx.check()
+    ctx.progress("compare", 0, 1)
+    from pid_advisor import api
+    prod = api.run_compare(before, after)
+    ctx.progress("done", 1, 1)
+    return prod.data, prod.md
 
 
 def advisor_windows(info: ProfileInfo, seg: dict[str, Any]) -> tuple[AdvisorWindow, ...]:
@@ -147,7 +237,7 @@ def run_evidence(kind: str, info: ProfileInfo, seg: dict[str, Any], ctx: Any, *,
             if n:
                 notes[i] = n
     ctx.progress("done", 1, 1)
-    return Evidence(kind, prod.data, sink, notes, "", t0, t1, time.perf_counter() - start, api.capability(prof, kind))
+    return Evidence(kind, prod.data, sink, notes, "", t0, t1, time.perf_counter() - start, api.capability(prof, kind), prod.md)
 
 
 def run_core(index: Any, path: str, ctx: Any, *, vehicle: str | None = None) -> dict[str, float]:
@@ -182,7 +272,9 @@ def run_core(index: Any, path: str, ctx: Any, *, vehicle: str | None = None) -> 
         st = _guard(STAGE_SEGMENTS, lambda: segments_product(info))
         if st.ok:                                    # header 的範圍選擇器要列出 advisor 視窗；算不出來不拖垮事件頁(只是選擇器少了那幾項)
             wins = _guard("windows", lambda: advisor_windows(info, st.value))
-            st = CoreStage(STAGE_SEGMENTS, st.value, st.error, st.note, st.seconds + wins.seconds, wins.value if wins.ok else ())
+            md = _guard("md", lambda: segments_md(st.value))         # Markdown 產生失敗(例:測試替換的產物缺欄位)只是少了報告的這一節
+            st = CoreStage(STAGE_SEGMENTS, st.value, st.error, st.note, st.seconds + wins.seconds, wins.value if wins.ok else (),
+                           md.value if md.ok else "")
     ctx.partial(STAGE_SEGMENTS, st)
     timings[STAGE_SEGMENTS] = st.seconds
     ctx.progress("done", total, total)

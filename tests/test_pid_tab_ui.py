@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import ast
+import dataclasses
 import os
 import sys
 import threading
@@ -39,6 +40,7 @@ from core import fakebin, logio, sim_tuning  # noqa: E402
 from core import pid_types as PT  # noqa: E402
 from core import vehicle as V  # noqa: E402
 from core.dflog import LogIndex  # noqa: E402
+from core.pid_summary import build_summary  # noqa: E402
 from core.types import EV_ARM, EV_DISARM, KIND_NED, LogData, LogEvent, TrajSource  # noqa: E402
 from tests import pid_dfsynth as dfsynth  # noqa: E402
 from tests import real_logs  # noqa: E402
@@ -48,6 +50,7 @@ from ui import theme  # noqa: E402
 from ui import tuning as tui  # noqa: E402
 from ui.jobs import BackgroundJob, JobCancelled  # noqa: E402
 from ui.main_window import MainWindow  # noqa: E402  (QtWebEngine 必須在 QApplication 建立之前載入)
+from ui.pid import panel as panel_mod  # noqa: E402
 from ui.pid import worker  # noqa: E402
 from ui.pid.pages import events as ev_page  # noqa: E402
 from ui.pid.pages import inventory as inv_page  # noqa: E402
@@ -126,8 +129,10 @@ def ld124():
 def make_panel(qapp):
     made: list[PidPanel] = []
 
-    def make(show: bool = True) -> PidPanel:
+    def make(show: bool = True, inner: str | None = "events") -> PidPanel:
         p = PidPanel()
+        if inner == "events":
+            p.tabs.setCurrentWidget(p.page_events)  # D1:摘要是預設頁;舊測試先切到事件頁,原本的『頁面沒開就不啟動』才成立
         p.resize(1300, 800)
         if show:
             p.show()
@@ -412,7 +417,7 @@ def test_worker_stage_error_is_isolated(synth, monkeypatch):
 # ================================================================ 3. 面板:佔位、機型 chip、惰性啟動
 
 def test_every_page_has_placeholder_text_without_a_log(make_panel):
-    p = make_panel()
+    p = make_panel(inner=None)
     assert p.session is None and not p.header.cmb_range.isEnabled() and not p.header.btn_reanalyze.isEnabled()
     assert p.page_events.placeholder_text and p.page_inventory.placeholder_text
     assert p.page_events.model is None and p.page_inventory.model is None
@@ -422,7 +427,7 @@ def test_every_page_has_placeholder_text_without_a_log(make_panel):
         assert page.fig.axes and any(t.get_text() for ax in page.fig.axes for t in ax.texts)      # 圖面上真的有佔位文字,不是空白軸
     p.set_logdata(None)
     assert p.job_core.started == 0 and p.header.chip_vehicle is None
-    assert p.tabs.count() == 6 and p.tabs.currentWidget() is p.tuning                          # Stage 9:事件 | 盤點 | 調參 | 追蹤 | 馬達 | Yaw
+    assert p.tabs.count() == 10 and p.tabs.currentWidget() is p.page_summary                   # Stage 11:摘要(預設)| 事件 | 盤點 | 調參 | 追蹤 | 馬達 | Yaw | 參數 | 比較 | 報告
     for page in p.evidence_pages.values():                                                       # 證據頁(追蹤 / 馬達 / Yaw)沒有 log 也有佔位文字(細節見 test_pid_pages_ui)
         assert page.placeholder_text and page.state is None
         for f in page.figures():
@@ -476,6 +481,141 @@ def test_logdata_without_an_index_shows_na_and_starts_nothing(make_panel):
     for page in (p.page_events, p.page_inventory):
         assert page.state == PT.STATUS_NA and "沒有 log 欄位" in page.placeholder_text
     assert p.header.chip_vehicle is None
+
+
+def test_disabled_tooltips_never_send_the_user_to_pages_that_cannot_run(make_panel, sim_p_high):
+    """停用的〔設為「修改前」〕(header 與比較頁)、摘要圖、各分析、合併報告:模擬資料(只有引擎 A)永遠做不出 rate、摘要卡與分析器產物——
+    tooltip 寫模擬資料的原因,不叫使用者『先開…』『切到…』頁;只有位置來源(沒有索引)的資料同樣寫『沒有 log 欄位』。"""
+    p = make_panel(inner=None)
+    run_j1(p, sim_p_high["tables"])
+    pump(150)
+    h = p.header
+    assert p.session.simulated and p.tabs.currentWidget() is p.tuning
+    assert not h.btn_before.isEnabled() and not h.act_card_png.isEnabled() and not h.act_products.isEnabled() and not h.act_report_md.isEnabled()
+
+    def tips():
+        return {"header 修改前": h.btn_before.toolTip(), "比較頁 修改前": p.page_compare.btn_before.toolTip(), "摘要圖": h.act_card_png.toolTip(),
+                "各分析": h.act_products.toolTip(), "合併報告": h.act_report_md.toolTip()}
+
+    for name, t in tips().items():
+        assert "模擬資料" in t and "先開" not in t and "切到" not in t, (name, t)
+    ld = LogData(sources={"VISP": TrajSource("VISP", KIND_NED, np.array([1.0, 9.0]), ned=np.zeros((2, 3)))}, path="(只有位置)")
+    p.set_logdata(ld)
+    pump(150)
+    assert p.session.index is None
+    for name, t in tips().items():
+        assert panel_mod.NOTE_NO_INDEX in t and "先開" not in t and "切到" not in t, (name, t)
+
+
+def test_failed_inventory_stage_reaches_the_summary_card_like_the_cli(make_panel, synth, monkeypatch):
+    """J1 的盤點階段失敗、事件切段照做(``test_worker_stage_error_is_isolated``):摘要卡拿到與 CLI ``pid card``(``failed=run.errors``)同樣的
+    ``failed``(含 inventory)→ 結論 fail『分析失敗:盤點』;不是沒有盤點產物就把缺資料的列當成『0 段』而給出正常的結論。"""
+    monkeypatch.setattr(worker, "inventory_model", lambda info: (_ for _ in ()).throw(ValueError("FMT 壞了")))
+    p = make_panel(inner=None)                                                  # 摘要頁:鏈跑完
+    run_j1(p, synth["qp"])
+    st = p._inv_stage
+    assert st is not None and st.error == "ValueError: FMT 壞了" and p._inventory is None and p._seg is not None
+    assert wait_until(lambda: all(k in p._evidence or k in p._ev_failed for k in ("rate", "balance", "yaw"))
+                      and not any(j.active for j in p.job_ev.values()), 90000)
+    pump(200)
+    m = p.summary_model()
+    assert m is not None and m.verdict == PT.STATUS_FAIL and m.headline == "分析失敗:盤點"
+    prods = {k: d for k, (d, _md) in p.products().items() if k in panel_mod.LOG_STEMS}
+    assert "inventory" not in prods
+    notes = {k: e.note for k, e in p._evidence.items() if e.data is None and e.note}
+    assert m == build_summary(prods, (), p.profile_info.profile, p.session.t_base, failed={**p._ev_failed, "inventory": st.error}, notes=notes)
+    assert p.missing_kinds()["inventory"] == "失敗:ValueError: FMT 壞了"
+    chip = p.header.chip_verdict
+    assert chip is not None and "分析失敗" in chip.text() and chip.toolTip() == m.headline
+
+
+def test_header_verdict_does_not_say_analysing_for_evidence_never_started(make_panel, synth, monkeypatch):
+    """J1 之前就切到追蹤頁:只有 rate 跑;rate 結束後 balance / yaw 沒有啟動(鏈只在摘要 / 報告頁顯示時才走)——header 的結論 chip 不能寫『分析中』
+    (忙碌條也收起了),寫中性的 —『未執行』(tooltip 列出哪幾個);卡片的模型不變。切到摘要頁 → balance / yaw 啟動,跑的時候 chip 是摘要卡自己的結論,
+    跑完 = 摘要卡的大標。"""
+    real_build = panel_mod.build_summary
+    as_ok = {"on": False}
+
+    def build(*a, **kw):                    # 讓『沒有旗標』那一支也被測到(合成 log 只跑 rate 時,事件切段的列已經旗標了『注意』)
+        mm = real_build(*a, **kw)
+        return dataclasses.replace(mm, verdict=PT.STATUS_OK, verdict_text="分析中" if mm.pending else "未見旗標") if as_ok["on"] else mm
+
+    monkeypatch.setattr(panel_mod, "build_summary", build)
+    p = make_panel(inner=None)
+    p.tabs.setCurrentWidget(p.page_tracking)
+    run_j1(p, synth["qp"])
+    assert wait_until(lambda: ("rate" in p._evidence or "rate" in p._ev_failed) and not p.job_ev["rate"].active, 60000)
+    pump(200)
+    m = p.summary_model()
+    assert m is not None and set(m.pending) == {"balance", "yaw"}
+    assert p.job_ev["balance"].started == 0 and p.job_ev["yaw"].started == 0 and not p.header.lbl_busy.isVisible()
+    chip = p.header.chip_verdict
+    assert chip is not None and "分析中" not in chip.text() and "分析中" not in chip.toolTip(), chip.text()
+    assert "馬達" in chip.toolTip() and "Yaw" in chip.toolTip()
+    if m.verdict in (PT.STATUS_FAIL, PT.STATUS_BAD, PT.STATUS_WARN):             # 已經旗標的結論照常顯示(缺的分析改變不了它),tooltip 另外列出還沒跑的
+        assert chip.text().endswith(m.verdict_text) and chip.toolTip().startswith(m.headline) and "未執行" in chip.toolTip()
+    as_ok["on"] = True                                                          # 沒有旗標:不能寫『分析中』,也不能寫缺了分析才推得出的『未見旗標』
+    p._build_summary_now()
+    m = p.summary_model()
+    assert m.verdict == PT.STATUS_OK and set(m.pending) == {"balance", "yaw"}
+    chip = p.header.chip_verdict
+    assert chip is not None and chip.text() == "— 未執行", chip.text()
+    assert "馬達" in chip.toolTip() and "Yaw" in chip.toolTip() and "分析中" not in chip.toolTip()
+    assert "rgba(250,178,25" not in chip.styleSheet()                            # 中性(不是琥珀色的『注意』)
+    as_ok["on"] = False
+    gate = threading.Event()
+    real = worker.run_evidence
+
+    def slow(kind, info, seg, ctx, **kw):
+        gate.wait(10)
+        return real(kind, info, seg, ctx, **kw)
+
+    monkeypatch.setattr(worker, "run_evidence", slow)
+    try:
+        p.tabs.setCurrentWidget(p.page_summary)
+        assert wait_until(lambda: p.job_ev["balance"].started == 1 and p.job_ev["yaw"].started == 1, 5000)
+        pump(150)
+        m = p.summary_model()
+        chip = p.header.chip_verdict
+        assert chip is not None and "未執行" not in chip.text() and chip.text().endswith(m.verdict_text) and chip.toolTip() == m.headline
+        if m.verdict == PT.STATUS_OK:
+            assert chip.text() == "● 分析中"                                     # 真的在跑:『分析中』
+    finally:
+        gate.set()
+    assert wait_until(lambda: all(k in p._evidence or k in p._ev_failed for k in ("balance", "yaw")) and not any(j.active for j in p.job_ev.values()), 60000)
+    pump(200)
+    m = p.summary_model()
+    assert not m.pending and p.header.chip_verdict.toolTip() == m.headline and "未執行" not in p.header.chip_verdict.text()
+
+
+@pytest.mark.parametrize("broken", ["rate", "inventory"])
+def test_header_verdict_keeps_a_failure_when_other_evidence_never_started(make_panel, synth, monkeypatch, broken):
+    """審查後的回歸:追蹤頁上 rate 失敗(或盤點階段失敗),balance / yaw 從沒啟動——失敗是確定的結論(缺的分析改變不了它),
+    header 的 chip 仍寫『分析失敗』、tooltip 以摘要卡的大標開頭並列出還沒跑的分析,不被中性的『未執行』蓋掉。"""
+    if broken == "rate":
+        real = worker.run_evidence
+
+        def boom(kind, info, seg, ctx, **kw):
+            if kind == "rate":
+                raise ValueError("rate 壞了")
+            return real(kind, info, seg, ctx, **kw)
+
+        monkeypatch.setattr(worker, "run_evidence", boom)
+    else:
+        monkeypatch.setattr(worker, "inventory_model", lambda info: (_ for _ in ()).throw(ValueError("FMT 壞了")))
+    p = make_panel(inner=None)
+    p.tabs.setCurrentWidget(p.page_tracking)
+    p.set_logdata(synth["qp"])                                                  # rate 失敗會寫 last_error,所以不用 run_j1(它要求沒有錯誤)
+    assert wait_until(lambda: p.job_core.started >= 1 and not p.job_core.active, 60000)
+    assert wait_until(lambda: ("rate" in p._evidence or "rate" in p._ev_failed) and not p.job_ev["rate"].active, 60000)
+    pump(200)
+    m = p.summary_model()
+    assert m is not None and m.verdict == PT.STATUS_FAIL and set(m.pending) == {"balance", "yaw"}
+    assert m.headline == ("分析失敗:追蹤" if broken == "rate" else "分析失敗:盤點")
+    assert p.job_ev["balance"].started == 0 and p.job_ev["yaw"].started == 0
+    chip = p.header.chip_verdict
+    assert chip is not None and "分析失敗" in chip.text() and "未執行" not in chip.text(), chip.text()
+    assert chip.toolTip().startswith(m.headline) and "馬達" in chip.toolTip() and "Yaw" in chip.toolTip()
 
 
 def test_hidden_tab_starts_nothing_and_first_show_starts_once(make_panel, synth):
@@ -663,11 +803,12 @@ def test_header_buttons_are_not_dead_looking(make_panel, synth):
     run_j1(p, synth["qp"])
     h = p.header
     assert h.btn_reanalyze.isEnabled()
-    for b in (h.btn_param, h.btn_before):
-        assert not b.isEnabled() and b.toolTip()                       # 停用的按鈕一定有 tooltip 說明
+    assert h.btn_param.isEnabled() and h.btn_param.toolTip()            # Stage 10:〔載入 .param…〕開放
+    assert not h.btn_before.isEnabled() and h.btn_before.toolTip()      # 停用的按鈕一定有 tooltip 說明(事件頁:追蹤分析還沒跑)
     assert h.btn_export.menu() is not None and h.act_png.isEnabled()
-    disabled = [a for a in h.btn_export.menu().actions() if not a.isSeparator() and not a.isEnabled()]
-    assert len(disabled) >= 3 and all(a.toolTip() for a in disabled)
+    acts = [h.act_card_png, h.act_products, h.act_report_md, h.act_proposal_md]
+    assert all(a.toolTip() for a in acts)                               # Stage 11:每一項都說明寫出什麼(停用時說明缺什麼)
+    assert h.act_products.isEnabled() and h.act_report_md.isEnabled() and not h.act_card_png.isEnabled()      # J1 的產物已在;摘要卡還沒有
     got = []
     p.analyzeRequested.connect(lambda: got.append(1))
     started = p.job_core.started
@@ -930,6 +1071,12 @@ def test_tuning_panel_draft_mode_disables_param_export(qapp, p_high_report, tmp_
     w.set_embedded(False)
     assert w.lbl_title.isVisible() and w.btn_analyze.isVisible()
     w.close()
+    # 收尾同 make_panel:ui/tuning.py 的 QTimer.singleShot(0, …)(表格列高)要在元件還活著時跑完,再明確刪掉。
+    # 否則這個獨立的 TuningPanel 在之後某次 gc 時才被回收、計時器打到已刪除的元件 → PyQt6 直接中止程式(0xC0000409;
+    # 何時發生取決於 gc 的時機,整套 test_pid_*.py 一起跑、前面的模組變多時才出現)。
+    pump(60)
+    w.deleteLater()
+    pump(40)
 
 
 def test_pid_panel_proxies_the_tuning_panel_api(make_panel, p_high_report):

@@ -6,24 +6,51 @@
 * 範圍選擇器:整份 log | ARM 1 | ARM 2 … | advisor 視窗(QuadPlane 的 ``QSTABILIZE 0:01–0:42``、多旋翼的模式名 ``LOITER 5:41–10:16``；標籤取自分析器的預設視窗，
   時間是相對 log 起點的 m:ss) | 自訂。選前面幾項 → ``windowRequested(t0, t1)``(絕對秒，由 main_window 寫回左側欄的起訖欄位並驅動引擎 A);
   『自訂』= 跟著左側欄的起訖(使用者在別處改了區間，這裡就自動顯示成自訂或對應的 ARM / advisor 視窗)，選它本身不做任何事。
-* 按鈕:〔重新分析〕〔載入 .param…〕〔設為『修改前』〕〔匯出 ▾〕。後面三個的功能尚未開放，現在停用並在 tooltip 說明，不是死按鈕。
+* 結論 chip(Stage 10):摘要卡的結論(``SummaryModel.verdict`` / ``verdict_text``,形狀符號 + 文字;沒有旗標是中性的 ●『未見旗標』,不是綠色的『正常』),
+  tooltip = 摘要卡的大標;摘要還沒建好就沒有這個 chip。摘要卡還缺、但工作沒有在跑的證據分析(只有摘要 / 報告頁顯示時才啟動)→ 面板改放中性的
+  —『未執行』(tooltip 列出哪幾個),不寫『分析中』。
+* 按鈕:〔改判 ▾〕(手動改判機型;草案閘門另看引擎 A 自己的 QuadPlane 判斷,所以改判不會繞過勾選確認)〔重新分析〕
+  〔載入 .param…〕(Stage 10:選檔後在『參數』頁與 log 內的參數比對,只讀)〔設為「修改前」〕(Stage 11:目前 log 的追蹤結果存成比較頁的基準)
+  〔匯出 ▾〕(Stage 11:目前頁 PNG、摘要圖 PNG 1600×900、各分析 JSON／Markdown、合併報告 .md、變更提案草案 .md——**不輸出 .param**)。
+  每個匯出項目都經面板的同一套流程(預設目錄在專案的 ``var/pid_advisor/derived/`` 底下、對話框之後重新檢查不寫在原始 log 旁邊、覆寫前確認);
+  停用的按鈕與項目一律在 tooltip 說明缺什麼(``set_before_enabled`` / ``set_export_enabled``),不是死按鈕。
 """
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QMenu, QProgressBar, QPushButton, QVBoxLayout, QWidget)
+from PyQt6.QtGui import QAction, QActionGroup
+from PyQt6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QMenu, QProgressBar, QPushButton, QToolButton, QVBoxLayout, QWidget)
 
-from core.vehicle import CONF_HIGH, VehicleProfile
+from core.pid_types import STATUS_BAD, STATUS_FAIL, STATUS_OK, STATUS_WARN
+from core.vehicle import CONF_HIGH, KIND_COPTER, KIND_HELI, KIND_PLANE, KIND_QUADPLANE, VehicleProfile
 
 from .. import theme
 from .session import AdvisorWindow, PidSession, ProfileInfo
-from .style import chip
+from .style import STATE_TEXT, STATUS_DONE, chip, state_text
 
 CONF_TEXT = {"high": "高", "medium": "中", "low": "低"}
 RANGE_WHOLE, RANGE_ARM, RANGE_ADVISOR, RANGE_CUSTOM = "whole", "arm", "advisor", "custom"
 _TOL_S = 0.05                  # 範圍比對容許誤差(同 core.timeline.segment_matching)
 
-TIP_SOON = "尚未開放"
+TIP_PARAM = "載入 .param／.parm,在『參數』頁與 log 內的參數比對(只讀,不寫入飛控)"
+TIP_PARAM_SIM = "模擬資料沒有 .bin 與 PARM:只有『調參』頁可用"
+TIP_BEFORE = "把目前 log 的追蹤分析(rate)結果存成『修改前』基準(只在記憶體,換 log 後仍在);開修改後的 log,到『比較』頁按〔比較〕"
+TIP_BEFORE_NEED = "先開『摘要』『追蹤』或『比較』頁讓追蹤分析跑完"
+TIP_EXPORT = "匯出:目前頁 PNG、摘要圖、各分析 JSON／Markdown、合併報告、變更提案草案(不輸出 .param)"
+#: 匯出選單的項目(種類 = ``ui.pid.exporting.EXPORT_KINDS``)→ (選單文字, 啟用時的說明:寫出什麼)
+EXPORT_ITEMS = {
+    "page_png": ("目前頁存成 PNG…", "目前這一頁存成 PNG(摘要頁 = 恰好 1600×900 的摘要卡);預設存在專案的 var/pid_advisor/derived/ 底下,不寫在原始 log 旁邊"),
+    "card_png": ("摘要圖 PNG 1600×900…", "摘要卡存成恰好 1600×900 的 PNG(與命令列 pid card --png 同一套繪圖、同一個模型)"),
+    "products": ("各分析 JSON／Markdown…", "各分析的 <分析>.json 與 <分析>.md 寫進一個目錄(與命令列 pid <分析> --out 的檔案逐位元相同;"
+                                       "param_vs_log、compare_manual 是 GUI 才有的產物)"),
+    "report_md": ("合併報告 .md…", "合併報告 .md(=『報告』頁的全文:各分析的 Markdown 依固定順序串接)"),
+    "proposal_md": ("變更提案草案 .md…", "變更提案草案 .md(pid_advisor/templates/change_proposal.md;引擎 A 的建議值受閘門管制:"
+                                       "QuadPlane 要先在『參數』頁勾選確認;不輸出 .param)"),
+}
+#: 〔改判 ▾〕的選項(None = 自動偵測)
+OVERRIDE_ITEMS = ((None, "自動偵測"), (KIND_COPTER, "多旋翼"), (KIND_QUADPLANE, "QuadPlane"), (KIND_PLANE, "固定翼"), (KIND_HELI, "直升機"))
+#: 結論 chip 的顏色(沒有列出的 = 中性灰;ok 是中性的 ●『未見旗標』,不是綠色)
+VERDICT_COLOR = {STATUS_WARN: theme.S_WARN, STATUS_BAD: theme.S_CRIT, STATUS_FAIL: theme.S_CRIT}
 
 
 def vehicle_chip_tip(p: VehicleProfile) -> str:
@@ -37,7 +64,10 @@ def vehicle_chip_tip(p: VehicleProfile) -> str:
 class PidHeader(QWidget):
     windowRequested = pyqtSignal(float, float)     # 範圍選擇器選了整份 / ARM k → 分析區間(絕對秒)
     reanalyzeRequested = pyqtSignal()
-    exportPngRequested = pyqtSignal()
+    paramLoadRequested = pyqtSignal()              # 〔載入 .param…〕→ 面板開選檔對話框(``PidPanel.load_param_file``)
+    setBeforeRequested = pyqtSignal()              # 〔設為「修改前」〕→ ``PidPanel.set_before``
+    exportRequested = pyqtSignal(str)              # 匯出選單的一項(種類 = ``exporting.EXPORT_KINDS``)→ ``PidPanel.export``
+    vehicleOverrideRequested = pyqtSignal(object)  # 〔改判 ▾〕→ ``PidPanel.set_vehicle_override``(None = 自動偵測)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -45,6 +75,7 @@ class PidHeader(QWidget):
         self._advisor: tuple[AdvisorWindow, ...] = ()           # advisor 的預設視窗(J1 事件切段階段到了才有)
         self._window: tuple[float, float] | None = None         # 左側欄目前的起訖(絕對秒)
         self._ranges: list[tuple[str, float, float]] = []      # 與下拉選單同序:(種類, t0, t1)
+        self.chip_verdict: QLabel | None = None
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(6)
@@ -57,6 +88,9 @@ class PidHeader(QWidget):
         self.chips = QHBoxLayout()
         self.chips.setSpacing(6)
         r1.addLayout(self.chips)
+        self.verdict_host = QHBoxLayout()                       # 結論 chip(另一個版面:換機型 chip 的 _clear_chips 不會拿掉它)
+        self.verdict_host.setSpacing(6)
+        r1.addLayout(self.verdict_host)
         r1.addStretch(1)
         self.lbl_busy = QLabel("")
         self.lbl_busy.setObjectName("Hint")
@@ -86,28 +120,53 @@ class PidHeader(QWidget):
         self.lbl_range.setObjectName("Hint")
         r2.addWidget(self.lbl_range)
         r2.addStretch(1)
+        self.btn_override = QToolButton()
+        self.btn_override.setText("改判 ▾")
+        self.btn_override.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.btn_override.setToolTip("手動改判機型(只影響機型 chip、盤點、事件與證據分析;草案閘門另看引擎 A 自己的 QuadPlane 判斷,改判不會繞過勾選確認)")
+        omenu = QMenu(self.btn_override)
+        self._override_group = QActionGroup(omenu)
+        self._override_group.setExclusive(True)
+        self.override_actions: dict[str | None, QAction] = {}
+        for kind, text in OVERRIDE_ITEMS:
+            oa = omenu.addAction(text)
+            oa.setCheckable(True)
+            oa.setChecked(kind is None)
+            self._override_group.addAction(oa)
+            oa.triggered.connect(lambda _checked=False, k=kind: self.vehicleOverrideRequested.emit(k))
+            self.override_actions[kind] = oa
+        self.btn_override.setMenu(omenu)
         self.btn_reanalyze = QPushButton("重新分析")
         self.btn_reanalyze.setObjectName("Primary")
         self.btn_reanalyze.setToolTip("依目前的分析區間重新分析(調參建議與機型 / 盤點 / 事件)")
         self.btn_reanalyze.clicked.connect(self.reanalyzeRequested)
         self.btn_param = QPushButton("載入 .param…")
         self.btn_param.setEnabled(False)
-        self.btn_param.setToolTip(f"載入 .param 與 log 內的參數比對(參數頁,{TIP_SOON})")
+        self.btn_param.setToolTip(TIP_PARAM)
+        self.btn_param.clicked.connect(self.paramLoadRequested)
         self.btn_before = QPushButton("設為「修改前」")
-        self.btn_before.setEnabled(False)
-        self.btn_before.setToolTip(f"把目前結果存成『修改前』，開修改後的 log 再比較(比較頁,{TIP_SOON})")
+        self.btn_before.clicked.connect(self.setBeforeRequested)
+        self.set_before_enabled(False, TIP_BEFORE_NEED)
         self.btn_export = QPushButton("匯出")
         menu = QMenu(self.btn_export)
-        self.act_png = menu.addAction("目前頁存成 PNG…")
-        self.act_png.triggered.connect(self.exportPngRequested)
-        menu.addSeparator()
-        for text in ("摘要圖 PNG 1600×900", "各分析 JSON／Markdown", "合併報告 .md", "變更提案草案 .md"):
+        menu.setToolTipsVisible(True)
+        #: 匯出項目(種類 → QAction);每一項都經面板同一套流程(預設目錄、對話框之後重新檢查、覆寫確認)
+        self.export_actions: dict[str, QAction] = {}
+        for kind, (text, tip) in EXPORT_ITEMS.items():
             a = menu.addAction(text)
-            a.setEnabled(False)
-            a.setToolTip(TIP_SOON)
+            a.setToolTip(tip)
+            a.triggered.connect(lambda _checked=False, k=kind: self.exportRequested.emit(k))
+            self.export_actions[kind] = a
+            if kind == "page_png":
+                menu.addSeparator()
+        self.act_png = self.export_actions["page_png"]
+        self.act_card_png = self.export_actions["card_png"]
+        self.act_products = self.export_actions["products"]
+        self.act_report_md = self.export_actions["report_md"]
+        self.act_proposal_md = self.export_actions["proposal_md"]
         self.btn_export.setMenu(menu)
-        self.btn_export.setToolTip("匯出目前頁的圖；其餘匯出項目" + TIP_SOON)
-        for b in (self.btn_reanalyze, self.btn_param, self.btn_before, self.btn_export):
+        self.btn_export.setToolTip(TIP_EXPORT)
+        for b in (self.btn_override, self.btn_reanalyze, self.btn_param, self.btn_before, self.btn_export):
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             r2.addWidget(b)
         v.addLayout(r2)
@@ -155,9 +214,50 @@ class PidHeader(QWidget):
         self._rebuild_ranges()
         self.cmb_range.setEnabled(session is not None)
         self.btn_reanalyze.setEnabled(session is not None)
-        self.act_png.setEnabled(session is not None)
+        self.btn_override.setEnabled(session is not None)
+        self.set_before_enabled(False, TIP_BEFORE_NEED)
+        for kind in EXPORT_ITEMS:
+            self.set_export_enabled(kind, kind == "page_png" and session is not None, "先載入 log")
+        self.btn_param.setEnabled(session is not None and not session.simulated)
+        self.btn_param.setToolTip(TIP_PARAM_SIM if session is not None and session.simulated else TIP_PARAM)
         self.lbl_range.setText(session.span_text(session.t_base, session.t_last, 1) if session is not None else "")
+        self.set_verdict(None)
         self.set_busy(False)
+
+    # ---------------- 按鈕與匯出項目的啟用(面板依狀態呼叫;停用一定附原因) ----------------
+    def set_before_enabled(self, on: bool, tip: str = "") -> None:
+        self.btn_before.setEnabled(bool(on))
+        self.btn_before.setToolTip(TIP_BEFORE if on else (tip or TIP_BEFORE_NEED))
+
+    def set_export_enabled(self, kind: str, on: bool, tip: str = "") -> None:
+        """匯出選單的一項:啟用時 tooltip 說明寫出什麼;停用時說明缺什麼(``tip``)。未知的種類丟 ``KeyError``。"""
+        a = self.export_actions[kind]
+        a.setEnabled(bool(on))
+        text = EXPORT_ITEMS[kind][1]
+        a.setToolTip(text if on or not tip else f"{tip}({text})")
+
+    def set_override(self, kind: str | None) -> None:
+        """〔改判 ▾〕的勾選跟著面板目前的改判(不發訊號)。"""
+        a = self.override_actions.get(kind)
+        if a is not None:
+            a.blockSignals(True)
+            a.setChecked(True)
+            a.blockSignals(False)
+        self.btn_override.setText("改判 ▾" if kind is None else f"改判:{dict(OVERRIDE_ITEMS).get(kind, kind)} ▾")
+
+    # ---------------- 結論 chip ----------------
+    def set_verdict(self, verdict: str | None, headline: str = "", text: str = "") -> None:
+        """摘要卡的結論 → chip(形狀符號 + 文字;``ok`` 畫中性的 ●,不是綠色 ✓);``verdict`` 為 None = 拿掉(摘要還沒建好 / 換 log)。tooltip = 摘要卡大標。"""
+        if self.chip_verdict is not None:
+            self.verdict_host.removeWidget(self.chip_verdict)
+            self.chip_verdict.setParent(None)
+            self.chip_verdict.deleteLater()
+            self.chip_verdict = None
+        if verdict is None:
+            return
+        state = STATUS_DONE if verdict == STATUS_OK else verdict
+        self.chip_verdict = chip(state_text(state, text or STATE_TEXT.get(state, "")), VERDICT_COLOR.get(verdict), headline)
+        self.verdict_host.addWidget(self.chip_verdict)
 
     def _rebuild_ranges(self, keep: tuple[float, float] | None = None) -> None:
         """依 session / ARM / advisor 視窗重建下拉選單(``keep`` = 重建後要選回去的起訖)。順序:整份 | ARM… | advisor 視窗… | 自訂。"""
