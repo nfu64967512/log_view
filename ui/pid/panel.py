@@ -1,8 +1,8 @@
 """「PID 調參」分頁本體(主視窗的第二個分頁，``main_window.p_tune`` 是它的別名)。骨架仿 ``ui.crash.CrashPanel``：
 
   常駐 header(機型 / 韌體 / 模擬資料 / 結論 chip、範圍選擇器、忙碌條、按鈕)
-  內層分頁(順序固定):摘要(預設頁)| 事件(甘特圖)| 盤點(12 個能力磚 + 訊息速率)| 調參(內嵌既有的 ``TuningPanel``，引擎 A)| 追蹤 | 馬達 | Yaw
-  (Stage 9 的證據頁)| 參數(Stage 10)| 比較 | 報告(Stage 11)
+  內層分頁(順序固定):摘要(預設頁)| 判讀(知識庫判讀,圖形化)| 事件(甘特圖)| 盤點(12 個能力磚 + 訊息速率)| 調參(內嵌既有的 ``TuningPanel``，引擎 A)|
+  追蹤 | 馬達 | Yaw(Stage 9 的證據頁)| 參數(Stage 10)| 比較 | 報告(Stage 11)
 
 **代理 TuningPanel 的公開 API**(``set_report`` / ``set_busy`` / ``set_time`` / ``report`` / ``selected_axis`` / ``select_axis`` / ``is_busy``、
 ``seekRequested(float)``、``analyzeRequested``)，所以 ``test_gui.py`` 與 ``test_tuning_ui.py`` 不必改；``_run_tuning`` / ``_tune_gen`` 仍留在 main_window
@@ -24,6 +24,13 @@
 摘要頁**顯示出來**也會啟動證據工作(D1),而且用**同一組工作鍵** ``(工作階段, 事件切段序號, 自訂區間)``——之後再看追蹤 / 馬達 / Yaw 頁不會重跑;
 先跑 rate(第一張卡要它),rate 結束後才跑 balance 與 yaw(三個執行緒同時跑會互相拖慢)。卡片隨結果到達逐步重畫(最多 3 次,藏著時延後)。
 模擬資料(記憶體表格,只有引擎 A)→ 內層頁自動切到『調參』,摘要頁寫出原因;之後載入真的 log 而使用者還停在『調參』,就切回摘要。
+
+**判讀頁**(``ui.pid.pages.advice``,緊接在摘要之後):摘要卡建好之後,在**自己的** try/except 裡同步呼叫 ``core.pid_advice.evaluate``(同一份產物、
+同一張卡片;沒有新的背景工作,顯示出來時用摘要頁同一組工作鍵啟動證據分析)。只有圖形化元素(中止條件格、R14 分層樹、機型 chip、判不了條數;D13),
+判讀全文與出處是報告頁開頭的『判讀』一節(``to_markdown``)。判讀失敗只讓判讀頁顯示失敗佔位,摘要卡與 header 不受影響;摘要卡的每一種佔位
+(沒有 log、只有位置、模擬資料、J1 失敗、事件切段不適用或失敗、等事件切段、等追蹤)判讀頁都跟著換成同一個佔位並放掉舊的模型。
+判讀是 GUI 才有的產物(``advice``,同 ``param_vs_log``):``products(advice=True)``(報告與匯出)才含它;它的 JSON 與『判讀』一節的版本另記規則表檔案與
+知識檔的 sha256(``kb_digests``:每份 log 算一次,不在每次重建時讀檔)。沒有判讀時,合併報告與匯出確認的『尚未包含』寫出原因(同摘要卡的佔位)。
 
 **參數頁**(Stage 10,``ui.pid.pages.params``):log 內的調參參數與飛行中變更(背景工作 ``advisor-logparams``,參數頁顯示時才跑)、載入的 .param
 (``advisor-paramfile``;機型還沒偵測完就排隊)與差異,以及引擎 A 的草案(``ProposalGate``:QuadPlane 預設隱藏數值,勾選『我了解這是未查證草案』才顯示;
@@ -50,6 +57,8 @@ heli / 固定翼 / 未知機型只偵測並標示不適用與原因。
 """
 from __future__ import annotations
 
+import dataclasses
+import json
 import os
 import time
 import traceback
@@ -62,6 +71,7 @@ from typing import Any
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QFileDialog, QLabel, QMessageBox, QTabBar, QTabWidget, QVBoxLayout, QWidget
 
+from core import pid_advice
 from core.pid_summary import build_summary, span_text
 from core.pid_types import STATUS_BAD, STATUS_FAIL, STATUS_NA, STATUS_WARN, ProposalGate, SummaryModel, proposal_gate
 from core.tuning_model import SEV_BAD, SEV_WARN
@@ -75,6 +85,7 @@ from . import exporting, worker
 from .compare_model import (EXCLUDE, ORIGIN_TEXT, Baseline, CompareInputError, CompareView, classify_drop, compare_view, default_mapping,
                             labels_of, load_rate_json, make_baseline, relabel, roundtrip)
 from .header import RANGE_CUSTOM, TIP_BEFORE_NEED, PidHeader
+from .pages.advice import AdvicePage
 from .pages.compare import HINT_NO_BASELINE, HINT_READY, ComparePage
 from .pages.events import EventsPage
 from .pages.inventory import EVIDENCE_TILES, InventoryPage
@@ -229,6 +240,11 @@ class PidPanel(QWidget):
         self._forced_tuning = False                            # 『調參』頁是因為模擬資料才被選的(之後載入真的 log 要切回摘要)
         self._chain_export = False                             # 匯出要求所有證據分析(Stage 11 的匯出流程設定)
         self._summary_model: SummaryModel | None = None
+        self._advice: pid_advice.AdviceModel | None = None     # 知識庫判讀(摘要卡建好之後同步建;佔位時 None)
+        self._advice_product: tuple[dict, str] | None = None   # GUI 才有的產物 advice:(JSON 往返過的 dict, 報告的『判讀』一節)
+        self._advice_error = ""                                # 判讀失敗的訊息(只影響判讀頁,摘要卡與 header 不受影響)
+        self._advice_missing = ""                              # 沒有判讀的原因(摘要卡佔位的原因;『尚未包含』用,空的 = 還沒建 → 未執行)
+        self._kb_sha256: dict[str, str] | None = None          # 知識檔的 sha256(版本標記;每換一份 log 重算一次)
         self._tune_t_base = 0.0                                # 引擎 A 報告的顯示零點(set_report 給的)
         # ---- Stage 11:比較與匯出(基準與 export_root 換 log 之後仍在;其餘每換一份 log 重設)
         self._compare: CompareResult | None = None
@@ -255,6 +271,8 @@ class PidPanel(QWidget):
         v.addWidget(self.tabs, 1)
         self.page_summary = SummaryPage()
         self.page_summary.evidenceRequested.connect(self._on_card_evidence)
+        self.page_advice = AdvicePage()
+        self.page_advice.evidenceRequested.connect(self._on_card_evidence)     # 點中止格的列 / 分層樹的節點:與摘要卡同一條跳轉
         self.page_events = EventsPage()
         self.page_events.seekRequested.connect(self.seekRequested)
         self.page_events.windowRequested.connect(self.windowRequested)
@@ -283,14 +301,14 @@ class PidPanel(QWidget):
         self.page_report = ReportPage()
         #: 證據頁:分析種類 → 頁面(J2 / J3 / J4 各對應一頁)
         self.evidence_pages = {"rate": self.page_tracking, "balance": self.page_motors, "yaw": self.page_yaw}
-        #: 內層分頁(順序固定;最終 10 頁)
+        #: 內層分頁(順序固定;11 頁:判讀緊接在摘要之後)
         self._pages: list[tuple[QWidget, str]] = [
-            (self.page_summary, "摘要"), (self.page_events, "事件"), (self.page_inventory, "盤點"), (self.tuning, "調參"),
+            (self.page_summary, "摘要"), (self.page_advice, "判讀"), (self.page_events, "事件"), (self.page_inventory, "盤點"), (self.tuning, "調參"),
             (self.page_tracking, "追蹤"), (self.page_motors, "馬達"), (self.page_yaw, "Yaw"), (self.page_params, "參數"),
             (self.page_compare, "比較"), (self.page_report, "報告")]
-        #: 顯示出來就要證據分析的頁 → 要哪幾種(D1;同一組工作鍵,不重複跑):摘要與報告要全部,比較頁只要 rate
-        self._chain_kinds: dict[QWidget, tuple[str, ...]] = {self.page_summary: EVIDENCE_KINDS, self.page_report: EVIDENCE_KINDS,
-                                                             self.page_compare: ("rate",)}
+        #: 顯示出來就要證據分析的頁 → 要哪幾種(D1;同一組工作鍵,不重複跑):摘要、判讀與報告要全部,比較頁只要 rate
+        self._chain_kinds: dict[QWidget, tuple[str, ...]] = {self.page_summary: EVIDENCE_KINDS, self.page_advice: EVIDENCE_KINDS,
+                                                             self.page_report: EVIDENCE_KINDS, self.page_compare: ("rate",)}
         self._glyphs: dict[QWidget, _TabGlyph] = {}
         for page, name in self._pages:
             i = self.tabs.addTab(page, name)
@@ -399,6 +417,8 @@ class PidPanel(QWidget):
         self._param_res = None
         self._chain_export = False
         self._summary_model = None
+        self._drop_advice()
+        self._kb_sha256 = None
         self._compare = None
         self._ack = False
         self.page_params.reset_ack()
@@ -481,6 +501,7 @@ class PidPanel(QWidget):
         self._log_params = None
         self._param_res = None
         self._summary_model = None
+        self._drop_advice()
         self._chain_export = False              # 之前的匯出已經結束:重新分析 / 改判之後不再替它啟動藏著的證據分析
         self._compare = None                    # 重新分析:舊的比較(用舊的 rate)作廢
         self.page_compare.set_view(None)
@@ -488,7 +509,7 @@ class PidPanel(QWidget):
             self._status_compare("")
         self.page_events.show_pending("切到這個分頁時開始分析" if not self.isVisible() else "分析中…")
         self.page_inventory.show_pending("切到這個分頁時開始分析" if not self.isVisible() else "分析中…")
-        for page in (*self.evidence_pages.values(), self.page_params, self.page_summary):
+        for page in (*self.evidence_pages.values(), self.page_params, self.page_summary, self.page_advice):
             page.show_pending("切到這個分頁時開始分析" if not page.isVisible() else "分析中…")
         self._refresh_busy()
         self._sync_glyphs()
@@ -557,11 +578,15 @@ class PidPanel(QWidget):
         return bool(w.grab().save(path, "PNG"))
 
     # ================= 對外 API:Stage 10(產物、摘要、閘門、參數檔) =================
-    def products(self) -> dict[str, tuple[dict, str]]:
+    def products(self, *, advice: bool = False) -> dict[str, tuple[dict, str]]:
         """目前有的分析產物 ``{stem: (data, md)}``(``exporting.PRODUCT_ORDER`` 的順序;與 CLI 的 ``<stem>.json`` / ``<stem>.md`` 同一份內容)。
         只放真的有資料的(不適用 / 失敗 / 還在跑的不放,**沒有 None**);``param_vs_log`` 是 GUI 才有的產物(參數檔 → log 內參數的差異);
-        比較:自動配對 → ``compare``(== CLI ``pid compare``),手動配對 → ``compare_manual``(GUI 才有:修改後視窗改名後的副本)。"""
+        比較:自動配對 → ``compare``(== CLI ``pid compare``),手動配對 → ``compare_manual``(GUI 才有:修改後視窗改名後的副本)。
+        ``advice=True``(報告頁、合併報告與各分析的匯出)另含 GUI 才有的 ``advice``(知識庫判讀:``AdviceModel`` 的 JSON 與報告的『判讀』一節);
+        預設不含——它不是分析器的產物,沿用的呼叫端(摘要卡的輸入、『有沒有產物』)只看分析產物。"""
         out: dict[str, tuple[dict, str]] = {}
+        if advice and self._advice_product is not None:
+            out["advice"] = self._advice_product
         if self._inventory is not None:
             out["inventory"] = self._inventory
         if self._seg is not None:
@@ -624,6 +649,22 @@ class PidPanel(QWidget):
             else:
                 out[k] = "未執行"
         return out
+
+    def report_missing(self) -> dict[str, str]:
+        """合併報告與匯出確認的『尚未包含』:``missing_kinds()``,有 log 而沒有判讀時另加 ``advice``——判讀失敗(或摘要卡重建失敗)寫
+        『判讀(失敗:…)』,摘要卡是佔位時寫同一個原因(``不適用:…`` / ``失敗:…`` / ``分析中`` / ``未執行``),還沒建過寫『未執行』。
+        判讀全文只在報告裡(D13),所以缺了它一定要說。"""
+        out = self.missing_kinds()
+        if self._session is not None and self._advice_product is None:
+            if self._advice_error:
+                out["advice"] = f"失敗:{_first_line(self._advice_error)}"
+            else:
+                out["advice"] = self._advice_missing or "未執行"
+        return out
+
+    def advice_model(self) -> pid_advice.AdviceModel | None:
+        """目前的知識庫判讀(摘要卡還沒建好 / 佔位中 / 判讀失敗是 None)。"""
+        return self._advice
 
     def summary_model(self) -> SummaryModel | None:
         """目前摘要卡的模型(還沒建好 / 佔位中是 None)。與 CLI ``pid card`` 用同一個 ``build_summary``、同樣的輸入。"""
@@ -814,7 +855,8 @@ class PidPanel(QWidget):
         s = self._session
         if s is None:
             return ""
-        return exporting.merged_report(self.products(), log_name=s.name, scope=self._scope_text(), notes=self._report_notes(), missing=self.missing_kinds())
+        return exporting.merged_report(self.products(advice=True), log_name=s.name, scope=self._scope_text(), notes=self._report_notes(),
+                                       missing=self.report_missing())
 
     def export(self, kind: str) -> list[str]:
         """〔匯出 ▾〕的一項(對話框流程,§6.3):預設目錄 → 對話框 → 副檔名 → **重新檢查目標目錄** → 確認(還沒有結果的分析、會被覆寫的檔案)→ 寫檔。
@@ -1111,6 +1153,7 @@ class PidPanel(QWidget):
     def _on_failed(self, _gen: int, _name: str, msg: str) -> None:
         self.last_error = msg
         self._core_error = msg
+        self._drop_advice()
         for page in self._status_pages():
             page.show_failure(msg)
         self.page_compare.set_baseline(self._baseline)        # 基準列不受佔位影響(冪等)
@@ -1235,9 +1278,12 @@ class PidPanel(QWidget):
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             self._summary_model = None
+            self._drop_advice()
+            self._advice_error = f"{type(e).__name__}: {e}"                       # 沒有卡片就沒有判讀(判讀依卡片的列):『尚未包含』寫同一個失敗
             try:
-                self.page_summary.show_failure(f"{type(e).__name__}: {e}")
+                self.page_summary.show_failure(self._advice_error)
                 self.header.set_verdict(None)
+                self.page_advice.show_failure(self._advice_error)
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
         try:
@@ -1248,9 +1294,20 @@ class PidPanel(QWidget):
             traceback.print_exc()
 
     def _summary_placeholder(self, how: str, text: str) -> None:
+        """摘要卡換成佔位:判讀頁跟著換成同一個佔位(同一個原因),並放掉舊的判讀;『尚未包含』記下同一個原因。"""
         self._summary_model = None
         getattr(self.page_summary, how)(text)
         self.header.set_verdict(None)
+        missing = {"show_na": f"不適用:{_clip(text)}", "show_failure": f"失敗:{_first_line(text)}",
+                   "show_pending": "未執行" if text == MSG_LAZY else "分析中"}.get(how, "")
+        self._drop_advice(missing)
+        getattr(self.page_advice, how)(text)
+
+    def _drop_advice(self, missing: str = "") -> None:
+        """放掉判讀(模型、產物、失敗訊息);``missing`` = 『尚未包含』要寫的原因(空的 = 未執行)。"""
+        self._advice = self._advice_product = None
+        self._advice_error = ""
+        self._advice_missing = missing
 
     def _build_summary_now(self) -> None:
         s = self._session
@@ -1285,14 +1342,14 @@ class PidPanel(QWidget):
         inv = self._inv_stage
         if self._inventory is None and inv is not None and inv.error:       # J1 的盤點階段失敗(事件切段照做):與 CLI pid card 的 run.errors 同樣的輸入
             failed["inventory"] = inv.error
-        model = build_summary(products, (), info.profile, s.t_base,
-                              pending=[k for k in EVIDENCE_KINDS if k not in self._evidence and k not in self._ev_failed],
-                              failed=failed,
-                              notes={k: e.note for k, e in self._evidence.items() if e.data is None and e.note})
+        pending = [k for k in EVIDENCE_KINDS if k not in self._evidence and k not in self._ev_failed]
+        notes = {k: e.note for k, e in self._evidence.items() if e.data is None and e.note}
+        model = build_summary(products, (), info.profile, s.t_base, pending=pending, failed=failed, notes=notes)
         rate_ev = self._evidence.get("rate")
         sinks = {"rate": rate_ev.sink} if rate_ev is not None and rate_ev.sink is not None else {}
         self._summary_model = model
         self.page_summary.set_model(model, sinks)
+        self._build_advice(products, model, info.profile, pending, failed, notes)
         # header 的結論 chip:摘要卡還缺、而且工作沒有在跑的證據分析(只有摘要 / 報告頁顯示著才啟動 balance / yaw)→ 中性的『未執行』,
         # 不寫『分析中』、也不用缺了它們才推得出的『未見旗標』(卡片本身不變:它只在摘要頁看,那時鏈已經啟動)。已經旗標的結論(失敗 / 有問題 /
         # 注意)是真的,缺的分析改變不了它——照常顯示,tooltip 另外列出還沒跑的分析
@@ -1306,6 +1363,30 @@ class PidPanel(QWidget):
                 self.header.set_verdict(STATUS_NA, tip, VERDICT_NOT_STARTED)
         else:
             self.header.set_verdict(model.verdict, model.headline, model.verdict_text)
+
+    def _build_advice(self, products: Mapping[str, dict], model: SummaryModel, profile, pending: list[str], failed: Mapping[str, str],
+                      notes: Mapping[str, str]) -> None:
+        """摘要卡建好之後**同步**建知識庫判讀(``core.pid_advice.evaluate``:同一份產物、同一張卡片、同樣的 pending / failed / notes;範圍只取自卡片)。
+        在**自己的** try/except 裡:規則表讀不到、驗證失敗或評估丟例外,只讓判讀頁顯示失敗佔位——摘要卡與 header 已經畫好,不受影響。"""
+        try:
+            adv = pid_advice.evaluate(pid_advice.load_registry(), products, model, profile, pending=pending, failed=failed, notes=notes)
+            if self._kb_sha256 is None:                          # 版本標記:每份 log 算一次(知識檔只讀位元組,不解析)
+                self._kb_sha256 = pid_advice.kb_digests()
+            reg_sha = pid_advice.registry_file_sha256()          # 與 load_registry 共用快取:不再讀檔
+            data = json.loads(json.dumps(dataclasses.asdict(adv), ensure_ascii=False))
+            data["provenance"] = {"registry_sha256": reg_sha, "kb_sha256": dict(sorted(self._kb_sha256.items()))}
+            product = (data, pid_advice.to_markdown(adv, registry_sha256=reg_sha, kb_sha256=self._kb_sha256))
+            self.page_advice.set_model(adv)
+        except Exception as e:  # noqa: BLE001 — 計時器槽內:判讀的失敗不能波及摘要卡
+            traceback.print_exc()
+            self._drop_advice()
+            self._advice_error = f"{type(e).__name__}: {e}"
+            try:
+                self.page_advice.show_failure(self._advice_error)
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
+            return
+        self._advice, self._advice_product, self._advice_error = adv, product, ""
 
     def _on_card_evidence(self, ref) -> None:
         """點摘要卡的檢查列:切到那個分析的頁;有時間範圍就讓證據頁跟著那個視窗並把播放頭移過去(``seekRequested``;不發 ``windowRequested``——那會重跑引擎 A)。"""
@@ -1641,9 +1722,9 @@ class PidPanel(QWidget):
         """匯出要的東西,在對話框**之前**抓好(對話框期間換了 log 就放棄;只是暫時的區域變數)。"""
         s = self._session
         rate_ev = self._evidence.get("rate")
-        return SimpleNamespace(session=s, products=self.products(), inputs=self.export_inputs(), model=self._summary_model,
+        return SimpleNamespace(session=s, products=self.products(advice=True), inputs=self.export_inputs(), model=self._summary_model,
                                sinks={"rate": rate_ev.sink} if rate_ev is not None and rate_ev.sink is not None else {},
-                               gate=self.gate(), report=self.tuning.report(), missing=self.missing_kinds(),
+                               gate=self.gate(), report=self.tuning.report(), missing=self.report_missing(),
                                page_name=self.tabs.tabText(self.tabs.currentIndex()), scope=self._scope_text(), notes=self._report_notes(),
                                info=self._info, param_res=self._param_res)
 
@@ -1689,8 +1770,9 @@ class PidPanel(QWidget):
             QMessageBox.warning(self, "無法匯出", str(e))
             return []
         lines = []
-        if kind in _EXPORT_NEEDS_EVIDENCE and snap.missing:
-            lines.append("下列分析還沒有結果,不會包含:" + exporting.missing_text(snap.missing))
+        missing = {k: v for k, v in snap.missing.items() if k != "advice"} if kind == "card_png" else snap.missing    # 摘要卡 PNG 本來就不含判讀
+        if kind in _EXPORT_NEEDS_EVIDENCE and missing:
+            lines.append("下列分析還沒有結果,不會包含:" + exporting.missing_text(missing))
         over = exporting.existing(exporting.planned_files(kind, path, snap.products))
         if over:
             shown = "\n".join(f"  {p}" for p in over[:12]) + (f"\n  …共 {len(over)} 個" if len(over) > 12 else "")

@@ -217,7 +217,7 @@ def test_merged_report_is_the_concatenation_with_missing_kinds(hero_products):
     missing = {"inventory": "未執行", "yaw": "失敗:ValueError: boom\n\nTraceback (most recent call last):\n  File \"x\"", "balance": "分析中",
                "rate": "不適用:模擬資料"}
     head = ("# PID 調參顧問報告\n\n- log:`a.bin`\n- 範圍:整份 log · 0:00–5:00\n"
-            "- 每一節是對應分析的 Markdown(與 CLI 的 <stem>.md 相同;`param_vs_log`、`compare_manual` 是 GUI 才有的產物)\n")
+            "- 每一節是對應分析的 Markdown(與 CLI 的 <stem>.md 相同;`advice`、`param_vs_log`、`compare_manual` 是 GUI 才有的產物)\n")
     body = "\n# 事件切段\n\n| a |\n" + "\n# 參數檔檢查：a.param\n\n- p\n" + "\n# 修改前後比較\n\n- m\n" + "\n# Z 額外\n\n- z\n"
     txt = ex.merged_report(prods, log_name="a.bin", scope="整份 log · 0:00–5:00", notes=("手動配對:修改後 A → 修改前 B", "延遲設定不同"), missing=missing)
     assert txt == (head + "- 尚未包含:追蹤(不適用:模擬資料)、馬達(分析中)、Yaw(失敗:ValueError: boom)、盤點(未執行)\n"

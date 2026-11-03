@@ -6,10 +6,12 @@
 > `pid_advisor/`、`docs/`、`tests/test_pid_*.py` 已納入 git;`var/` 不進版控;`python main.py --cli pid …` 已接上;
 > `requirements.txt` 已加 `scipy`、`pytest`;整合測試見 `tests/test_pid_integration.py`。GUI 分頁與共用讀取器**仍未整合**(§9 的其餘項目照舊)。
 >
-> **現況註記(2026-11-03,整合計畫 Stage 10–11 之後)**:上面「GUI 分頁與共用讀取器仍未整合」已經過時。主視窗第二個分頁「PID 調參」已接上
+> **現況註記(2026-11-03,整合計畫 Stage 10–11 與知識庫判讀之後)**:上面「GUI 分頁與共用讀取器仍未整合」已經過時。主視窗第二個分頁「PID 調參」已接上
 > (Stage 6–11;共用讀取器 `core/dflog.py` 的 `LogIndex`、無頭 API `pid_advisor/api.py`),全部**離線唯讀**:不連飛控、不開序列埠、QuadPlane 不輸出 .param。
-> 內層 10 頁:**摘要(預設)**｜事件｜盤點｜調參｜追蹤｜馬達｜Yaw｜參數｜比較｜報告;另有 `& $py main.py --cli pid card <log.bin> --png <out.png>`(1600×900 摘要圖)。
-> 用法與誠實性規則見 [`docs/pid_advisor.md`](pid_advisor.md) §11.1–§11.5。**B1 飛完可以直接在 GUI 做 §5.1 的比對**(第 4 步的「GUI 做法」);命令列做法照舊有效、輸出逐位元相同。
+> 內層 11 頁:**摘要(預設)**｜**判讀**｜事件｜盤點｜調參｜追蹤｜馬達｜Yaw｜參數｜比較｜報告;另有 `& $py main.py --cli pid card <log.bin> --png <out.png>`(1600×900 摘要圖)。
+> 「判讀」緊接在摘要之後:人工維護的規則表 `pid_advisor/data/advice_rules.json`(評估器 `core/pid_advice.py`)套在分析產物與摘要卡上,頁面以圖形為主(機型／韌體／免責 chip、短免責句、結論橫幅、中止條件格、R14 分層樹;長文字不放),
+> 判讀全文與出處在報告頁開頭的「判讀」一節;**只在 GUI**(沒有命令列子指令、沒有黃金母帶);多旋翼 log 整份不適用(摘要卡的量測仍有效)。
+> 用法與誠實性規則見 [`docs/pid_advisor.md`](pid_advisor.md) §11.1–§11.6(判讀是 §11.6)。**B1 飛完可以直接在 GUI 做 §5.1 的比對**(第 4 步的「GUI 做法」);命令列做法照舊有效、輸出逐位元相同。
 > 測試改用閘門執行器(從專案根目錄):`& $py -X utf8 tests/tools/run_gate.py fast`(約 9 分鐘;`all` 約 20 分鐘,環境變數與判定見檔頭)。
 > Stage 12–15(引擎 A 的去留、`tune --param` 的閘門、退役 TuningPanel…)**沒有做**,要不要做由使用者決定。
 
@@ -201,7 +203,7 @@ Log 62–340 s，兩次飛行（模式依序 QSTABILIZE → QHOVER → QLOITER�
    （也可以反過來：先開 10-26 →〔設為「修改前」〕→ 再開 B1；基準換 log 後仍在。）**不要拿 `rate_lag3/rate.json` 當 GUI 的基準去比延遲**：它是 `--max-lag 3.0`，GUI 預設 0.5 s，延遲欄會整欄變灰（這是刻意的）。
    B1 的 `QLOITER` 會被自動配到 10-26 飛行 1 的近地 `QLOITER`；要和飛行 2 的高處段（`QLOITER #2`）比，用〔編輯配對〕手動配（列會標「手動配對」、產物叫 `compare_manual`）。
    把飛前 `.param` 拖到分頁 → 「參數」頁；〔對照 .param(--against)…〕選飛後那份 → 看「這一趟沒改參數」（相對變化方向與命令列 `--against` 相同）。參數名清單預設**不檢查**（Hero 是 4.6.3，不要套 874611a 的名單）。
-   「報告」頁＝各分析 Markdown 原文串接（可〔複製〕）；〔匯出 ▾〕寫到專案根目錄的 `var/pid_advisor/derived/gui_<飛行資料夾>_<檔名>/`（各分析的 JSON／MD 與命令列逐位元相同）。
+   「報告」頁＝各分析 Markdown 原文串接（開頭是 GUI 才有的「判讀」一節，見手冊 §11.6；可〔複製〕）；〔匯出 ▾〕寫到專案根目錄的 `var/pid_advisor/derived/gui_<飛行資料夾>_<檔名>/`（各分析的 JSON／MD 與命令列逐位元相同；`advice`、`param_vs_log`、`compare_manual` 是 GUI 才有的產物）。
    比較頁永遠標「重量、風、輸出裕度沒檢查」——這幾項仍要用 `flight_intake.md` 人工核對並寫進報告；參數頁的引擎 A 草案對 Hero 要勾選才顯示、永遠不匯出 .param，**不是建議值**。
    另外 `compare` 的「延遲 (s)」欄**沒有 `※` 標記**：yaw 的延遲是擺動週期約 1/4 的運動學相位差（roll／pitch 也不是乾淨的內環延遲），**CP01 改變擺動週期後這欄會跟著動，不要讀成內環速度的變化**；內環看 `yaw` 的桿脈衝 ω_r。**條件差太多就不宣稱改善來自參數。** B1（定高 ≥ 3 m）和 10-26 飛行 1（約 1 m）的差異包含高度；和飛行 2 的高處段比較時，那段是爬升下降、不是定高。
 5. **判讀**：B1 的主要問題改成「定高 ≥ 3 m、標準協定下，擺動與內環時間常數是多少，和 10-26 飛行 2 的高處段（0.195 Hz、窄帶功率 70%）與飛行 1 的近地段是否一致」（區分 H1 與 H2「擾動激發」）。若傾角是 10-26 之後才加，B1 就多了一個機構變因，要在報告明寫、k 的變化不能單獨歸給傾角。
@@ -281,6 +283,9 @@ Log 62–340 s，兩次飛行（模式依序 QSTABILIZE → QHOVER → QLOITER�
 - 把來源專案（vtol-hil-studio）裡的副本刪掉（使用者決定）。
 - `git init`／commit（vio_ate_studio 不是 repo；使用者沒要求）。
 - 寫入 `CLAUDE.md`（§6 草案要使用者同意）。
+- **改了知識庫標題或條目 ID 卻不同步規則表**：要在同一個變更裡同步更新 `pid_advisor/data/advice_rules.json` 的錨點（使用者定的維護責任；`tests/test_pid_advice_rules.py` 的錨點一致性測試會紅，這是刻意的閘門，不要為了讓它綠而放寬測試）。
+- 給判讀（`advice`）加命令列子指令或黃金母帶：使用者決定先當 GUI 才有的產物（同 `param_vs_log`），要做先問。
+- 擴充判讀規則表時：讓規則文字點名參數、寫阿拉伯數字（「4+1」除外）、讓〔官方原文〕門檻出旗標、把官方與影片的張力放進來（`tensions` 目前必須是空清單）、加症狀下拉／勾選清單／提案前提清單——都是使用者已經否決或延後的（前四項規則表驗證器也會擋）；手冊 §12「判讀頁」那幾項待確認問題同樣先問，不要自己改。
 
 ---
 
@@ -298,5 +303,6 @@ Log 62–340 s，兩次飛行（模式依序 QSTABILIZE → QHOVER → QLOITER�
 | 官方流程筆記 | `pid_advisor/knowledge/official_docs_notes.md`（Step 8 yaw bias：官方說大型 QuadPlane 常需刻意傾斜馬達增加航向權限，X 型向外傾） |
 | 來源登錄 | `pid_advisor/knowledge/source_registry.md` |
 | 新的 yaw 診斷怎麼算 | `pid_advisor/yawloop.py` 檔頭（模型、方法、已知偏差）；`tests/test_pid_yawloop.py` |
+| GUI 的知識庫判讀（判讀頁） | `docs/pid_advisor.md` §11.6；評估器 `core/pid_advice.py` 檔頭（結果語意、機型閘門、文字政策、維護責任）；規則表 `pid_advisor/data/advice_rules.json`；頁面 `ui/pid/pages/advice.py`；測試 `tests/test_pid_advice.py`、`test_pid_advice_policy.py`、`test_pid_advice_rules.py`（錨點一致性）、`test_pid_advice_ui.py`。只在 GUI，沒有命令列子指令 |
 | 報告／提案／測試卡模板 | `pid_advisor/templates/` |
 | 移植細節 | `pid_advisor/PORTING.md`、`pid_advisor/PORT_MANIFEST.json` |

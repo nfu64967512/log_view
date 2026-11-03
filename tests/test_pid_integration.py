@@ -225,7 +225,7 @@ def test_pid_layering():
     1. pid_advisor 只准匯入專案內的 core.dflog / core.vehicle / core.pid_types / core.flightwin(後三個 Stage 3~4 才出現);不可匯入 ui / cli / main / PyQt6 / matplotlib /
        core.tuning* / core.logio / core.timeline / core.types。
     2. core/* 不匯入 ui / PyQt6 / pid_advisor(core 是下層)。
-    3. 若 core/vehicle.py、core/pid_types.py、core/pid_summary.py 存在,只准用標準庫;core/flightwin.py 只准標準庫 + numpy;文字中不得出現 mavutil。
+    3. 若 core/vehicle.py、core/pid_types.py、core/pid_summary.py、core/pid_advice.py 存在,只准用標準庫;core/flightwin.py 只准標準庫 + numpy;文字中不得出現 mavutil。
     4. ui/pid/* 若存在,不得在模組頂層匯入 pid_advisor(PID 分析要延遲匯入:scipy 讓 import 要 1.65 s)。"""
     for p in (ROOT / "pid_advisor").rglob("*.py"):
         mods = _imported_modules(_tree(p))
@@ -241,7 +241,8 @@ def test_pid_layering():
         top = {m.split(".")[0] for m in _imported_modules(_tree(p))}
         assert not (top & {"ui", "PyQt6", "pid_advisor"}), (p.relative_to(ROOT).as_posix(), sorted(top & {"ui", "PyQt6", "pid_advisor"}))
     stdlib = set(sys.stdlib_module_names) | {"__future__"}
-    for rel, extra in (("core/vehicle.py", set()), ("core/pid_types.py", set()), ("core/pid_summary.py", set()), ("core/flightwin.py", {"numpy"})):
+    for rel, extra in (("core/vehicle.py", set()), ("core/pid_types.py", set()), ("core/pid_summary.py", set()), ("core/pid_advice.py", set()),
+                       ("core/flightwin.py", {"numpy"})):
         f = ROOT / rel
         if f.exists():
             top = {m.split(".")[0] for m in _imported_modules(_tree(f))}

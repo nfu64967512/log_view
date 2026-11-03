@@ -31,7 +31,8 @@ from .pid_types import (AXES, HEADLINE_MAX_CHARS, NEXT_STEPS_MAX, STATUS_BAD, ST
                         CardPlot, Check, EvidenceRef, SummaryModel, TracedNumber)
 
 __all__ = ["AXIS_NAME", "DIGIT_RE", "INVENTORY_IDS", "KIND_TEXT", "PENDING_TEXT", "PLOT_SPAN_S", "VERDICT_TEXT", "build_summary", "clock_text",
-           "digit_runs", "in_landing_tail", "lag_note", "pulse_transient", "resolve_path", "span_text", "traced_value"]
+           "digit_runs", "in_landing_tail", "lag_note", "pulse_transient", "resolve_path", "span_text", "traced_value",
+           "_overlaps"]      # _overlaps:core.pid_advice 的區段判定要和卡片同一條規則(名稱保留底線,行為不變)
 
 AXIS_NAME = {"roll": "Roll", "pitch": "Pitch", "yaw": "Yaw"}
 KIND_TEXT = {"inventory": "盤點", "segments": "事件", "rate": "追蹤", "balance": "馬達", "yaw": "Yaw"}

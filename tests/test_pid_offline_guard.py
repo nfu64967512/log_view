@@ -458,8 +458,9 @@ def test_pid_gui_files_have_no_qt_level_network_process_or_browser_entry_points(
     assert {"ui/jobs.py", "ui/tuning.py", "ui/pid/panel.py", "ui/pid/worker.py", "ui/pid/session.py", "ui/pid/charts.py", "ui/pid/pages/yaw.py",
             "ui/pid/pages/events.py",
             "ui/pid_card.py", "ui/card_base.py", "ui/pid/pages/summary.py", "ui/pid/pages/params.py",
-            "ui/pid/pages/compare.py", "ui/pid/pages/report.py", "ui/pid/compare_model.py", "ui/pid/exporting.py"} <= rels, sorted(rels)
-    # 掃描真的有東西可掃(Stage 10:摘要卡、摘要頁、參數頁;Stage 11:比較頁、報告頁、比較的資料模型、匯出)
+            "ui/pid/pages/compare.py", "ui/pid/pages/report.py", "ui/pid/compare_model.py", "ui/pid/exporting.py",
+            "ui/pid/pages/advice.py"} <= rels, sorted(rels)
+    # 掃描真的有東西可掃(Stage 10:摘要卡、摘要頁、參數頁;Stage 11:比較頁、報告頁、比較的資料模型、匯出;判讀 S2:判讀頁)
     assert len(rels) >= 14
     assert ps.qt_sites() == {}, ps.qt_sites()
 

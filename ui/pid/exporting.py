@@ -7,8 +7,11 @@
   在對話框**之後**再跑一次;違反丟 ``ValueError``(訊息原樣給使用者看)。
 * **副檔名**:``ensure_suffix`` 一律補上該類匯出的副檔名(``x.param`` → ``x.param.md``),所以不論使用者在對話框打什麼,都不會產生 ``.param`` 檔。
 * **產物**:``write_products`` 逐一交給 ``api.write_files``(``json.dumps(ensure_ascii=False, indent=1, default=str)``),與命令列 ``<stem>.json`` /
-  ``<stem>.md`` 逐位元相同;``param_vs_log``、``compare_manual`` 是 GUI 才有的產物(``GUI_ONLY_STEMS``),合併報告的開頭會說。
+  ``<stem>.md`` 逐位元相同;``advice``(知識庫判讀,``core.pid_advice``)、``param_vs_log``、``compare_manual`` 是 GUI 才有的產物(``GUI_ONLY_STEMS``),
+  合併報告的開頭會說。
 * **合併報告**(D13):``merged_report`` = 固定開頭 + 各產物的 Markdown 依 ``PRODUCT_ORDER`` 串接;『報告』頁顯示的與『合併報告 .md』寫出的是同一段文字。
+  ``advice`` 排在最前面:報告開頭就是『判讀』一節(``core.pid_advice.to_markdown``;判讀全文與出處只在這裡,判讀頁本身只有圖形化元素),
+  其後各分析的章節與 CLI 的 ``<stem>.md`` 逐字相同。
 * **變更提案草案**(D14):``proposal_draft`` 讀 ``pid_advisor/templates/change_proposal.md``,表頭列以**第一格**比對、整列替換;引擎 A 的建議數值只在
   ``gate.show_values``(QuadPlane 要先勾選『我了解這是未查證草案』)時才填,否則只寫『數值隱藏』的佔位列。**永遠不產生 ``.param`` 內容**:不呼叫
   ``report.param_file()``,也不搬 ``Finding.detail`` / ``Suggestion.reason``(它們可能帶數值)。
@@ -34,10 +37,10 @@ __all__ = ["CARD_FILE", "EXPORT_KINDS", "GUI_ONLY_STEMS", "PRODUCT_ORDER", "PROP
            "write_text"]
 
 ROOT = Path(__file__).resolve().parents[2]                         # 專案根目錄(預設匯出目錄錨定在這裡,不看目前工作目錄)
-#: 產物的固定順序(報告的章節順序、``products()`` 的順序);不在這裡的產物名排在後面(依名稱排序)
-PRODUCT_ORDER = ("inventory", "segments", "rate", "balance", "yaw", "params", "param_vs_log", "compare", "compare_manual")
-#: 沒有命令列對應的產物(合併報告的開頭會說明):參數檔對 log 的差異、手動配對後的比較
-GUI_ONLY_STEMS = ("param_vs_log", "compare_manual")
+#: 產物的固定順序(報告的章節順序、``products()`` 的順序);不在這裡的產物名排在後面(依名稱排序)。``advice``(判讀)在最前面:報告開頭的『判讀』一節
+PRODUCT_ORDER = ("advice", "inventory", "segments", "rate", "balance", "yaw", "params", "param_vs_log", "compare", "compare_manual")
+#: 沒有命令列對應的產物(合併報告的開頭會說明):知識庫判讀、參數檔對 log 的差異、手動配對後的比較
+GUI_ONLY_STEMS = ("advice", "param_vs_log", "compare_manual")
 CARD_FILE, REPORT_FILE, PROPOSAL_FILE = "pid_card.png", "pid_report.md", "change_proposal_draft.md"
 TEMPLATE = ROOT / "pid_advisor" / "templates" / "change_proposal.md"
 #: 匯出種類:目前頁 PNG、摘要圖 PNG、各分析 JSON／Markdown(一個目錄)、合併報告 .md、變更提案草案 .md(沒有 .param)
@@ -52,7 +55,7 @@ RISK_TEXT = "引擎 A 啟發式、未經證據驗證"
 MINUS = "-"            # == ui/tuning.py 的 MINUS(U+2212 在多數中文字型缺字形)
 _DIRS_WITH_VALUE = ("increase", "decrease", "set")                 # == core.tuning_model 的 DIR_UP / DIR_DOWN / DIR_SET(DIR_CHECK 沒有數值)
 #: 『尚未包含』用的產物名稱(log 階段沿用摘要卡的 ``KIND_TEXT``)
-_KIND_NAME = {**KIND_TEXT, "params": "參數", "param_vs_log": "參數檔與 log", "compare": "比較", "compare_manual": "比較(手動配對)"}
+_KIND_NAME = {**KIND_TEXT, "advice": "判讀", "params": "參數", "param_vs_log": "參數檔與 log", "compare": "比較", "compare_manual": "比較(手動配對)"}
 _BAD_NAME_CHARS = '<>"|?*:/\\'
 
 
@@ -159,9 +162,10 @@ def missing_text(missing: Mapping[str, str]) -> str:
 def merged_report(products: Mapping[str, tuple[dict, str]], *, log_name: str, scope: str, notes: Sequence[str] = (),
                   missing: Mapping[str, str] | None = None) -> str:
     """『報告』頁與『合併報告 .md』的全文:固定開頭(log 名、範圍、說明、尚未包含的分析、附註)+ 各產物的 Markdown(``ordered`` 的順序,每節前空一行)。
-    每一節就是該分析的 ``Product.md``(與命令列的 ``<stem>.md`` 相同);不重寫、不重算任何數字。"""
+    每一節就是該分析的 ``Product.md``(與命令列的 ``<stem>.md`` 相同);有 ``advice`` 時它排第一(『判讀』一節);不重寫、不重算任何數字。"""
+    gui_only = "、".join(f"`{x}`" for x in GUI_ONLY_STEMS)
     head = (f"# PID 調參顧問報告\n\n- log:`{log_name}`\n- 範圍:{scope}\n"
-            "- 每一節是對應分析的 Markdown(與 CLI 的 <stem>.md 相同;`param_vs_log`、`compare_manual` 是 GUI 才有的產物)\n")
+            f"- 每一節是對應分析的 Markdown(與 CLI 的 <stem>.md 相同;{gui_only} 是 GUI 才有的產物)\n")
     if missing:
         head += f"- 尚未包含:{missing_text(missing)}\n"
     head += "".join(f"- {n}\n" for n in notes)

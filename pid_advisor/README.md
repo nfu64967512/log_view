@@ -8,6 +8,8 @@
 ```
 pid_advisor/
 ├── knowledge/      # 研究結果：來源登錄、影片筆記、官方文件筆記、分層規則、知識表、參數版本對照
+├── data/           # 工具執行期資料：param_renames.json（舊名→新名＋倍率）、param_names_A8_874611a.txt／param_names_copter_4.6.1.txt（參數名清單）、
+│                   #   advice_rules.json（GUI 知識庫判讀的規則表，見下方）
 ├── aircraft/       # airframe_profile.yaml（空白模板）＋ *.candidate.yaml（專案既有紀錄，未確認）
 ├── templates/      # flight_intake（資料接收單）、flight_test_card、change_proposal、tuning_report
 ├── experiments/    # experiment_index.csv（每個實驗一列）
@@ -29,6 +31,17 @@ pid_advisor/
 - 讀法：先看 `knowledge/quadplane_tuning_rules.md`（分層判讀與流程）與 `knowledge/experience_table.md`（經驗→條件→證據→VTOL 轉譯→驗證）；
   要追原始依據再用條目 ID 查 `knowledge/video_notes.md`（約 1.1 MB，用錨點 `#v3-48` 之類跳）、`official_docs_notes.md`、`parameter_version_map.md`。
 - 數字政策見 `docs/pid_advisor.md` §2.5：知識庫裡沒有「本專案建議值」。
+
+## 判讀規則表（`data/advice_rules.json`）
+
+人工維護的知識庫判讀規則表（第一批 20 條，id 帶 `ADV:` 命名空間，和知識庫 ID 分開）。GUI「PID 調參」分頁的面板在摘要卡建好之後讀它
+（`ui/pid/panel.py` 的 `_build_advice`），交給評估器 `core/pid_advice.py`，結果畫在「判讀」頁、全文寫進報告頁開頭的「判讀」一節（頁面本身不讀規則表）；
+只在 GUI，命令列沒有對應子指令。每條規則只寫謂詞名稱與參數（白名單，不 eval）、出處錨點與文字，判定在 Python。
+政策由 `load_registry` 的驗證器擋（不合法就丟例外）：文字欄位不准有阿拉伯數字（唯一例外是「4+1」）、不准點名參數（Log 欄位只寫在 `log_fields`）、
+不准用正常／通過／健康／安全／可以繼續這類結論字；`kb_refs` 只存檔名＋標題／表格首格／粗體 ID／條列子字串，**不存行號**；門檻只准〔官方原文〕、
+`display_only`，永遠不出旗標。細節見手冊 §11.6。
+
+**維護責任**：改 `knowledge/` 裡的標題或條目 ID 的人，要在**同一個變更**裡同步更新這個檔的錨點；`tests/test_pid_advice_rules.py` 的錨點一致性測試讀目前的知識檔逐條比對，對不上就紅（刻意的）。執行中的 GUI 只讀一次規則表（`lru_cache`），改了這個檔要重開程式才生效。
 
 ## 開始分析前要先拿到的資料（一次列出）
 

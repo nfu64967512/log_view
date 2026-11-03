@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import os
 import struct
 import sys
@@ -238,7 +239,11 @@ def test_exported_json_md_bytes_equal_the_cli(make_panel, hero_ld, tmp_path, cap
     audit_guard.protect(log, hero_param)
     audit_guard.track_writes = True
     written = p.export_to("products", str(out))
-    assert written == [str(x) for x in exporting.planned_files("products", out, prods)]
+    full = p.products(advice=True)                                                # 匯出另含 GUI 才有的判讀(advice,排第一)
+    assert list(full) == ["advice", *prods] and full["advice"][1].startswith("## 判讀")
+    assert written == [str(x) for x in exporting.planned_files("products", out, full)]
+    assert json.loads((out / "advice.json").read_text(encoding="utf-8")) == full["advice"][0]
+    assert (out / "advice.md").read_text(encoding="utf-8") == full["advice"][1]
     argv = {st: ["pid", st, str(log)] for st in LOG_STEMS}
     argv["params"] = ["pid", "params", str(hero_param)]
     for stem, a in argv.items():
@@ -274,7 +279,7 @@ def test_dialog_target_is_rechecked_and_overwrite_is_confirmed(make_panel, synth
     out = tmp_path / "out"
     dialogs.paths.append(out)
     written = p.export("products")
-    assert [Path(x).name for x in written] == [f"{s}{e}" for s in LOG_STEMS for e in (".json", ".md")]
+    assert [Path(x).name for x in written] == [f"{s}{e}" for s in ("advice", *LOG_STEMS) for e in (".json", ".md")]     # 判讀(GUI 才有)排第一
     assert dialogs.of("question") == []                                                               # 全部都有結果、目錄是空的:不問
     good = (out / "rate.json").read_bytes()
     (out / "rate.json").write_text("改過", encoding="utf-8")
@@ -286,7 +291,7 @@ def test_dialog_target_is_rechecked_and_overwrite_is_confirmed(make_panel, synth
     assert (out / "rate.json").read_text(encoding="utf-8") == "改過"
     dialogs.paths.append(out)
     dialogs.replies.append(QMessageBox.StandardButton.Yes)
-    assert len(p.export("products")) == 10
+    assert len(p.export("products")) == 12
     assert (out / "rate.json").read_bytes() == good
     assert listing(log.parent) == raw_before
     assert audit_guard.stray_writes([out, p.export_root], probe_dirs=[tmp_path, out]) == []
@@ -453,11 +458,13 @@ def test_report_page_is_plain_text_concatenation_and_copy(make_panel, synth, qap
     assert [p.job_ev[k].started for k in EVIDENCE_KINDS] == [1, 1, 1]
     pg = p.page_report
     s = p.session
-    expect = exporting.merged_report(p.products(), log_name=s.name, scope=p._scope_text(), notes=p._report_notes(), missing=p.missing_kinds())
+    expect = exporting.merged_report(p.products(advice=True), log_name=s.name, scope=p._scope_text(), notes=p._report_notes(), missing=p.report_missing())
     assert pg.md == expect == p.report_text() and pg.text.toPlainText() == expect
     assert pg.text.isReadOnly() and pg.state is not None and pg.placeholder_text == ""
+    assert list(p.products(advice=True))[0] == "advice" and "\n## 判讀\n" in expect                 # 開頭是『判讀』一節(判讀全文只在報告頁)
+    assert expect.index("\n## 判讀\n") < expect.index(p.products()["inventory"][1])
     pos = 0
-    for stem, (_data, md) in p.products().items():                                     # 每一節依固定順序出現
+    for stem, (_data, md) in p.products(advice=True).items():                          # 每一節依固定順序出現
         i = expect.find(md, pos)
         assert i > pos, stem
         pos = i + len(md)

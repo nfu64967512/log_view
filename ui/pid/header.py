@@ -42,8 +42,8 @@ EXPORT_ITEMS = {
     "page_png": ("目前頁存成 PNG…", "目前這一頁存成 PNG(摘要頁 = 恰好 1600×900 的摘要卡);預設存在專案的 var/pid_advisor/derived/ 底下,不寫在原始 log 旁邊"),
     "card_png": ("摘要圖 PNG 1600×900…", "摘要卡存成恰好 1600×900 的 PNG(與命令列 pid card --png 同一套繪圖、同一個模型)"),
     "products": ("各分析 JSON／Markdown…", "各分析的 <分析>.json 與 <分析>.md 寫進一個目錄(與命令列 pid <分析> --out 的檔案逐位元相同;"
-                                       "param_vs_log、compare_manual 是 GUI 才有的產物)"),
-    "report_md": ("合併報告 .md…", "合併報告 .md(=『報告』頁的全文:各分析的 Markdown 依固定順序串接)"),
+                                       "advice(判讀)、param_vs_log、compare_manual 是 GUI 才有的產物)"),
+    "report_md": ("合併報告 .md…", "合併報告 .md(=『報告』頁的全文:開頭是『判讀』一節,其後各分析的 Markdown 依固定順序串接)"),
     "proposal_md": ("變更提案草案 .md…", "變更提案草案 .md(pid_advisor/templates/change_proposal.md;引擎 A 的建議值受閘門管制:"
                                        "QuadPlane 要先在『參數』頁勾選確認;不輸出 .param)"),
 }

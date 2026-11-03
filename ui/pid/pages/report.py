@@ -1,5 +1,6 @@
-"""「報告」頁(Stage 11,D13):長文字**唯一**的家。內容 = 各分析產物的 Markdown 原文依固定順序串接(``ui.pid.exporting.merged_report``;
-盤點、事件切段、追蹤、馬達、Yaw、載入的參數檔、比較——每一節與 CLI 的 ``<分析>.md`` 逐字相同),開頭寫 log、範圍與還沒包含的分析。
+"""「報告」頁(Stage 11,D13):長文字**唯一**的家。內容 = 各產物的 Markdown 原文依固定順序串接(``ui.pid.exporting.merged_report``):
+開頭是 GUI 才有的『判讀』一節(知識庫判讀全文與出處,``core.pid_advice.to_markdown``;沒有命令列對應),其後盤點、事件切段、追蹤、馬達、Yaw、
+載入的參數檔、比較——每一節與 CLI 的 ``<分析>.md`` 逐字相同;最前面寫 log、範圍與還沒包含的分析。
 
 * 唯讀、等寬字型的**純文字**(``QPlainTextEdit``);不用 ``QTextEdit.setMarkdown`` 渲染(管線表格能不能正確渲染沒有驗證過)。
 * 〔複製〕把全文放進剪貼簿(與『匯出 → 合併報告 .md』寫出的是同一段文字)。
@@ -17,7 +18,8 @@ from core.pid_types import STATUS_FAIL, STATUS_NA
 from ..style import STATUS_DONE, gui_text
 
 MSG_NO_LOG = "載入 log 後,切到這個分頁顯示合併報告"
-HINT = "各分析的 Markdown 原文(與 CLI 的 <分析>.md 逐字相同),純文字顯示;與『匯出 → 合併報告 .md』寫出的是同一段文字"
+HINT = ("開頭的『判讀』一節是 GUI 才有的知識庫判讀;其後各分析的 Markdown 原文與 CLI 的 <分析>.md 逐字相同。純文字顯示,"
+        "與『匯出 → 合併報告 .md』寫出的是同一段文字")
 
 
 class ReportPage(QWidget):

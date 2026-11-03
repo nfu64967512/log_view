@@ -1,0 +1,453 @@
+{
+  "schema": 1,
+  "kb_note": "人工維護的判讀規則表（GUI 的 PID 調參分頁用，評估器在 core/pid_advice.py）。改知識庫標題或條目 ID 的人，要在同一個變更裡同步更新這裡的錨點；錨點一致性測試會擋。文字欄位不准有阿拉伯數字、不准點名參數，Log 欄位只寫在 log_fields。",
+  "not_analyzed_layers": ["E", "F", "G", "H"],
+  "tensions": [],
+  "rules": [
+    {
+      "id": "ADV:vehicle-gate",
+      "layer": "FLOW",
+      "node": "top",
+      "kind": "gate",
+      "level": ["工程"],
+      "trigger": {"pred": "vehicle_gate", "args": {}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "狀態"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "0.2 來源一覽"}}
+      ],
+      "text": {
+        "title": "機型適用範圍",
+        "judgment": "知識庫的工作假設是一般的四旋翼升力加前推、非尾坐、非傾轉；機型對不上時，這套判讀不沿用",
+        "check_first": "確認機型、框架與升力配置",
+        "do_not": "不要把這套判讀套到傾轉、尾坐或多旋翼",
+        "cannot": "這份記錄的機型不是知識庫的工作假設，這套判讀不沿用；摘要卡的量測仍有效"
+      }
+    },
+    {
+      "id": "ADV:fw-unverified",
+      "layer": "FLOW",
+      "node": "top",
+      "kind": "gate",
+      "level": ["874611a"],
+      "trigger": {"pred": "firmware_unverified", "args": {}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R7. 先排除 Log 本身的陷阱"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "0.3 版本差異（會改變判讀的部分）"}}
+      ],
+      "text": {
+        "title": "韌體版本未查證",
+        "judgment": "這份記錄的韌體版本沒有和知識庫採用的原始碼樹對上；引用原始碼行為的判讀只供參考",
+        "check_first": "確認記錄裡的韌體版本與建置，再比對欄位的單位、正負號與寫入條件",
+        "do_not": "不要把原始碼樹的欄位定義直接套到未查證版本的記錄上",
+        "cannot": "記錄裡讀不到韌體版本有沒有查證；引用原始碼行為的判讀先只當參考"
+      },
+      "log_fields": ["VER", "MSG"]
+    },
+    {
+      "id": "ADV:ABORT-limit",
+      "layer": "ABORT",
+      "kind": "abort",
+      "abort": "反覆輸出受限",
+      "level": ["874611a", "官方"],
+      "trigger": {"pred": "check_status", "args": {"key": "limit_air", "products": ["inventory", "segments"], "flag": ["warn"],
+                                                   "axis_refs": [{"name": "limit_pct", "field": "pid.limit_frac", "fmt": ".1f", "scale": 100}]}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "反覆輸出受限"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R6. 飽和判讀要知道混控與限制邏輯"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "4. 中止條件（先停止該調參階段、排查後再繼續）"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-8-yaw-bias"}
+      ],
+      "text": {
+        "title": "反覆輸出受限",
+        "judgment": "空中有姿態輸出受限旗標的區段；受限時積分項不能長，追蹤誤差不是增益造成，建議先停在目前調參階段，排查後再繼續（不是飛行指令）",
+        "check_first": "推力裕度、航向偏差、命令限制與重量；知識庫的說法是航向軸通常最先受限，本工具沒有依軸排序，逐軸受限佔比只當參考；高度軸的輸出受限不計入這一列，本工具未判讀",
+        "do_not": "受限的時段不要拿來評估追蹤增益，也不要靠加大增益解決"
+      },
+      "log_fields": ["PIQR.Flags", "PIQP.Flags", "PIQY.Flags", "RATE.ROut", "RATE.POut", "RATE.YOut", "MOTB.ThrAvMx", "MOTB.ThrOut"]
+    },
+    {
+      "id": "ADV:ABORT-sag",
+      "layer": "ABORT",
+      "kind": "abort",
+      "abort": "不明壓降",
+      "level": ["官方"],
+      "trigger": {"pred": "check_status", "args": {"key": "battery_sag", "products": ["inventory", "segments"], "flag": ["warn"]}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "不明壓降"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "4. 中止條件（先停止該調參階段、排查後再繼續）"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-1-battery-and-expo-settings"},
+        {"code": "TR#transition-to-a-vtol-mode-from-fixed-wing"}
+      ],
+      "text": {
+        "title": "不明壓降",
+        "judgment": "空中有電池壓降的區段；電壓下陷會讓推力曲線變形，建議先停在目前調參階段，排查後再繼續（不是飛行指令）",
+        "check_first": "電池容量與放電能力、線材與接頭、電壓補償指向的電池與範圍",
+        "do_not": "有壓降時，原因查清楚之前不要調增益"
+      },
+      "log_fields": ["BAT.Volt", "BAT.VoltR", "BAT.Res", "BAT.Curr", "QTUN.ThO"]
+    },
+    {
+      "id": "ADV:ABORT-osc",
+      "layer": "ABORT",
+      "kind": "abort",
+      "abort": "明顯振盪",
+      "level": ["官方", "作者"],
+      "trigger": {"pred": "check_status", "args": {"key": "yaw_oscillation", "products": ["yaw"], "flag": ["warn"]}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "明顯振盪"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "4. 中止條件（先停止該調參階段、排查後再繼續）"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-5-first-flight"},
+        {"code": "TP#step-6-initial-aircraft-tune"},
+        {"video": "V3-30", "t": "21:47"}
+      ],
+      "text": {
+        "title": "明顯振盪（疑似）",
+        "judgment": "Yaw 有單一頻率的擺動旗標，疑似明顯振盪；建議先停在目前調參階段，排查後再繼續（不是飛行指令）",
+        "check_first": "振盪頻率落在剛體頻段還是高頻、比例項與微分項誰主導、濾波延遲、有沒有結構共振；高頻成分與微分衰減這個工具還沒有分析",
+        "do_not": "有振盪時，排除來源之前不要加大增益"
+      },
+      "log_fields": ["RATE.Y", "RATE.YDes", "PIQY.P", "PIQY.D", "PIQY.Dmod", "PIQY.SRate"],
+      "user_facts": ["目視或聽覺有振盪"]
+    },
+    {
+      "id": "ADV:yaw-gain-hold",
+      "layer": "C",
+      "node": "C",
+      "kind": "process",
+      "level": ["官方", "作者"],
+      "trigger": {"pred": "always", "args": {"outcome": "info"}},
+      "after": ["ADV:ABORT-osc"],
+      "when": {"any": [{"rule": "ADV:ABORT-osc", "outcomes": ["flagged"]}]},
+      "grey_nodes": ["C.yaw"],
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R15. Roll、Pitch、Yaw 分開對待（手冊 §7 第 4 條）"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "10b"}}
+      ],
+      "external_refs": [
+        {"code": "OV#yaw-tuning"},
+        {"code": "TP#step-8-yaw-bias"}
+      ],
+      "text": {
+        "title": "航向增益判讀暫緩",
+        "judgment": "Yaw 旗標成立時，航向軸由升力馬達的反扭矩差產生、混控時最先讓步，要先排除航向偏差、權限與機構，再談航向增益",
+        "check_first": "航向偏差、航向輸出是否受限、馬達對正與機架抗扭",
+        "do_not": "航向增益判讀暫緩，先排除航向偏差、權限與機構"
+      },
+      "log_fields": ["RATE.YOut", "PIQY.Flags", "PIQY.I"]
+    },
+    {
+      "id": "ADV:R2-excl",
+      "layer": "A",
+      "node": "A",
+      "kind": "next_check",
+      "level": ["官方", "官方原文", "874611a"],
+      "trigger": {"pred": "path_reference", "args": {"product": "balance", "values": [
+        {"name": "yaw_out_mean", "path": "$.steady_hover_weighted.terms.yaw_out_mean", "fmt": ".4f"},
+        {"name": "ccw_minus_cw", "path": "$.steady_hover_weighted.imbalance_us.ccw_minus_cw", "fmt": ".1f"}]}},
+      "after": ["ADV:ABORT-osc"],
+      "when": {"any": [{"rule": "ADV:ABORT-osc", "outcomes": ["flagged"]}]},
+      "threshold": {"tag": "官方原文", "policy": "display_only", "text": "無風、無桿量懸停時 `RATE.YOut` 長期大於 0.1", "kb_file": "quadplane_tuning_rules.md",
+                    "ref": "TP#step-8-yaw-bias"},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R2. I 不能掩蓋機械問題"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-8-yaw-bias"}
+      ],
+      "text": {
+        "title": "機構造成的航向偏差（排除項）",
+        "judgment": "Yaw 擺動旗標成立時，先把機構造成的航向偏差列為排除項：並列懸停段的航向輸出均值與反扭矩兩組馬達的輸出差，只當參考，不下分層判讀",
+        "check_first": "無風、無桿量的懸停段裡，航向輸出均值、各升力馬達輸出差、重心與馬達對正",
+        "do_not": "不要靠加大積分項或積分上限蓋過機構偏差"
+      },
+      "log_fields": ["RATE.YOut", "RCOU", "PIQY.I"],
+      "user_facts": ["無風", "無桿量"]
+    },
+    {
+      "id": "ADV:ABORT-sensor",
+      "layer": "ABORT",
+      "kind": "abort",
+      "abort": "顯著感測器／估測異常",
+      "level": ["官方", "作者"],
+      "trigger": {"pred": "seg_in_flight", "args": {"kinds": ["ekf_test_ratio_high", "vibe_clip_increase"]},
+                  "requires": {"inventory": ["estimator", "vibration"]}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "顯著感測器／估測異常"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "4. 中止條件（先停止該調參階段、排查後再繼續）"}}
+      ],
+      "analyzer_refs": ["segments.SegmentConfig"],
+      "external_refs": [
+        {"code": "OV#loiter-tuning"},
+        {"code": "TP#using-the-qautotune-mode-to-automate-tuning"}
+      ],
+      "text": {
+        "title": "感測器或估測異常",
+        "judgment": "空中有估測檢定比偏高或振動截波增加的區段；這是分析器的切段啟發式，不是知識庫門檻，建議先停在目前調參階段，排查後再繼續（不是飛行指令）",
+        "check_first": "減振與飛控安裝、羅盤位置與走線、定位品質；振動大小這個工具還沒有分析",
+        "do_not": "量測有疑慮時不要用這段記錄判讀增益"
+      },
+      "log_fields": ["XKF4.SV", "XKF4.SP", "XKF4.SH", "XKF4.SM", "VIBE.VibeX", "VIBE.VibeY", "VIBE.VibeZ", "VIBE.Clip", "IMU.EG", "IMU.EA"]
+    },
+    {
+      "id": "ADV:ABORT-power",
+      "layer": "ABORT",
+      "kind": "abort",
+      "abort": "動力或結構異常",
+      "level": ["874611a", "官方"],
+      "trigger": {"pred": "always", "args": {"outcome": "cannot_judge:not_analyzed"}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "動力或結構異常"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "4. 中止條件（先停止該調參階段、排查後再繼續）"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-7-test-qhover"},
+        {"code": "TP#step-8-yaw-bias"}
+      ],
+      "text": {
+        "title": "動力或結構異常",
+        "judgment": "推力損失事件、錯誤子系統、馬達失效旗標與電調遙測這個工具都還沒讀，判不了；現場看到動力或結構異常時，建議先停在目前調參階段（不是飛行指令）",
+        "check_first": "槳、馬達、電調、機架與機翼剛性、重心、馬達對正、電源線路",
+        "do_not": "推力或結構不足時任何增益都補不了，不要靠調增益處理"
+      },
+      "log_fields": ["ERR.Subsys", "ERR.ECode", "MSG.Message", "MOTB.FailFlags", "ESC.RPM", "ESC.Err", "ESC.Temp"]
+    },
+    {
+      "id": "ADV:ABORT-transition",
+      "layer": "ABORT",
+      "kind": "abort",
+      "abort": "轉換行為不符預期",
+      "level": ["官方"],
+      "trigger": {"pred": "seg_in_flight", "args": {"tiers": [
+        {"kinds": ["mode_vtol_fw_switch"], "in_flight": false, "on_hit": "cannot_judge:not_analyzed"},
+        {"kinds": ["qtun_trn_change"], "in_flight": false, "on_hit": "info"}]},
+                  "requires": {"inventory": ["transition"]}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "轉換行為不符預期"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "4. 中止條件（先停止該調參階段、排查後再繼續）"}}
+      ],
+      "external_refs": [
+        {"code": "TR#transition-to-fixed-wing-mode-from-vtol"},
+        {"code": "TP#step-11-evaluating-the-aircraft-tune"}
+      ],
+      "text": {
+        "title": "轉換行為（未解讀）",
+        "judgment": "記錄裡有轉換狀態（Trn）變化或切到固定翼的模式切換，本工具未解讀；轉換是否符合預期需你確認，不符合時建議先停在目前調參階段（不是飛行指令）",
+        "check_first": "同樣的問題在懸停模式是否也有、航向偏差、電源",
+        "do_not": "轉換的行為不要用單一角速率增益去修",
+        "cannot": "轉換行為本工具未解讀，或這一列缺資料、分析還沒完成；轉換是否符合預期需你確認，不符合時建議先停在目前調參階段（不是飛行指令）"
+      },
+      "log_fields": ["QTUN.Trn", "QTUN.Ast", "MODE.Mode", "MODE.Rsn", "CTUN.As"]
+    },
+    {
+      "id": "ADV:A-hover-ref",
+      "layer": "A",
+      "node": "A",
+      "kind": "diagnosis",
+      "level": ["官方", "官方原文"],
+      "trigger": {"pred": "path_reference", "args": {"product": "balance", "values": [
+        {"name": "thh_mean", "path": "$.steady_hover_weighted.terms.qtun_thh_mean", "fmt": ".2f"}]}},
+      "threshold": {"tag": "官方原文", "policy": "display_only", "text": "約 0.3–0.6", "kb_file": "quadplane_tuning_rules.md", "ref": "TP#step-7-test-qhover"},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "A. 機械、動力、量測基礎"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "list_substring", "text": "學到的懸停推力明顯高於官方給的"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-7-test-qhover"}
+      ],
+      "text": {
+        "title": "懸停推力（參考值）",
+        "judgment": "並列懸停段的懸停推力均值與官方的參考範圍，只當參考；懸停值是否收斂這個工具還沒有分析",
+        "check_first": "懸停推力是否收斂、推力是否足夠、機身或機翼是否擋到槳流、航向偏差",
+        "do_not": "不要依這個參考值自行換算任何增益"
+      },
+      "log_fields": ["QTUN.ThH", "QTUN.ThO"]
+    },
+    {
+      "id": "ADV:R3-kinematic",
+      "layer": "C",
+      "node": "C",
+      "kind": "diagnosis",
+      "level": ["原理"],
+      "trigger": {"pred": "kinematic_lag", "args": {"sources": ["rate", "yaw"], "axes": ["roll", "pitch", "yaw"]}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R3. 外迴圈異常不等於內迴圈有問題"}}
+      ],
+      "text": {
+        "title": "外環運動學，不是內迴圈延遲",
+        "judgment": "有分析視窗的延遲接近擺動週期的四分之一：這是外環運動學的相位關係，不是內迴圈延遲，延遲數字不要當成內迴圈的落後",
+        "check_first": "同一時段的期望與實際角速率、姿態追蹤與輸出受限",
+        "do_not": "不要因為這個延遲去改內迴圈增益"
+      },
+      "log_fields": ["RATE.R", "RATE.RDes", "RATE.Y", "RATE.YDes", "ATT.Yaw", "ATT.DesYaw"]
+    },
+    {
+      "id": "ADV:R1-needs-step",
+      "layer": "C",
+      "kind": "next_check",
+      "level": ["官方", "作者"],
+      "trigger": {"pred": "steps_absent", "args": {"axes": ["roll", "pitch", "yaw"]}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R1. P:D 不是唯一證據"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-10-manual-tuning-of-roll-and-pitch"},
+        {"code": "TP#step-11-evaluating-the-aircraft-tune"}
+      ],
+      "text": {
+        "title": "過衝判讀需要階躍",
+        "judgment": "峰值比與過衝只是其中一種證據，要乾淨的階躍或雙向脈衝才能判，本工具也還不判讀過衝",
+        "check_first": "安排階躍或雙向脈衝的測試段，同一組增益重複數次",
+        "do_not": "不要只用連續操控的追蹤誤差推論比例與微分的比例"
+      },
+      "log_fields": ["RATE.R", "RATE.RDes", "RATE.P", "RATE.PDes", "RATE.Y", "RATE.YDes"]
+    },
+    {
+      "id": "ADV:C-08-maneuver",
+      "layer": "C",
+      "kind": "next_check",
+      "level": ["作者", "官方"],
+      "trigger": {"pred": "maneuver_absent", "args": {"axes": ["roll", "pitch", "yaw"], "present": "cannot_judge:needs_user"}},
+      "kb_refs": [
+        {"file": "experience_table.md", "anchor": {"kind": "table_first_cell", "text": "C-08"}}
+      ],
+      "external_refs": [
+        {"video": "V3-16", "t": "12:17"},
+        {"code": "TP#step-10-manual-tuning-of-roll-and-pitch"},
+        {"code": "TP#step-11-evaluating-the-aircraft-tune"}
+      ],
+      "text": {
+        "title": "逐軸追蹤需要專門激勵",
+        "judgment": "追蹤結論要每軸各有一段單軸、回中握桿的急促小幅激勵；沒有操作段的軸要另飛，有操作段的軸本工具分不出是不是這種激勵",
+        "check_first": "每軸各飛一段單軸的急促小幅激勵，回中時握住搖桿，期望角速率回零後才看殘振",
+        "do_not": "不要把一般操控的追蹤誤差當成該軸的追蹤結論"
+      },
+      "log_fields": ["RATE.RDes", "RATE.PDes", "RATE.YDes"]
+    },
+    {
+      "id": "ADV:B-spectrum",
+      "layer": "B",
+      "kind": "next_check",
+      "level": ["874611a", "作者"],
+      "trigger": {"pred": "check_status", "args": {"key": "spectrum", "products": ["inventory"]}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "B. 濾波"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R4. 濾波與增益分開改"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-9-notch-filtering"},
+        {"video": "V2-05", "t": "3:05"}
+      ],
+      "text": {
+        "title": "濾波判讀需要批次取樣",
+        "judgment": "濾波層要看批次取樣陀螺資料的頻譜；頻譜內容這個工具還沒有分析",
+        "check_first": "開批次取樣記錄、關掉原始慣性資料記錄，濾前與濾後各一份",
+        "do_not": "沒有頻譜之前不要動濾波",
+        "cannot": "濾波層判不了：要有批次取樣的陀螺資料才能看頻譜，有資料時頻譜內容這個工具也還沒有分析"
+      },
+      "log_fields": ["ISBH", "ISBD", "IMU.GHz"]
+    },
+    {
+      "id": "ADV:analyzer-heuristic",
+      "layer": "DATA",
+      "kind": "process",
+      "level": ["工程"],
+      "trigger": {"pred": "check_status", "args": {"key": "landing_gap", "products": ["segments"], "flag": ["warn"], "absent": "no_flag"}},
+      "analyzer_refs": ["windows.tail_note"],
+      "text": {
+        "title": "落地段內的事件不計",
+        "judgment": "分析器的落地尾段偵測是啟發式：落地尾段內的事件切段不計入判讀；這是本工具的資料處理，不是知識庫的判準",
+        "check_first": "落地偵測與降落程序，落地前後的區段請看圖確認"
+      },
+      "log_fields": ["STAT.isFlying", "RCOU"]
+    },
+    {
+      "id": "ADV:R10",
+      "layer": "FLOW",
+      "node": "flow",
+      "kind": "process",
+      "level": ["官方", "作者"],
+      "trigger": {"pred": "always", "args": {"outcome": "info"}},
+      "when": {"any": [{"verdict": ["warn", "bad"]}]},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R10. 一次一個可歸因的變因，只和條件相近的基準比"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-10-manual-tuning-of-roll-and-pitch"},
+        {"video": "V3-25", "t": "18:43"}
+      ],
+      "text": {
+        "title": "只和條件相近的架次比",
+        "judgment": "這份記錄有警示；要和其他架次比較時，只和重量、風、配置、電池、模式與指令幅度相近的段落比，一次只改一個可歸因的變因組",
+        "do_not": "不要拿條件差很多的架次當基準"
+      }
+    },
+    {
+      "id": "ADV:not-analyzed",
+      "layer": "FLOW",
+      "node": "flow",
+      "kind": "process",
+      "level": ["工程"],
+      "trigger": {"pred": "always", "args": {"outcome": "cannot_judge:not_analyzed"}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "1. 控制分層 A–I"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "E. VTOL 垂直"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "F. VTOL 水平"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "G. 固定翼"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "H. 轉換"}}
+      ],
+      "text": {
+        "title": "此工具尚無分析",
+        "judgment": "振動大小、估測品質、高度軸的輸出受限、垂直、水平、固定翼、轉換各層，以及陀螺頻譜內容，這個工具都還沒有分析；這些層的判讀要另外看記錄",
+        "check_first": "照知識庫各層列的記錄欄位另外看圖"
+      },
+      "log_fields": ["VIBE", "XKF4", "PSCD", "PSCN", "PIQA", "CTUN", "QTUN.Trn", "ISBH"]
+    },
+    {
+      "id": "ADV:headline",
+      "layer": "FLOW",
+      "node": "top",
+      "kind": "process",
+      "level": ["官方"],
+      "trigger": {"pred": "always", "args": {"outcome": "info"}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "list_substring", "text": "任一中止條件成立，就停在目前階段、排查完再往下"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R14. 由內而外，但承認依賴（手冊 §7 第 3 條）"}}
+      ],
+      "external_refs": [
+        {"code": "TP#step-5-first-flight"},
+        {"code": "TP#step-6-initial-aircraft-tune"}
+      ],
+      "text": {
+        "title": "中止規則",
+        "judgment": "任一中止條件的旗標成立，就先停在目前調參階段，排查完再往下；中止格只看分析器旗標，首飛程序與目視結果需你確認（不是飛行指令）",
+        "do_not": "上游的層有旗標時，不要跳到下游的層調參"
+      }
+    },
+    {
+      "id": "ADV:disclaimer",
+      "layer": "FLOW",
+      "node": "top",
+      "kind": "process",
+      "level": ["工程"],
+      "trigger": {"pred": "always", "args": {"outcome": "info"}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "狀態"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R12. 移植方法，不複製數字（手冊 §7 第 1 條）"}}
+      ],
+      "external_refs": [
+        {"video": "V1-01", "t": "1:57"},
+        {"video": "V7-05", "t": "1:44"}
+      ],
+      "text": {
+        "title": "免責",
+        "judgment": "知識庫沒有任何一條經模擬或實機飛行驗證；前六支影片是作者限定約八吋槳以下的多旋翼系列，第七支是機體與韌體都不明的 QuadPlane 短片，都只移植方法、不複製數字"
+      }
+    }
+  ]
+}

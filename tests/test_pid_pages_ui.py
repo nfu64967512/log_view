@@ -833,7 +833,7 @@ def test_page_text_helpers_ignore_hidden_placeholder_state(make_page):
 
 def test_inner_tab_order_and_glyphs(make_panel, synth):
     p = make_panel(inner=None)
-    assert [p.tabs.tabText(i) for i in range(p.tabs.count())] == ["摘要", "事件", "盤點", "調參", "追蹤", "馬達", "Yaw", "參數", "比較", "報告"]
+    assert [p.tabs.tabText(i) for i in range(p.tabs.count())] == ["摘要", "判讀", "事件", "盤點", "調參", "追蹤", "馬達", "Yaw", "參數", "比較", "報告"]
     assert p.tabs.currentWidget() is p.page_summary                                                                     # D1:摘要是預設頁
     assert p.page_tracking.kind == "rate" and p.page_motors.kind == "balance" and p.page_yaw.kind == "yaw"
     assert all(p._glyphs[page].state is None for page in p.evidence_pages.values())
@@ -1155,8 +1155,8 @@ def test_real_ground_log_117_shows_na_with_reasons_on_every_evidence_page_and_do
 def test_ui_pid_page_sources_have_no_prints_and_do_not_import_pid_advisor_at_module_level():
     import ast
     root = Path(__file__).resolve().parents[1] / "ui" / "pid"
-    for rel in ("charts.py", "pages/evidence.py", "pages/tracking.py", "pages/motors.py", "pages/yaw.py", "pages/summary.py", "pages/params.py",
-                "pages/compare.py", "pages/report.py", "compare_model.py", "exporting.py"):
+    for rel in ("charts.py", "pages/evidence.py", "pages/tracking.py", "pages/motors.py", "pages/yaw.py", "pages/summary.py", "pages/advice.py",
+                "pages/params.py", "pages/compare.py", "pages/report.py", "compare_model.py", "exporting.py"):
         src = (root / rel).read_text(encoding="utf-8")
         tree = ast.parse(src)
         assert not [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "print"], rel
@@ -1192,6 +1192,13 @@ def test_tab_glyph_vocabulary_has_no_green_ok_and_never_says_normal(qapp):
     assert g.text() == "●" and g.toolTip() == "已分析" and theme.S_GOOD not in g.styleSheet()
     g.set_state(PT.STATUS_WARN, "原因")
     assert g.text() == "▲" and g.toolTip() == "注意" + chr(10) + "原因"
+    # 判讀頁的形狀符號:不用分頁標籤的結論符號 ✓(通過)/ ■(有問題)/ ✗(失敗),也不寫『正常』。注意 ● 與 — 在兩邊意思不同
+    # (分頁標籤:已分析 / 不適用;判讀頁內:判讀起點 / 提示)——這裡只釘住『沒有結論符號』,不宣稱兩套詞彙相同
+    from ui.pid.pages import advice as adv_page
+    used = set(adv_page.GLYPH.values()) | {adv_page.GLYPH_ABORT}
+    assert not used & {style.STATE_GLYPH[k] for k in (style.STATUS_OK, style.STATUS_BAD, style.STATUS_FAIL)}, used
+    assert style.STATE_GLYPH[PT.STATUS_WARN] == adv_page.GLYPH_ABORT                 # ▲ 兩邊都是『要注意』
+    assert not any("正常" in t for t in (*adv_page.GLYPH.values(), adv_page.ABORT_TITLE, adv_page.TREE_TITLE, *(n for _f, n in adv_page.ABORT_COLS)))
 
 
 @pytest.mark.parametrize("key", ["qp", "qp_yaw", "cop_ang", "cop_yaw", "cop_y3"])
@@ -1559,6 +1566,14 @@ def test_placeholders_drop_every_reference_to_the_previous_log(make_page, synth)
     assert page.view is not None
     page.show_pending("分析中…")
     assert page.view is None and page.session is None
+    from core import pid_advice
+    from ui.pid.pages.advice import AdvicePage
+    adv = AdvicePage()                                                                    # 判讀頁:佔位放掉模型與畫好的列 / 節點
+    adv.set_model(pid_advice.evaluate(pid_advice.load_registry(), {}, None, synth["qp"].info.profile))
+    assert adv.model is not None and adv.nodes and adv.rows
+    adv.clear("換 log")
+    assert adv.model is None and adv.nodes == {} and adv.rows == {} and adv.content is None and adv.texts() == ["換 log"]
+    adv.close()
     g = ev_page.SegmentsGantt()
     seg, m = _gantt_model(False, False, False, synth["qp"].info.profile)
     g.show_events(m, synth["qp"].session)
