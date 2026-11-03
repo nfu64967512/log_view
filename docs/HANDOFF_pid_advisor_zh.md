@@ -5,6 +5,13 @@
 > 以下內文裡的路徑、「不是 git repo」「沒有 commit」「尚未整合」都是搬遷前的狀況;現況:
 > `pid_advisor/`、`docs/`、`tests/test_pid_*.py` 已納入 git;`var/` 不進版控;`python main.py --cli pid …` 已接上;
 > `requirements.txt` 已加 `scipy`、`pytest`;整合測試見 `tests/test_pid_integration.py`。GUI 分頁與共用讀取器**仍未整合**(§9 的其餘項目照舊)。
+>
+> **現況註記(2026-11-03,整合計畫 Stage 10–11 之後)**:上面「GUI 分頁與共用讀取器仍未整合」已經過時。主視窗第二個分頁「PID 調參」已接上
+> (Stage 6–11;共用讀取器 `core/dflog.py` 的 `LogIndex`、無頭 API `pid_advisor/api.py`),全部**離線唯讀**:不連飛控、不開序列埠、QuadPlane 不輸出 .param。
+> 內層 10 頁:**摘要(預設)**｜事件｜盤點｜調參｜追蹤｜馬達｜Yaw｜參數｜比較｜報告;另有 `& $py main.py --cli pid card <log.bin> --png <out.png>`(1600×900 摘要圖)。
+> 用法與誠實性規則見 [`docs/pid_advisor.md`](pid_advisor.md) §11.1–§11.5。**B1 飛完可以直接在 GUI 做 §5.1 的比對**(第 4 步的「GUI 做法」);命令列做法照舊有效、輸出逐位元相同。
+> 測試改用閘門執行器(從專案根目錄):`& $py -X utf8 tests/tools/run_gate.py fast`(約 9 分鐘;`all` 約 20 分鐘,環境變數與判定見檔頭)。
+> Stage 12–15(引擎 A 的去留、`tune --param` 的閘門、退役 TuningPanel…)**沒有做**,要不要做由使用者決定。
 
 寫於 2026-10-28，給接手這個專案的下一個 Claude session。**你沒有看過之前的對話，這份文件就是你的全部背景**；
 讀完它加上 [`docs/pid_advisor.md`](pid_advisor.md)（工作手冊）就能接著做。路徑都相對於專案根目錄
@@ -133,7 +140,7 @@ $py = "C:/Program Files/Python314/python.exe"
   知識庫裡**沒有「本專案建議值」**，那只能在有實機 Log、經 `change_proposal` 由使用者批准後才出現。
 - 版本差異（原始碼證實）：Hero 實機跑 **4.6.3**，位置控制器參數是舊名（`Q_P_ACCZ_*`、`Q_P_VELZ_*`…），`874611a` 是新名（`Q_P_D_ACC_*`、`Q_P_D_VEL_*`…），倍率與單位不同（`Q_P_ACCZ_P/I/D` ×0.1 等）；
   **用名稱寫入時韌體不換算**。改名表在 `pid_advisor/data/param_renames.json`（50 條，來源 `knowledge/data/renames.json` 每條附行號）。對 Hero 實機**不要**用 `874611a` 的參數名清單去判斷「名稱不存在」。
-- NotebookLM 諮詢（`knowledge/nlm/`）：側 session 對使用者的筆記本「VTOL群飛編隊規劃」問過 6 題，引文逐字核對；有 3 項和知識庫「緊張」的地方只列在報告裡，**還沒併進知識庫**（待使用者決定）。
+- NotebookLM 諮詢（`knowledge/nlm/`）：側 session 對使用者的筆記本「VTOL群飛編隊規劃」問過 6 題，引文逐字核對；有 3 項和知識庫「緊張」的地方原本只列在報告裡；**2026-11-03 使用者同意後已併進知識庫**（C-1、C-2 → `official_docs_notes.md` §4.1 C15、C16 與規則檔 §2 #10／#12、R4、R13；C-3 → 影片登錄為 VID-7／`video_notes.md` §10、經驗表 A-14、B-22；細節見該報告 §3.2 的處理欄與 §5）。
   那份報告與工具裡的 `docs/nlm/ask.py`、`CLAUDE#13` 等是來源專案的脈絡，這裡不能直接重跑。
 
 ### 3.2 Hero 案例（使用者提供的第一個資料）
@@ -189,6 +196,13 @@ Log 62–340 s，兩次飛行（模式依序 QSTABILIZE → QHOVER → QLOITER�
 3. **跑工具**（用隔離模式 `-I pid_advisor/scripts/run_isolated.py`，`--out var/pid_advisor/derived/<id>/<子指令>`；**路徑含空白要加引號**）：`inventory` → `segments` → `rate --max-lag 3.0` → `yaw` → `balance` → `params <飛前.param> --against <飛後.param>`（相對變化是**從第一個檔到 `--against` 的檔**；確認**這一趟沒改參數**；飛控自己會改的參數不算：`STAT_*`、`BARO1／2_GND_PRESS`、學到的 `Q_M_THST_HOVER`（`Q_M_HOVER_LEARN 2`），另外可能有 `AHRS_TRIM`、羅盤／INS 偏移；`Q_A_*`、`Q_P_*`、`INS_*FILTER`、`FS_*` 有任何差異都要逐項說明）。`yaw` 的輸出要看每個區段的高度與「不是定高」旗標。
 4. **和基準比**：基準＝`var/pid_advisor/derived/20261026_hero_01/{yaw,yaw_ge3m,balance,rate_lag3}`（和報告 §3 的數字）；`yaw_ge3m` ＝ `yaw <bin> --t0 273.4 --t1 311.8`（飛行 2 的 ≥ 3 m 那段：窄帶功率 70%、誤差標準差 10.9°；`yaw/` 裡的 `QLOITER #2` 含爬升下降，是 67%、10.2°）。若 B1 的區段被標「不是定高」，用 `--t0/--t1` 對定高的 ≥ 3 m 那段重跑 `yaw` 再比。比：合併 ζ、主頻、桿脈衝 ω_r 中位、yaw 誤差標準差、`balance` 的馬達分配與 I 項、`yaw` 量到的 k。
    `compare` 吃兩份 `rate.json`，**只用幾個提示欄位**檢查條件：`bat_volt_mean`（沒有 BAT 的 Log，例如 10-26 這份，會列入該列的 `unchecked`，不會被當成通過）、`qtun_thh_mean`／`qtun_tho_mean`（懸停推力與油門，只能間接反映重量）、`alt_median_m`（離地高度中位數，任一方向差 > 2 倍；較小者至少當 0.5 m）、`alt_range_m`（區段內高度變化範圍差 > 2 m，抓定高對爬升下降）、三軸指令 RMS 與主頻——任一邊沒有資料（含 NaN）的欄位會列在 JSON 的 `unchecked`、表格顯示「—」，報告標題（可比與不可比的列都一樣）也會寫「未檢查：…」；**區段只配對「標籤完全相同」的**：B1 的 `QLOITER` 只會和基準的飛行 1 `QLOITER` 配對，飛行 2 高處那段（標籤 `QLOITER #2`）出現在「無法配對的區段」；要和高處段比請用 `yaw`／`yaw_ge3m`，不要用 `compare`；B1 若同一模式出現兩次會得到 `#2` 標籤，可能配到錯的基準區段。**重量、風、輸出裕度、實際脈衝的次數與方向它都不看**——報告標「提示欄位都在門檻內」不代表兩趟條件相同，這些要用 `flight_intake.md` 人工核對並寫進報告。
+   **GUI 做法（2026-11-03 起，與上面的命令列等價；全部離線）**：`& $py main.py` → 載入 **B1 的 .bin**（先照第 2 步複製進 `raw/`）→ 切到「PID 調參」分頁，「摘要」頁會先出一張卡（結論、三軸 RMSE、檢查清單）→
+   「比較」頁〔vs 另一份 .bin…〕選 10-26 的 `2026-10-26 15-32-54.bin` 當修改前基準（背景分析另一份 log、跑完就釋放，不取代目前的 log）→〔比較〕。
+   （也可以反過來：先開 10-26 →〔設為「修改前」〕→ 再開 B1；基準換 log 後仍在。）**不要拿 `rate_lag3/rate.json` 當 GUI 的基準去比延遲**：它是 `--max-lag 3.0`，GUI 預設 0.5 s，延遲欄會整欄變灰（這是刻意的）。
+   B1 的 `QLOITER` 會被自動配到 10-26 飛行 1 的近地 `QLOITER`；要和飛行 2 的高處段（`QLOITER #2`）比，用〔編輯配對〕手動配（列會標「手動配對」、產物叫 `compare_manual`）。
+   把飛前 `.param` 拖到分頁 → 「參數」頁；〔對照 .param(--against)…〕選飛後那份 → 看「這一趟沒改參數」（相對變化方向與命令列 `--against` 相同）。參數名清單預設**不檢查**（Hero 是 4.6.3，不要套 874611a 的名單）。
+   「報告」頁＝各分析 Markdown 原文串接（可〔複製〕）；〔匯出 ▾〕寫到專案根目錄的 `var/pid_advisor/derived/gui_<飛行資料夾>_<檔名>/`（各分析的 JSON／MD 與命令列逐位元相同）。
+   比較頁永遠標「重量、風、輸出裕度沒檢查」——這幾項仍要用 `flight_intake.md` 人工核對並寫進報告；參數頁的引擎 A 草案對 Hero 要勾選才顯示、永遠不匯出 .param，**不是建議值**。
    另外 `compare` 的「延遲 (s)」欄**沒有 `※` 標記**：yaw 的延遲是擺動週期約 1/4 的運動學相位差（roll／pitch 也不是乾淨的內環延遲），**CP01 改變擺動週期後這欄會跟著動，不要讀成內環速度的變化**；內環看 `yaw` 的桿脈衝 ω_r。**條件差太多就不宣稱改善來自參數。** B1（定高 ≥ 3 m）和 10-26 飛行 1（約 1 m）的差異包含高度；和飛行 2 的高處段比較時，那段是爬升下降、不是定高。
 5. **判讀**：B1 的主要問題改成「定高 ≥ 3 m、標準協定下，擺動與內環時間常數是多少，和 10-26 飛行 2 的高處段（0.195 Hz、窄帶功率 70%）與飛行 1 的近地段是否一致」（區分 H1 與 H2「擾動激發」）。若傾角是 10-26 之後才加，B1 就多了一個機構變因，要在報告明寫、k 的變化不能單獨歸給傾角。
 6. **寫報告**：`pid_advisor/reports/<flight_id>_<主題>.md`（七段格式；`<flight_id>` 是 `var/pid_advisor/flights/` 的資料夾名，同一架次的後續報告用不同 `<主題>` 區分；既有的 `20261027_hero_02_yaw_hunting.md` 是歷史例外——它分析的是 `20261026_hero_01`，`02` 是報告序號）；更新 `experiments/experiment_index.csv`（`HERO-B1` 一列）與 `aircraft/hero.yaml`；**回答前先說明做了什麼、沒做什麼**。
@@ -196,10 +210,10 @@ Log 62–340 s，兩次飛行（模式依序 QSTABILIZE → QHOVER → QLOITER�
 ### 5.2 之後
 
 - 使用者批准 CP01 之後，才進 B2（台階 1：`Q_A_RAT_YAW_P` 0.30）；每個台階用**同一份協定**，停止條件與回退寫在 CP01 §5。**修改參數由使用者自己用地面站做**；顧問不連飛控。
-- 把 NotebookLM 的 3 項「緊張」處理掉（`knowledge/nlm/PID_ADVISOR_NLM_zh.md` §3.2），要不要併進知識庫由使用者決定。
+- ~~把 NotebookLM 的 3 項「緊張」處理掉（`knowledge/nlm/PID_ADVISOR_NLM_zh.md` §3.2），要不要併進知識庫由使用者決定。~~ → 2026-11-03 使用者同意，已處理（見該報告 §3.2、§5）；§5 第 4 項（N-1–N-8）仍待使用者決定要不要往筆記本加來源。
 - Pioneer：等使用者給資料（`pid_advisor/aircraft/pioneer.candidate.yaml` 是專案既有紀錄，未確認；Pioneer 的 HIL 韌體與 Hero 實機不同，注意版本）。
 - 新專案的 `CLAUDE.md`（§6 有草案，**要使用者同意才建立**）。
-- 整合（§9）：是否在 GUI 加一個 PID 顧問分頁、或在 `main.py --cli` 掛 `pid` 子指令——**使用者還沒要求**，不要擅自做。
+- 整合（§9）：~~是否在 GUI 加一個 PID 顧問分頁、或在 `main.py --cli` 掛 `pid` 子指令——使用者還沒要求~~ → 使用者已要求並完成到 Stage 11（2026-11-03，見檔頭現況註記）；Stage 12–15 仍要先問。
 
 ---
 

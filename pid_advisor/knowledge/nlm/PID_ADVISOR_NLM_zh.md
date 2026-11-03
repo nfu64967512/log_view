@@ -17,17 +17,17 @@
 - **使用者自己的對話沒有被動到**：筆記本原本只有一段對話 `251c0cb6…`（turn_count 10，已滿視窗；更早的輪次 NotebookLM 已經不回傳，本輪也拿不到）。
   提問前先用 `nlm chats get --json` 整段備份（`raw/user_thread_before_round9.json`），問完再抓一次（`raw/user_thread_after_round9.json`）：
   turn_count 都是 10，transcript 逐位元相同，`is_active` 仍是它。本輪的新對話在 `chats list` 裡看不到，`chats get` 也回 0 輪（`raw/round9_thread.json`）；
-  回答全文以 `raw/P1.json`–`P6.json` 為準。
+  回答全文以 `raw/P1.json`–`P6.json` 為準（`P5.json` 的 YT 逐字引文與作者數值 2026-11-03 已遮蔽，推送前也改寫了本地 commit，遮蔽前的版本不在任何分支的歷史裡；見 §3.2 表後）。
 - 工具：提問 `nlm notebook query --json --new-conversation／--conversation-id --source-ids …`（nlm CLI 0.11.7），取原文 `nlm source content --json`。
   腳本 `pid_advisor_round9/tools/ask.py`；核對 `tools/verify.py`（與第六輪 `r4d_prototype_round6/tools/verify.py` 逐位元相同，sha256 `a193dd44…`）＋
   `tools/verify_backtick.py`（verify.py 不抽反引號，P6 的換算式放在反引號裡，另外核對）。**沒有加入或刪除來源、沒有改筆記本設定、沒有建立筆記或 studio 產物。**
-- **引文逐字核對**：回答中引號內的文字逐條比對 18 個來源的原始文字層（sha256 與字數在 `pid_advisor_round9/text_layers.json`；原文只放在 session scratchpad，不進 repo）。
+- **引文逐字核對**：回答中引號內的文字逐條比對 18 個來源的原始文字層（sha256 與字數在 `pid_advisor_round9/text_layers.json`；核對用的文字層原文只放在 session scratchpad，不進 repo。但 `raw/P*.json` 的 `references` 是 NotebookLM 回傳的引文欄位，本身就含各來源的大段文字；其中 YT 的整份字幕在 `P5.json`，2026-11-03 已遮蔽，見 §3.2 表後）。
   不計：來源標題 19 則、步驟名 5 則、少於 30 個英數字的片語 26 則。**內容引文 108 則：自動通過 107**（完全逐字 85、格式不敏感 17、以 … 分段依序出現 5），
   **1 則 near**：P1#31 把原文的 "A optimum tune" 改成 "An optimum tune"，只差一個字母；同一句在 P2#4 逐字正確 ⇒ 人工判定內容相同。**歸屬不符 0**。
 - 開工前讀過、本輪**沒有重問**的：`docs/nlm/` 第一至第八輪結果（都不是調參題）、HANDOFF_zh.md §9B.4 與 `NLM_SIMULATOR_REQUIREMENTS_zh.md` §4「筆記本沒有的主題」
   （`SIM_*`、`.apj`、WSL 等一概沒問）。
 - 不開序列埠、不起 SITL；本輪也沒有讀 874611a 原始碼，報告裡的 874611a 行號一律直接引自 KB（KB 寫的是讀碼結論，沒有飛行驗證）。
-- 著作權：本報告引用外部來源只取 15 字以內的短句，其餘改寫並標 `[Pn#k]`；NotebookLM 回答全文在原始紀錄 JSON。
+- 著作權：本報告引用外部來源只取 15 字以內的短句，其餘改寫並標 `[Pn#k]`；NotebookLM 回答全文在原始紀錄 JSON（`P5.json` 例外：YT 部分 2026-11-03 已遮蔽）。
 
 ## 0. 讀法
 
@@ -52,6 +52,7 @@
    - QT 頁說可以**先不做 notch** 就跑 QUICKTUNE 得到初步調參，之後再設濾波、重調（[P1#24]，NLM 把這句讀錯了，見 §4 E2）；KB 寫「Step 10 前 notch 要先設好」。
    - YT 影片說大翼展、剛性不足的機體 D 太高會高頻抖、很多大機 D 調成 0 [P5#19]；TP 是 D 先加到振盪再退，notch 做好後 D 常比預設大很多 [P5#21]。
    三處都是官方或影片之間的說法差異，**不是 KB 讀錯官方**；要不要改 KB，留給維護者決定（§5）。
+   **2026-11-03：使用者同意，三處都已併進 KB**（處理方式見 §3.2 表後與 §5）。
 3. **「Copter 小機經驗不可直接移植到大槳 4+1」筆記本沒有直接原文**（Rosser 影片不在筆記本裡）。只有旁證：BQ 說多數 QuadPlane 的 yaw 權限不如小四軸 [P5#9]；
    QP 說重機調高迴圈頻率沒有好處 [P5#10]；TP 的表只列到 20 吋（`INS_GYRO_FILTER`）／30 吋（角加速度），22 吋怎麼處理沒說；YT 作者自己說數值只能參考 [P5#20]。
 4. **P:D 比值判讀法筆記本沒有**（NLM 照實說「來源中沒有」）；官方的停止條件是振盪與明顯過衝 [P4#4][P4#5]，和 KB R1 一致。
@@ -174,13 +175,23 @@
 - KB `official_docs_notes.md` Step 1 說推力 expo 要看頁面的槳徑**圖**、「本檔不轉錄數值」；文字層其實也有文字列出的數值 [P5#5]。依 KB §0.4 數字政策可以記成〔官方原文〕，要不要補由維護者決定。
 - TP Step 2 的表列了 `Q_M_SPIN_MAX` 的值；KB 寫「業餘機用預設通常就可以、專業機依推力台」。這個值和 874611a 預設是否相同，本輪沒有核對。
 
-### 3.2 衝突或張力（只列出，不改 KB）
+### 3.2 衝突或張力（第九輪只列出、不改 KB；2026-11-03 已處理，見表後）
 
 | # | 筆記本的說法 | KB 的說法 | 判斷 |
 |---|---|---|---|
 | C-1 | Tips 頁：Step 10 用 QuickTune 比遙控器手調或 AUTOTUNE 好 [P1#23] | 規則檔 §2 #10／#12、R13、§5 #10：照 TP，先手調（Step 10）、自動調參在 Step 12 | 官方頁之間說法不同：TP Step 10 要手調 [P1#22]、QT 頁要先做 Step 1–11 再在 Step 12 用 [P6#9]，Tips 頁卻把 QuickTune 放進 Step 10。KB 只照 TP，**沒有記 Tips 頁的說法**。 |
 | C-2 | QT 頁：可以先不做 notch 就跑 QUICKTUNE 得到初步調參；機體連穩定懸停都做不到時，去看手調那一節；之後設濾波、重調 [P1#24] | R4、§2 #9／#10：notch 在 Step 10 前要先設好 | 官方提供了「先 QUICKTUNE → 再 notch → 再重調」的替代路徑；KB 沒收（KB §6 #4 已註明 QT 頁沒讀）。和 TP 的 Step 10 前提並存，不是 KB 讀錯 TP。 |
 | C-3 | YT：大翼展、剛性差的機體 D 太高會高頻抖，很多大機 D 調成 0 [P5#19] | KB 沒有這支影片；KB 照 TP：D 先 +50% 到振盪再退 [P4#11]，notch 好後 D 常比預設大很多 [P5#21] | 影片與 TP 方向相反。影片沒提 notch、機體與韌體不明、字幕品質差。【推論】兩者可能都對：沒做 notch、結構共振沒處理時 D 被壓低；做好 notch 後 D 才放得開。若要收進 KB，適合放在 A 層（剛性、結構共振）與 B 層（notch）的「待驗證」條目，不能當 D 的調法。 |
+
+**處理狀態（2026-11-03，使用者同意「登錄並處理」）**：KB 主流程仍照 TP，三處都記成有出處的差異，不是改寫流程。
+
+| # | 處理 | KB 落點 |
+|---|---|---|
+| C-1 | 收 Tips 頁的說法，記成官方頁之間的差異；Step 10 仍先手調、自動調參在 Step 12，Tips 的路徑是官方替代做法、要用由使用者決定 | `official_docs_notes.md` §1.7（TIPS 頁）、§2 Step 10 附註、§4.1 **C15**；規則檔 §0.2、§2 #10、R13、§5 #10；`experience_table.md` X-04；`source_registry.md` DOC-TIPS、§3.7 N-13 |
+| C-2 | 收 QT 頁「可以先不做 notch 跑 QUICKTUNE，之後設濾波再重調」，記成官方替代路徑；同時把 KB §6 #4「QT 頁沒讀」改成「讀了指定段落」；順手做 §5 #2（K27：QT 頁 `QWIK_AUTO_FILTER` 的官方原文） | `official_docs_notes.md` §1.7、§2 Step 12、§4.1 **C16**；規則檔 §2 #10／#12、R4、R13、R14、§6 #4；`source_registry.md` DOC-QT、§3.7 N-14 |
+| C-3 | 影片登錄為 **VID-7**（Han_Fpv，`sqXzf9jb9SQ`，2026-04-15，2:17）：字幕品質差、疑似中文口述轉英文 ASR、機體與韌體不明，只當 A 層（剛性、結構共振）／B 層（notch）的待驗證線索，不記 PID 數字；「兩者可能都對」寫成【推論】，不當 D 的調法 | `video_notes.md` §10（V7-01–V7-05）；`source_registry.md` §1.1 VID-7、§3.8；`official_docs_notes.md` §4.2 **V16**；規則檔 §0.2、A／B 層、§6 #10；`experience_table.md` **A-14**、**B-22** |
+
+核對：2026-11-03 用 `nlm source content` 唯讀重抓 YT、QT、TIPS、BQ、TP 五個文字層，sha256 都和 `pid_advisor_round9/text_layers.json` 逐位元相同；YT 的時間戳另從 YouTube 影片頁的轉錄稿面板取。這次抓的原文只在 session scratchpad，用完刪除。沒有加刪筆記本來源、沒有改筆記本設定。**另外發現並已遮蔽**（2026-11-03，使用者同意）：本輪（2026-10-27）留下的 `pid_advisor_round9/raw/P5.json` 的 `references` 原本含 YT 的整份 ASR 文字層、`answer` 有 4 則 YT 逐字引文與作者設的 P、D 數值，`P5.verify.json` 的 quote_checks[17]–[20] 是長段字幕引文；這和 KB 的著作權處理與數字政策不一致，現在都換成遮蔽標記，原文 sha256 留在檔內（`redaction` 欄、`quote_sha256`）。[P5#17]–[P5#20] 的判定（逐字通過）是遮蔽前做的，仍然成立。`P1.json`、`P6.json` 含 QT、Tips 頁的大段文字（官方文件，CC BY-SA），沒有遮蔽。推送前（2026-11-03，使用者同意）也改寫了本地尚未推送的 commit，把這兩個檔換成遮蔽後的版本，遮蔽前的版本不在任何分支的歷史裡。
 
 ### 3.3 筆記本沒有（KB 的依據是 874611a 原始碼、Rosser 影片或官方參數頁，筆記本裡找不到）
 
@@ -214,23 +225,26 @@
 
 ---
 
-## 5. 給知識庫維護者的待辦（本輪不動 KB）
+## 5. 給知識庫維護者的待辦（本輪不動 KB；1–3 已於 2026-11-03 處理）
 
 1. **C-1、C-2**：決定 KB 要不要收 Tips 頁與 QT 頁的說法。最小改法是在規則檔 §2 #10／#12 的附註與 `official_docs_notes.md` §4.1 加一條「官方頁之間的差異」，
    並把 KB §6 #4「QT 頁沒讀」改成已讀（QT、Tips、BQ 三頁現在都在筆記本裡，文字層 sha256 在 `pid_advisor_round9/text_layers.json`）。
-2. **K27**：R4、R14 引 874611a `QWIK_AUTO_FILTER` 的地方，可以補 QT 頁的官方原文 [P6#18]。
-3. **C-3**：YT 影片若要登錄，進 `source_registry.md` 時標明字幕品質、機體與韌體不明，只當 A／B 層的待驗證線索，不記它的 PID 數字（KB §0.4）。
+   → **2026-11-03 已處理**（C15、C16；§6 #4 改成「讀了指定段落」，見 §3.2 表後）。
+2. **K27**：R4、R14 引 874611a `QWIK_AUTO_FILTER` 的地方，可以補 QT 頁的官方原文 [P6#18]。→ **2026-11-03 已處理**（R4、R14、`official_docs_notes.md` §2 Step 12）。
+3. **C-3**：YT 影片若要登錄，進 `source_registry.md` 時標明字幕品質、機體與韌體不明，只當 A／B 層的待驗證線索，不記它的 PID 數字（KB §0.4）。→ **2026-11-03 已處理**（VID-7、`video_notes.md` §10、A-14、B-22）。
 4. **N-1–N-8**：筆記本補不了，維持 874611a 原始碼為依據；要補得先由使用者決定往筆記本加來源（例如官方參數頁、Notch Filtering 頁），本輪沒有加。
 
 ---
 
 ## 6. 檔案
 
+表內的 `docs/nlm/…` 是來源專案的路徑；本專案的實際位置是 `pid_advisor/knowledge/nlm/pid_advisor_round9/…`（例如 `raw/P5.json` 在 `pid_advisor/knowledge/nlm/pid_advisor_round9/raw/P5.json`）。
+
 | 路徑 | 內容 |
 |---|---|
 | `docs/nlm/pid_advisor_round9/questions/P1–P6.txt` | 送出的題目（不含 RULES；RULES 由 `tools/ask.py` 接上，全文在 raw JSON 的 `question`） |
-| `docs/nlm/pid_advisor_round9/raw/P1–P6.json` | NotebookLM 原始回傳（answer、references、conversation_id、耗時） |
-| `docs/nlm/pid_advisor_round9/raw/P*.verify.json`、`P*.verify_backtick.json` | 逐條引文核對結果 |
+| `docs/nlm/pid_advisor_round9/raw/P1–P6.json` | NotebookLM 原始回傳（answer、references、conversation_id、耗時）；`P5.json` 的 YT 字幕、逐字引文與作者數值 2026-11-03 已遮蔽（檔內 `redaction` 欄） |
+| `docs/nlm/pid_advisor_round9/raw/P*.verify.json`、`P*.verify_backtick.json` | 逐條引文核對結果；`P5.verify.json` 的 [17]–[20]（YT）2026-11-03 只留前 5 個字與 sha256 |
 | `docs/nlm/pid_advisor_round9/raw/user_thread_before_round9.json`、`user_thread_after_round9.json`、`chats_list_after_round9.json` | 使用者對話 `251c0cb6…` 的前後備份（10 輪，逐位元相同） |
 | `docs/nlm/pid_advisor_round9/raw/conversation.json`、`round9_thread.json` | 本輪新對話的 id；`chats get` 對它回 0 輪 |
 | `docs/nlm/pid_advisor_round9/raw/notebook_sources_20261027.json`、`source_scope.json` | 2026-10-27 的 203 個來源清單與本輪範圍（194） |

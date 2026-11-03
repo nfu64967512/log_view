@@ -5,11 +5,11 @@
 | 項目 | 內容 |
 |---|---|
 | 用途 | 登錄知識庫用到的每一個來源：是什麼、在哪裡、怎麼取得、取得到什麼程度、對應哪個韌體版本。其他知識檔用本檔的**來源 ID** 引用；審查者可以從這裡回頭追原始出處。本檔只登錄來源與取得狀態，**不含任何 PID 數值建議或初值**。 |
-| 資料來源 | 6 支 YouTube 影片（Chris Rosser，ArduCopter 調參系列）、ArduPilot 官方 Plane 文件 5 頁（另含 2 個版本化參數頁）、ArduPilot 原始碼（874611a 唯讀樹＋GitHub 上 4.6.3／4.7.1／85d417ee 的指定檔）、本專案與 aeroplan-studio 的既有紀錄（唯讀）。 |
-| 擷取／查閱日 | **2026-10-26**（字幕擷取、第二輪字幕核對、官方網頁抓取、原始碼核對都在這一天；官方頁面的 HTTP 抓取時間約 10:11 GMT）。 |
+| 資料來源 | 6 支 YouTube 影片（Chris Rosser，ArduCopter 調參系列）、ArduPilot 官方 Plane 文件 5 頁（另含 2 個版本化參數頁）、ArduPilot 原始碼（874611a 唯讀樹＋GitHub 上 4.6.3／4.7.1／85d417ee 的指定檔）、本專案與 aeroplan-studio 的既有紀錄（唯讀）。**2026-11-03 補登**：1 支 QuadPlane 短片（VID-7，Han_Fpv，不屬 Rosser 系列）與 3 頁官方文件的指定段落（DOC-QT、DOC-TIPS、DOC-BQ），都經由 NotebookLM 第九輪（[`nlm/PID_ADVISOR_NLM_zh.md`](nlm/PID_ADVISOR_NLM_zh.md)）找到，見 §1.1、§1.2。 |
+| 擷取／查閱日 | **2026-10-26**（字幕擷取、第二輪字幕核對、官方網頁抓取、原始碼核對都在這一天；官方頁面的 HTTP 抓取時間約 10:11 GMT）。補登的 VID-7、DOC-QT／TIPS／BQ：NotebookLM 文字層 2026-10-27 第一次記錄雜湊、**2026-11-03** 重抓核對並讀入。 |
 | 版本範圍 | 參數名、單位、預設值以 **ArduPlane V4.8.0-dev 874611aa** 為準（`ArduPlane/version.h:9`）。原廠參數檔是 4.6.3、Pioneer 的 Cube Orange+ 出廠是 4.7.1，官方網頁是 latest（master），三者都和 874611a 有差異，見 §0.2。 |
-| 狀態 | 來源本身都已取得（例外與部分取得見 §1 的「取得程度」與「存取狀態」欄）。**沒有任何內容經過 SITL 或實機飛行驗證**。影片內容只來自英文自動字幕（ASR，未校正），沒有看畫面；第二輪（2026-10-26）已在瀏覽器頁內對原始 ASR 字幕逐條核對（261 條：通過 146、修正 115、剔除 0；字幕未存檔），但畫面上的數值與 ASR 聽錯的參數名仍無法核對（§4 U-3、U-8）；官方網頁是 latest 版，不是 874611a 同版文件；874611a 的行為只讀原始碼、沒有在板上或 SITL 讀回。影片主張中官方未涵蓋、與官方衝突、或含待驗證假說的 147 條列在 §3.1–§3.6；官方文件與原始碼推論的未驗證主張另列 §3.7。兩型機是「一般 4+1 QuadPlane（非尾坐、非傾轉）」是**工作假設，待使用者確認**。 |
-| 著作權處理 | 字幕全文**沒有**存進任何檔案，也沒有進 repo（兩輪都一樣）；知識庫用的是整理者的繁中轉述＋時間戳（`video_notes.md` 第二輪「字幕核對」欄為了標出核對位置，引用少於 10 個英文字的短語）。本檔不逐字引用影片。ArduPilot 官方文件授權 CC BY-SA 3.0（頁尾標示 © 2024 ArduPilot Dev Team），本檔對官方內容只做轉述並註明頁面。 |
+| 狀態 | 來源本身都已取得（例外與部分取得見 §1 的「取得程度」與「存取狀態」欄）。**沒有任何內容經過 SITL 或實機飛行驗證**。影片內容只來自英文自動字幕（ASR，未校正），沒有看畫面；第二輪（2026-10-26）已在瀏覽器頁內對原始 ASR 字幕逐條核對（261 條：通過 146、修正 115、剔除 0；字幕未存檔），但畫面上的數值與 ASR 聽錯的參數名仍無法核對（§4 U-3、U-8）；官方網頁是 latest 版，不是 874611a 同版文件；874611a 的行為只讀原始碼、沒有在板上或 SITL 讀回。影片主張中官方未涵蓋、與官方衝突、或含待驗證假說的 147 條列在 §3.1–§3.6（2026-11-03 補登的 VID-7 另有 2 條，列在 §3.8）；官方文件與原始碼推論的未驗證主張另列 §3.7。兩型機是「一般 4+1 QuadPlane（非尾坐、非傾轉）」是**工作假設，待使用者確認**。 |
+| 著作權處理 | VID-1–6 的字幕全文**沒有**存進任何檔案，也沒有進 repo（兩輪都一樣）。VID-7 的整份 ASR 曾經在第九輪 NotebookLM 原始紀錄 `nlm/pid_advisor_round9/raw/P5.json` 裡，2026-11-03 已遮蔽，推送前也改寫了本地 commit，遮蔽前的版本不在任何分支的歷史裡，見 §1.5；知識庫用的是整理者的繁中轉述＋時間戳（`video_notes.md` 第二輪「字幕核對」欄為了標出核對位置，引用少於 10 個英文字的短語）。本檔不逐字引用影片。ArduPilot 官方文件授權 CC BY-SA 3.0（頁尾標示 © 2024 ArduPilot Dev Team），本檔對官方內容只做轉述並註明頁面。 |
 | 編寫方式 | 依同日研究代理的擷取紀錄與核對筆記整理；原始碼研究資料已搬進 repo 的 `pid_advisor/knowledge/data/`（§1.3 SRC-DATA），其餘中間產物不保留（§1.5）。§1.1、§3 的時間戳與措辭已於 2026-10-26 依 `video_notes.md` 第二輪字幕核對的現況同步。本檔引用的 874611a 行號，凡寫在本檔正文（§0–§2、§5）者，寫作時都在唯讀樹抽查過；§3.1–§3.6 表內的行號取自 `video_notes.md` 的條目（原出自研究筆記），其中多數也抽查過，未抽查的照原樣轉錄；§3.7 與 V2-12、V3-48 列的行號寫入前都抽查過。全程唯讀：沒開序列埠、沒起 SITL、沒寫 aeroplan-studio、沒在 874611a 樹執行任何會改動的指令。 |
 
 相關知識檔：影片條目的完整內容（作者原意、適用條件、可移植與不可移植部分、官方交叉驗證、驗證方式、第二輪字幕核對結果）在同目錄 [`video_notes.md`](video_notes.md)，條目 ID 與本檔 §3 相同；原始碼研究資料在 [`data/`](data/README.md)（§1.3 SRC-DATA）。
@@ -39,6 +39,7 @@
 | **ArduPlane V4.8.0-dev 874611aa** | 本專案 HIL 板（SimOnHW 韌體 C8／O1）與 SITL A8 的韌體 | 分支 `airframe_base` → `874611aa3ba3bef4ac36170057b7f9a741f0a292`；上游基底 `85d417ee`（2026-04-06 master）＋AeroPlan 機體 preset 補丁 | 基底 2026-04-06 |
 | 官方 wiki 與全參數表 | 方法與參數說明的主要依據 | latest＝V4.8.0-dev（master，2026-10 建置），**不是** 874611a 的同一份程式碼 | 2026-10-26 查閱 |
 | 影片 | 方法經驗（ArduCopter） | 影片沒有明說韌體版本；Part 1 作者下載的是 Copter「latest」（[09:23](https://www.youtube.com/watch?v=4pkSnBqA_m4&t=563s)；影片 2025-02-21 發布，作者沒說錄影日期），實際版本未驗證 | 2025-02～06 發布 |
+| 影片 VID-7 | 待驗證線索（ArduPlane QuadPlane，2026-11-03 補登） | 標題寫 ArduPilot；ASR 那句（[00:13](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=13s)）聽不出版本，實際版本未知 | 2026-04-15 發布 |
 
 差異重點（完整對照表另見本目錄的 `parameter_version_map.md`；依據是 [`data/renames.md`](data/renames.md)／`data/renames.json`，原為研究中間產物、已搬進 repo，見 §1.3 SRC-DATA）：
 
@@ -59,7 +60,9 @@
 
 各表欄位：「存取狀態」寫取得的細節與沒取得的部分；「取得程度」只寫讀到哪個層級——**全文**（整份讀過）、**指定段落**／**指定檔**（只讀列出的章節或檔案）、**摘要**（只讀別人的整理）、**只有 metadata**（只有標題、日期、大小等）。「全文已存；只整理…」表示整份檔案在手，但研究只整理了列出的部分。
 
-### 1.1 影片（YouTube 頻道 Chris Rosser，ArduCopter）
+### 1.1 影片（VID-1–6：YouTube 頻道 Chris Rosser，ArduCopter；VID-7：Han_Fpv，QuadPlane，2026-11-03 補登）
+
+VID-7 的取得方式不同，寫在該列「取得方式」欄；下面這段只講 VID-1–6。
 
 六支的共同取得方式：在 Claude 內建瀏覽器開影片頁（靜音），攔截播放器自己（帶它自己的 token）載入英文字幕時發出的 timedtext json3 回應，在頁內讀取。沒有偽造 token、沒有登入、沒有繞過驗證。六支都**只有英文自動字幕（ASR）**，沒有人工字幕。分兩輪：**第一輪**（擷取）在頁內整理成約 10 秒一行後讀入，由擷取代理寫成繁中轉述筆記，條目依這些筆記寫成（筆記在 session 暫存目錄，不隨 repo 保留、不當出處）；**第二輪**（2026-10-26，核對）重新在頁內攔截原始 ASR 字幕，對 261 條條目逐條比對時間戳與內容（結果見 §4 U-4 與 `video_notes.md` 各條「字幕核對」欄），核完清掉頁內暫存、關閉分頁。兩輪的字幕全文都依著作權規則**沒有存檔**；知識條目是轉述＋時間戳。
 
@@ -71,10 +74,11 @@
 | VID-4 | https://www.youtube.com/watch?v=PTUjHXT0M4Q 〈Part 4 - Throttle Controller〉 | 影片 | 同上。第二輪：通過 8／修正 27／剔除 0 | 字幕全文（ASR）；畫面無 | 英文 ASR 自動字幕，在瀏覽器頁內攔截播放器自己載入的 timedtext 讀取；字幕全文依著作權規則未存檔；知識條目是轉述＋時間戳。第一輪擷取：json3 296,504 字元 → 64 行、15,854 字元（最後一個字幕事件 857.26 s，涵蓋到片尾）；第一次攔到插播廣告 `DtN9ltCBuHQ` 的字幕，略過後確認 URL 的 `v` 參數再重抓。第二輪核對：405 段，最後一段 14:17 | 2025-04-07／YouTube 不提供／2026-10-26 | 同上 | 14:21，21 章節。第一輪轉述摘要 `PTUjHXT0M4Q.digest.txt`（7,734 B，約 25 段）（在 session 暫存目錄，不隨 repo 保留、不當出處） |
 | VID-5 | https://www.youtube.com/watch?v=oG2sWS6ig0M 〈Part 5 - Autonomous Navigation〉 | 影片 | 同上。第二輪：通過 21／修正 27／剔除 0 | 字幕全文（ASR）；畫面無 | 英文 ASR 自動字幕，在瀏覽器頁內攔截播放器自己載入的 timedtext 讀取；字幕全文依著作權規則未存檔；知識條目是轉述＋時間戳。第一輪擷取：json3 493,351 B → 113 行、27,091 字元；第一次攔到前置廣告 `P1DYo16X6aw` 的字幕，略過後重抓。第二輪核對：682 段，最後一段 25:13 | 2025-04-25／YouTube 不提供／2026-10-26 | 同上 | 25:17，21 章節。作者的設定數值依數字政策不記；可記的只有做法與步長，例如多數情況不加煞車延遲、增益每步 ×1.1～1.2（作者經驗步長，Copter 小機，未經驗證）；參數名經 ASR 嚴重走樣。第一輪轉述筆記 `oG2sWS6ig0M.notes.md`（16,860 B）（在 session 暫存目錄，不隨 repo 保留、不當出處） |
 | VID-6 | https://www.youtube.com/watch?v=nIgLfvyRhKk 〈Ardupilot tuning course for Multicopters (ArduCopter)〉 | 影片 | 同上。第二輪：通過 8／修正 8／剔除 0 | 字幕全文（ASR）；畫面無 | 英文 ASR 自動字幕，在瀏覽器頁內攔截播放器自己載入的 timedtext 讀取；字幕全文依著作權規則未存檔；知識條目是轉述＋時間戳。第一輪擷取：439 個字幕事件 → 45 行、10,899 字元；開頁有兩段廣告，第一次攔到廣告 `uAUiMTxqARg` 的字幕，已丟棄。第二輪核對：275 個事件，最後一個 09:53 | 2025-06-17／YouTube 不提供／2026-10-26 | 同上 | 9:58，17 章節。付費課程的宣傳與課綱，沒有參數值、步驟細節或 Log 判讀示範。第一輪轉述摘要 `nIgLfvyRhKk.txt`（3,964 B，21 段）（在 session 暫存目錄，不隨 repo 保留、不當出處） |
+| VID-7 | https://www.youtube.com/watch?v=sqXzf9jb9SQ 〈Quad VTOL Fixed Wing PID Tuning Tutorial (ArduPilot) \| Step-by-Step Setup for Stable Flight〉，頻道 Han_Fpv（`@Han_Fpv-UAV`）；**不屬 Rosser 系列，2026-11-03 補登** | 影片 | **字幕：已取得全文並讀完；畫面：只抽看 01:02 一格**（中文介面的地面站調參頁，數值讀不出來）；這次抓的逐字稿未存檔（著作權）；第九輪原始紀錄 `nlm/pid_advisor_round9/raw/P5.json` 裡原本存有整份 ASR 文字層，2026-11-03 已遮蔽（§1.5）。條目 5 條（`video_notes.md` §10，V7-01–V7-05），直接對原始 ASR 寫成，沒有轉述筆記、沒有兩輪核對 | 字幕全文（ASR）；畫面一格 | (1) 使用者 NotebookLM 筆記本「VTOL群飛編隊規劃」的 youtube 型來源 `b760692d-e7e0-444f-9990-02144fbaed7f`：用 `nlm source content`（nlm CLI 0.11.7）唯讀抓文字層，2,362 字元、sha256 `84760b37…`，和第九輪（2026-10-27）記在 [`nlm/pid_advisor_round9/text_layers.json`](nlm/pid_advisor_round9/text_layers.json) 的逐位元相同；沒加刪來源、沒改筆記本。(2) 在 Claude 內建瀏覽器開影片頁（靜音），讀頁面 metadata 與「轉錄稿」面板（70 段，最後一段 02:15）取時間戳；頁內直接抓 timedtext 回應是空的（需要播放器自己的 token），沒有繞過。這次抓的字幕全文只在頁內與 session scratchpad 讀，核完刪除 | 2026-04-15（YouTube metadata，美西時間；台灣時間 04-16）／YouTube 不提供／2026-11-03 | 標題寫 ArduPilot；韌體版本、機體（ASR "J1 Long Cobra"，約 2 m 長、3D 列印）、重量、槳徑都不明；飛控只聽得出「743」 | 2:17（播放器顯示；metadata `lengthSeconds` 136），沒有章節。只有英文 ASR，畫面另有燒錄的簡體中文＋英文字幕；ASR 用語像中文口述的直譯（"hammering fix"、"passing machine"），品質差。說明欄列了 yaw、轉換調參，片中都沒有。**對 D 的說法（V7-03）只當 A 層（剛性、結構共振）與 B 層（notch）的待驗證線索**，其餘條目只當旁證、不改 TP 流程；不記作者的 P、D 數值（§0.1 數字政策）；和官方 TP Step 10 對 D 的說法方向相反（§3.8 V7-03） |
 
 ### 1.2 官方文件（ArduPilot Wiki，CC BY-SA 3.0）
 
-五頁的共同取得方式：`curl` 抓 HTML（HTTP 200），另從 GitHub 抓 wiki 原始 rst 與該檔的 commits（GitHub API），HTML 用只靠標準庫 `html.parser` 的自寫轉換器轉成文字，再和 rst 逐段比對。**HTTP `Last-Modified` 是網站整批重建的時間，不是內容修改時間**；內容版本以 rst 最新 commit 為準。五頁都**沒有**寫「適用韌體版本」。
+五頁的共同取得方式：`curl` 抓 HTML（HTTP 200），另從 GitHub 抓 wiki 原始 rst 與該檔的 commits（GitHub API），HTML 用只靠標準庫 `html.parser` 的自寫轉換器轉成文字，再和 rst 逐段比對。**HTTP `Last-Modified` 是網站整批重建的時間，不是內容修改時間**；內容版本以 rst 最新 commit 為準。五頁都**沒有**寫「適用韌體版本」。表末的 DOC-QT、DOC-TIPS、DOC-BQ（2026-11-03 補登）不是這樣取得的：只有 NotebookLM 的文字層、沒有 HTML／rst 與 wiki commit，取得程度只到指定段落，見各列。
 
 | 來源 ID | URL／路徑 | 類型 | 存取狀態 | 取得程度 | 取得方式 | 日期（發布日／最後修改／查閱日） | 版本 | 備註 |
 |---|---|---|---|---|---|---|---|---|
@@ -85,6 +89,9 @@
 | DOC-PL | https://ardupilot.org/plane/docs/parameters.html 〈Complete Parameter List〉 | 官方文件 | **已取得全文**（6,360,142 B，sha256 `b3438f0a…5355a1`） | 全文已存；只整理指定群組（latest 384 筆） | `curl`；版本選單由 JS 載入，另抓 `_static/parameters-Plane.json`（60 個版本） | 頁面無發布日／頁面不標產生它的 ardupilot commit；HTTP Last-Modified 2026-10-25 19:07:27 GMT／2026-10-26 10:11:29 GMT | 頁首自述是 Plane latest V4.8.0 dev 的自動產生表，可能含尚未進 stable 的參數；和 874611a 差多少天無法判定 | **頁面沒有 Default 欄**，知識庫的預設值另取自 874611a 原始碼。文件疑點：`Q_P_D_ACC_PDMX`、`Q_P_D_ACC_D_FF` 的說明寫成「升級時乘 0.1」，但 874611a 的轉換表對這兩個是不縮放直接搬（`libraries/AC_AttitudeControl/AC_PosControl.cpp:1839-1840`）；`FFT_WINDOW_SIZE` 說明文字寫 32–512、Range 欄寫 32–1024；`TECS_HDEM_TCONST` 的 bit 在 V4.6.3 頁與 latest 頁寫法不同，程式實際判斷哪個 bit 沒追 |
 | DOC-PL463 | https://ardupilot.org/plane/docs/parameters-Plane-stable-V4.6.3.html | 官方文件 | 已取得全文（4,470,564 B，sha256 `bc81ae7a…99c7a9`） | 全文已存；只整理同群組 354 筆 | `curl`，連結取自版本選單資料 | —／HTTP Last-Modified 2026-10-25 19:17:12 GMT／2026-10-26 | Plane stable V4.6.3（4.6 系列最新 stable） | 用來比對原廠參數檔的舊名與說明 |
 | DOC-PL471 | https://ardupilot.org/plane/docs/parameters-Plane-stable-V4.7.1.html | 官方文件 | 已取得全文（5,375,975 B，sha256 `1bd17e80…`） | 全文已存；只整理同群組 378 筆，只做命名比對 | 同上 | —／HTTP Last-Modified 2026-10-25 19:17:49 GMT／2026-10-26 | Plane stable V4.7.1 | 只做命名比對；V4.7.2 stable／beta 頁沒看 |
+| DOC-QT | https://ardupilot.org/plane/docs/quicktune.html 〈VTOL QUICKTUNE〉（2026-11-03 補登） | 官方文件 | **文字層已取得**（NotebookLM 來源 `6853b8e6…`，12,621 字元，sha256 `99e207ce…`）；沒抓 HTML／rst、沒查 wiki commit | 指定段落：頁首 note（先做 TP Step 1–11、在 Step 12 用；可以先不做 notch 跑 QUICKTUNE，之後設濾波再重調）、預設會依 `INS_GYRO_FILTER` 調部分 PID 濾波、與 QAUTOTUNE 的比較、Advanced Configuration 的參數清單 | `nlm source content` 唯讀抓文字層；雜湊和第九輪（2026-10-27）`text_layers.json` 逐位元相同；原文只在 session scratchpad，核完刪除 | 頁面無發布日／wiki commit 未查／2026-11-03 | 頁面沒寫版本；開頭說 ArduPlane 提供、內文只稱 script，沒寫 Lua（DOC-TIPS 才稱 LUA 腳本）；DOC-TP Step 12 的 note 說 4.6 起已整合進韌體 | 頁首 note 的「手調」連結指向 **Copter** 的 Manual tuning of Roll and Pitch 頁（`copter/docs/ac_rollpitchtuning.html`），不是 Plane 頁。和 DOC-TP 的差異見 `official_docs_notes.md` §4.1 C16 |
+| DOC-TIPS | https://ardupilot.org/plane/docs/quadplane-reliability.html 〈Tips for Improving QuadPlane Safe Operation〉（2026-11-03 補登） | 官方文件 | **文字層已取得**（NotebookLM 來源 `b6b92e57…`，11,437 字元，sha256 `5536586c…`）；沒抓 HTML／rst、沒查 wiki commit | 指定段落：首飛前照 TP、Step 10 改用 QuickTune、第一次固定翼飛行要校空速 | 同 DOC-QT | 頁面無發布日／wiki commit 未查／2026-11-03 | 頁面沒寫版本 | 「Step 10 用 QuickTune Lua 腳本比遙控器手調或 AUTOTUNE 好」和 DOC-TP Step 10「先手調」不同，見 `official_docs_notes.md` §4.1 C15 |
+| DOC-BQ | https://ardupilot.org/plane/docs/quadplane-building.html 〈Building a QuadPlane〉（2026-11-03 補登） | 官方文件 | **文字層已取得**（NotebookLM 來源 `28df78d4…`，11,781 字元，sha256 `5371ae90…`） | 指定段落：只用到「多數 QuadPlane 的 yaw 權限不如小四軸」的 Tip | 同 DOC-QT | 頁面無發布日／wiki commit 未查／2026-11-03 | 頁面沒寫版本 | 第九輪 K31 的出處；2026-11-03 起規則檔 R15 引這頁（多數 QuadPlane 的 yaw 權限不如小四軸） |
 
 ### 1.3 原始碼
 
@@ -112,7 +119,7 @@
 
 ### 1.5 中間產物（不是來源）
 
-原始碼研究的結構化結果（S1／S2／S3、renames、pmap_final、raw_sha256）已搬進 repo 的 `pid_advisor/knowledge/data/`，登錄為 §1.3 的 **SRC-DATA**；知識檔引用一律指那裡。其餘中間產物只在擷取當天的 session 暫存目錄，**不隨 repo 保留、不當出處**；先前寫在本檔的暫存目錄路徑（`…/scratchpad/pidadv/…`，含 `transcripts/`、`notes/`、`docs/`、`src/`、`ver/`）都已失效，不要再引用。
+原始碼研究的結構化結果（S1／S2／S3、renames、pmap_final、raw_sha256）已搬進 repo 的 `pid_advisor/knowledge/data/`，登錄為 §1.3 的 **SRC-DATA**；知識檔引用一律指那裡。其餘中間產物只在擷取當天的 session 暫存目錄，**不隨 repo 保留、不當出處**（例外：第九輪 NotebookLM 原始紀錄已在 repo，見表末）；先前寫在本檔的暫存目錄路徑（`…/scratchpad/pidadv/…`，含 `transcripts/`、`notes/`、`docs/`、`src/`、`ver/`）都已失效，不要再引用。
 
 | 中間產物 | 內容 | 現況 |
 |---|---|---|
@@ -122,6 +129,8 @@
 | 官方頁面原檔、轉出文字、筆記（含 sha256 全長與 commit 紀錄） | §1.2 的 sha256 與 commit | 不保留；sha256 前綴與 wiki commit 已轉錄在 §1.2 與 `official_docs_notes.md` §1，引用一律用頁面網址＋章節錨點 |
 | 874611a 原始碼研究 S1／S2／S3 | S1 姿態／角速度內迴路、馬達、陀螺濾波；S2 位置控制、Loiter、WP、轉換與固定翼；S3 DataFlash Log 結構與模式編號 | **已搬進 repo**：`data/S1.*`、`data/S2.*`、`data/S3.*`（SRC-DATA） |
 | 改名與單位換算、參數對照、舊版原始檔 | 4.6.3／4.7.1 → 874611a 的改名與單位換算（60 條，附行號）、機器可讀對照、下載的舊版原始檔 | **已搬進 repo**：`data/renames.*`、`data/pmap_final.json`、`data/raw_sha256.txt`（SRC-DATA）；下載的 4.6.3／4.7.1／85d417ee 原始檔本身沒進 repo |
+| 第九輪原始紀錄 `nlm/pid_advisor_round9/raw/P*.json`、`P*.verify.json`（**已在 repo**，2026-10-27 留下，隨移植 commit） | NotebookLM 回傳的 `answer` 與 `references`（含各來源的引文片段）、引文核對結果 | **已進 repo；VID-7 部分 2026-11-03 已遮蔽**（使用者同意）：`P5.json` 的 `references` 原本有 VID-7 整份 ASR 文字層（2,361 字元）、`answer` 有 4 則逐字字幕引文與作者設的 P、D 數值，`P5.verify.json` 的 quote_checks[17]–[20] 是長段字幕引文。現在都換成遮蔽標記；原文的 sha256 與字元數留在檔內 `redaction` 物件（`original_sha256`、`original_chars`），各則引文的字數與 sha256 在 `quote_words`、`quote_sha256`，要重驗請重抓 NotebookLM 文字層比對；引文核對的判定與統計沒動（是遮蔽前做的）。推送前（2026-11-03，使用者同意）也改寫了本地尚未推送的 commit，把這兩個檔換成遮蔽後的版本，遮蔽前的版本不在任何分支的歷史裡。其他來源的引文都沒有遮蔽：`P1.json`、`P6.json` 含 DOC-QT、DOC-TIPS 頁的大段文字，`P5.json` 含 DOC-BQ、DOC-TP 等官方頁（CC BY-SA）、GitHub 原始碼摘錄與一篇論文（Zhang et al. ICAS 2018）約 500 字元的摘錄 |
+| NotebookLM 文字層（2026-11-03 補登用） | VID-7、DOC-QT、DOC-TIPS、DOC-BQ、DOC-TP 五個來源的 `nlm source content --json` 輸出 | 不保留：只在 session scratchpad，核對雜湊（和 `nlm/pid_advisor_round9/text_layers.json` 逐位元相同）與讀完指定段落後刪除；雜湊與字數轉錄在 §1.1、§1.2 |
 
 ---
 
@@ -142,6 +151,7 @@
 - **VID-4**：垂直三層串級由內而外調（[05:40](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=340s) 看加速度 log、[09:50](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=590s) 速度層）。作者在 [12:02](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=722s) 把位置控制器口誤說成速度控制器。作者說的 Copter 訊息（CTUN）在 Plane 是固定翼的訊息，QuadPlane 的對應欄位要另外對照（[`data/S3.md`](data/S3.md)）。官方 QuadPlane 的垂直加速度迴路做法與作者的「等比往上放大」直接衝突（§3.4）。
 - **VID-5**：Loiter（[01:30](https://www.youtube.com/watch?v=oG2sWS6ig0M&t=90s)）、水平速度（[07:13](https://www.youtube.com/watch?v=oG2sWS6ig0M&t=433s)）、航點導航（[17:30](https://www.youtube.com/watch?v=oG2sWS6ig0M&t=1050s)、[22:48](https://www.youtube.com/watch?v=oG2sWS6ig0M&t=1368s)）。作者的設定數值依數字政策不記；可記的只有做法與步長，例如多數情況不加煞車延遲、增益每步 ×1.1～1.2（作者經驗步長，Copter 小機，未經驗證）。Copter 的 `WPNAV_*`、`LOIT_*`、`PSC_*` 對應到 874611a 的 `Q_WP_*`、`Q_LOIT_*`、`Q_P_*` 時，名稱以 A8 清單確認存在，但對應關係與單位是研究代理的推論；`Q_WP_*` 在 QuadPlane 上的作用範圍和 Copter 不同（§3.5 V5-37）。
 - **VID-6**：付費課程的宣傳與課綱（[04:46](https://www.youtube.com/watch?v=nIgLfvyRhKk&t=286s) 起說明涵蓋範圍）。能用的只有課程的章節順序，且這個順序與官方 QuadPlane 流程不同（§3.6 V6-14）。
+- **VID-7**（2026-11-03 補登；上面的「共同限制」講的是 Rosser 系列，不適用這支）：是 QuadPlane，不是 Copter，但只有 2 分多鐘，沒有 Log、頻譜、notch、yaw 或轉換。首飛前確認「回饋」（【推論】修正方向；[00:20](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=20s)）、聽聲音判斷高頻抖並調小 P（[00:42](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=42s)）、大翼展機剛性差時 D 太高會高頻抖、很多大機 D 調成零（[01:05](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=65s)）、過衝再降 P（[01:28](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=88s)）、數值只能參考（[01:44](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=104s)）。⚠ D 的說法和官方 TP Step 10 方向相反（§3.8 V7-03），知識庫只把它當 A 層（剛性、結構共振）與 B 層（notch）的待驗證線索，不當 D 的調法。機體、韌體、槳徑、重量都不明；ASR 品質差，像中文口述的直譯。
 
 ### 2.2 官方文件
 
@@ -149,6 +159,7 @@
 - **官方頁面是 latest（master）版**，參數名大多是 4.7 以後的命名；套到 874611a 時要先對 A8 清單，jerk 兩個名字不同（§0.2 第 4 點）。DOC-OV 還有沒改完的舊名。
 - **頁面之間、頁面內部有不一致**：見 §1.2 各列「備註」。知識庫遇到這類地方，以 874611a 原始碼為準，並在 SITL 驗證後才當依據。
 - **沒取得的部分**：頁上的圖、內嵌影片、連出的子頁（§5）。
+- **2026-11-03 補登的 DOC-QT、DOC-TIPS、DOC-BQ** 只讀了指定段落（NotebookLM 文字層），沒有 HTML／rst 與 wiki commit。它們和 DOC-TP 有兩處說法不同（`official_docs_notes.md` §4.1 C15、C16）：DOC-TIPS 說 Step 10 用 QuickTune 比手調好；DOC-QT 說可以先不做 notch 跑 QUICKTUNE 取得初步調參、之後設濾波再重調。知識庫的主流程仍照 DOC-TP，這兩條記成官方的替代路徑。
 
 ### 2.3 原始碼與專案紀錄
 
@@ -159,7 +170,7 @@
 
 ## 3. 尚未驗證的主張
 
-列入條件（照工作流程的規定）：§3.1–§3.6 收影片條目中，官方對照狀態為**未涵蓋**或**衝突**，或證據等級含**待驗證假說**者；§3.7 另收官方文件與 874611a 原始碼推論的未驗證主張（不計入下表的 147 條）。條目內容是整理者的轉述（2026-10-26 第二輪已在瀏覽器頁內對原始 ASR 字幕逐條核對），不是作者原話；「一句話」寫的是主張本身與它為什麼還不能當依據。**這些都不是本專案的建議**：要用，必須先依 `video_notes.md` 該條的驗證方式，在 SITL 驗證（HIL 上做則每次當次同意，CLAUDE#1、#4）。
+列入條件（照工作流程的規定；2026-11-03 補登的 V7 用同一條件，列在 §3.8）：§3.1–§3.6 收影片條目中，官方對照狀態為**未涵蓋**或**衝突**，或證據等級含**待驗證假說**者；§3.7 另收官方文件與 874611a 原始碼推論的未驗證主張（不計入下表的 147 條）。條目內容是整理者的轉述（2026-10-26 第二輪已在瀏覽器頁內對原始 ASR 字幕逐條核對），不是作者原話；「一句話」寫的是主張本身與它為什麼還不能當依據。**這些都不是本專案的建議**：要用，必須先依 `video_notes.md` 該條的驗證方式，在 SITL 驗證（HIL 上做則每次當次同意，CLAUDE#1、#4）。
 
 時間連結指向條目的起點，已依 `video_notes.md` 第二輪核對後的時間戳同步（和字幕起點最多差 15 秒，見 §0.1）。條目的完整欄位與第二輪「字幕核對」結果在 `video_notes.md`（第一輪的研究原檔不保留，見 §1.5）。第二輪沒有剔除任何條目，147 條全部保留；官方對照狀態與「待驗證假說」標記和 `video_notes.md` 現況一致。數值標示照 §0.1 的數字政策。
 
@@ -172,6 +183,9 @@
 | V5 | Part 5 Autonomous Navigation | 48 | 25 | 9 | 1 | 20 |
 | V6 | Ardupilot tuning course for Multicopters | 16 | 7 | 1 | 1 | 5 |
 | 合計 | | 261 | 147 | | | |
+| V7（2026-11-03 補登，§3.8） | Quad VTOL Fixed Wing PID Tuning Tutorial（Han_Fpv） | 5 | 2 | 0 | 1 | 2 |
+
+V7 不算進上面的「合計」（那是 V1–V6 兩輪核對的範圍）；連 V7 一起是 266 條、列入本節 149 條。
 
 ### 3.1 V1｜Part 1 Hardware and Setup（`4pkSnBqA_m4`）
 
@@ -368,6 +382,17 @@
 | N-10 | 垂直加速度增益的官方尺度：(a) DOC-OV 的範例數字是改名前的尺度；(b) 照 Step 7 公式算出的值與「不要調高」字面上有張力；(c) 874611a 的 Plane 預設本身不是 1:2 | official_docs_notes C4；DOC-OV [#altitude-tuning](https://ardupilot.org/plane/docs/quadplane-vtol-tuning.html#altitude-tuning)；DOC-TP [Step 7](https://ardupilot.org/plane/docs/quadplane-vtol-tuning-process.html#step-7-test-qhover)；`libraries/AC_AttitudeControl/AC_PosControl.cpp:18-19` | (c) 是原始碼明確；(a) 依 commit `f17043f60f` 的 diff 判讀，沒拿 4.6.3／4.7.1 時期的文件核對；(b) 是推論 | (a) 對照 DOC-PL463／DOC-PL471 與 wiki rst 歷史；(b) 用 4.7／master 原始碼或上游討論核對；數值一律依目標韌體的名稱與尺度換算，並以板上全表備份為基準 |
 | N-11 | `Q_P_D_ACC_PDMX`、`Q_P_D_ACC_D_FF` 的升級換算：參數說明寫乘 0.1，874611a 轉換表不縮放直接搬 | official_docs_notes C14；parameter_version_map §11 #5；`libraries/AC_AttitudeControl/AC_PosControl.cpp:1839-1840`（直接搬）、`:1879-1891`（只有 P／I／D 乘 0.1） | 韌體行為是原始碼明確；「舊值原封不動搬是否合理」與物理上應乘的倍率是工程分析。兩機原廠值為 0 時沒有影響 | 遇到非 0 舊值時，照物理推導還是照韌體行為換算，**需使用者決定**（parameter_version_map §11 #5）；決定前不換算 |
 | N-12 | HIL 映像 C8／O1 沒有 QAUTOTUNE（§0.2 第 7 點、V3-02） | parameter_version_map §11 #2；official_docs_notes C7；quadplane_tuning_rules §6 #6；`ArduPlane/qautotune.h:11` | 依據是編譯條件與 build 目錄；O1 映像與 build 目錄是否同一份（sha256）沒核對；板上內嵌 defaults、QUICKTUNE 在板上能不能用，都沒讀板確認 | 先離線比對 O1／C8 映像與 build 目錄的 sha256；要讀板就要開埠，依 CLAUDE#1 每次當次同意（見 §4 U-6） |
+| N-13 | DOC-TIPS 說 Step 10 用 QuickTune（Lua 腳本）比遙控器手調或 AUTOTUNE 好；DOC-TP Step 10 是先手調、自動調參放 Step 12 | official_docs_notes C15；[DOC-TIPS](https://ardupilot.org/plane/docs/quadplane-reliability.html#tips-for-improving-quadplane-safe-operation)、[DOC-TP Step 10](https://ardupilot.org/plane/docs/quadplane-vtol-tuning-process.html#step-10-manual-tuning-of-roll-and-pitch)；NotebookLM 第九輪 [P1#23]、[P1#22] | 官方頁之間的說法不同，沒有飛行證據說哪條路對 4+1 比較好；本專案 HIL 板只有內建 QUICKTUNE（N-12），實機能不能跑、何時跑由使用者決定 | 同一機體在 SITL 比較「Step 10 手調後再 QUICKTUNE」與「Step 10 直接 QUICKTUNE」的全表差異與 `PIQR`／`PIQP` 步階；上 HIL／實機前問使用者 |
+| N-14 | DOC-QT 說可以先不做 notch 就跑 QUICKTUNE 取得初步調參（懸停不穩時去看手調那一節），之後設濾波再重調；DOC-TP Step 10 的前提是 notch 已設好 | official_docs_notes C16；[DOC-QT](https://ardupilot.org/plane/docs/quicktune.html#vtol-quicktune)、[DOC-TP Step 10](https://ardupilot.org/plane/docs/quadplane-vtol-tuning-process.html#step-10-manual-tuning-of-roll-and-pitch)；[P1#24]、[P6#9]；第九輪 §4 E2（NotebookLM 把這句讀錯） | 官方提供的替代路徑，沒有說適用哪類機體；先不做 notch 時 QUICKTUNE 會依 `INS_GYRO_FILTER` 一起動 PID 濾波（[P6#18]），濾波與增益會一起變（規則檔 R4） | SITL 只能驗流程：notch 前後各跑一次 QUICKTUNE，比較增益與 `Q_A_RAT_*_FLT*` 的差、濾後頻譜與 `RATE` 追蹤；結構模態要實機 |
+
+### 3.8 V7｜Quad VTOL Fixed Wing PID Tuning Tutorial（`sqXzf9jb9SQ`，2026-11-03 補登）
+
+條目內容在 `video_notes.md` §10；這支沒有兩輪核對，條目是 2026-11-03 直接對原始 ASR 寫成（字幕未存檔）。
+
+| ID | 時間 | 官方對照 | 待驗證假說 | 一句話（主張；為何未驗證） |
+|---|---|---|---|---|
+| V7-01 | [00:20](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=20s) | 部分 | 是 | 首飛解鎖後先小推油門、左右與俯仰各打一次，看機體傾向是否跟著桿向，對了才起飛；作者說的「回饋」具體檢查什麼要看畫面，字幕無法確認。官方的對應是 Step 4 的馬達編號／轉向／frame 檢查與 Step 5 的首飛程序，沒有帶槳在地面打桿這一步。 |
+| V7-03 | [01:05](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=65s) | 衝突 | 是 | 大翼展、剛性差（3D 列印）的機體 D 太高會高頻抖，很多大型機 D 調成零；官方 Step 10 是 D 加到振盪再退、notch 設好後 D 常可比預設大很多，方向相反。【推論】兩者可能都對（沒做 notch、結構共振沒處理時 D 只能壓低）；影片沒提 notch，機體與韌體不明，沒有 log。 |
 
 ---
 
@@ -394,7 +419,7 @@
 
 - DOC-OV 內嵌的兩支 YouTube 影片（`l03SioQ9ySg`、`sDd4VOpOnnA`）。
 - DOC-TP 頁上的 5 張圖。
-- DOC-TP、DOC-OV、DOC-QP、DOC-TR 連出的官方子頁：陷波濾波（Notch filtering）、QuickTune 與 VTOL QuickTune 腳本說明、QAUTOTUNE 模式、馬達推力縮放、First Flight and VTOL Tuning 入口頁、Assisted Fixed-Wing Flight、參數改名總表（common-param-name-changes）、Mission Planner 的 log 下載與分析頁、Plane 的 level 與羅盤校正、羅盤干擾診斷、Copter 馬達測試頁、ArduPilot WebTools（PID Review、Filter Review）說明。
+- DOC-TP、DOC-OV、DOC-QP、DOC-TR 連出的官方子頁：陷波濾波（Notch filtering）、QuickTune 與 VTOL QuickTune 腳本說明（VTOL QUICKTUNE 頁 2026-11-03 已經由 NotebookLM 文字層讀了指定段落，登錄為 DOC-QT；HTML／rst、wiki commit 與 GitHub 上的 VTOL-quicktune.md 仍沒讀）、QAUTOTUNE 模式、馬達推力縮放、First Flight and VTOL Tuning 入口頁、Assisted Fixed-Wing Flight、參數改名總表（common-param-name-changes）、Mission Planner 的 log 下載與分析頁、Plane 的 level 與羅盤校正、羅盤干擾診斷、Copter 馬達測試頁、ArduPilot WebTools（PID Review、Filter Review）說明。
 - ArduPlane 4.7 的 release notes（改名的官方說明），以及 V4.7.2 stable／beta 參數頁。
 - 4.7.1 的 `GCS_Param.cpp`（舊名 `PARAM_SET` 是否被拒收），以及 latest master 的參數預設值。
 - 作者的免費播放清單 https://www.youtube.com/playlist?list=PLFPBjpbd5xKSGFJfuQJBPWOm-sGv0VxD1 ：本次只擷取 6 支，播放清單有沒有其他集數**沒有列舉**。

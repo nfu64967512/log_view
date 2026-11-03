@@ -5,10 +5,10 @@
 | 項目 | 內容 |
 |---|---|
 | 用途 | 給 PID 調參顧問查三件事：官方 QuadPlane 調參流程（依官方順序）、官方明示的警告與前提，以及官方各頁之間、官方與 874611a 原始碼、官方與影片做法對不上的地方。**本檔只放方法與依據，不提出任何本專案建議值**。官方文件的數值、公式與 874611a 的韌體預設，照下方〈數字政策〉標示後可以記；官方頁上的槳徑對照表、建議初值、懸停推力係數目前只標出位置（錨點），沒有轉錄（原始 HTML 已不保留，無法重新逐字核對）。 |
-| 資料來源 | 5 頁 ArduPilot Plane wiki（§1），另含 V4.6.3、V4.7.1 版本化參數頁，只用來比對命名。874611a 原始碼唯讀樹 `~/ardupilot-airframe`（只用 Read／Grep 讀，沒有跑 git／waf）；§2 Step 12 另外讀了同一棵樹 `build/` 底下兩個目的檔的區段表（只讀檔，不建置）。§0「飛手偏航速率」一列另外用到 4.6.3／4.7.1 的 `ArduPlane/quadplane.cpp`（SRC-GH-463／SRC-GH-471＝GitHub tag `Plane-4.6.3`（3fc7011a）／`Plane-4.7.1`（dbe79216）的原始檔。原始檔沒進 repo，當天的 scratchpad 已不保留；sha256 前 16 碼在 [`data/raw_sha256.txt`](./data/raw_sha256.txt)（`v463__ArduPlane_quadplane.cpp`、`v471__ArduPlane_quadplane.cpp`），874611a 端的改名依據在 [`data/pmap_final.json`](./data/pmap_final.json)、[`data/S1.md`](./data/S1.md) §8）與原廠 Pioneer 4.6.3 參數檔（PRJ-VENDOR-P，aeroplan 唯讀）。874611a 全表參數名清單 `pid_advisor/data/param_names_A8_874611a.txt`（SITL A8，`Q_ENABLE=1` 讀回）。原始碼研究資料（S1／S2／S3、renames、pmap_final）已搬進 repo 的 [`data/`](./data/README.md)。§4.2 的影片內容依同目錄 [`video_notes.md`](./video_notes.md)：來源是 YouTube 英文**自動**字幕（ASR），第二輪（2026-10-26）已在瀏覽器頁內對原始 ASR 字幕逐條核對（字幕全文未存檔）；本檔作者沒有另外看影片或讀字幕。 |
-| 擷取日期 | **2026-10-26**（各頁 HTTP `Date` 在 10:11:16–10:11:29 GMT 之間）。原始 HTML、rst 與轉檔文字當時只放在 session scratchpad，沒進 repo（`data/` 也沒有），現已不保留；sha256 見 §1.6，要重驗請照 §1 的 URL 與 wiki commit 重新抓。 |
+| 資料來源 | 5 頁 ArduPilot Plane wiki（§1），另含 V4.6.3、V4.7.1 版本化參數頁，只用來比對命名。2026-11-03 補登 VTOL QUICKTUNE、Tips for Improving QuadPlane Safe Operation、Building a QuadPlane 三頁的指定段落（只有 NotebookLM 文字層，沒有 rst 與 wiki commit；§1.7）。874611a 原始碼唯讀樹 `~/ardupilot-airframe`（只用 Read／Grep 讀，沒有跑 git／waf）；§2 Step 12 另外讀了同一棵樹 `build/` 底下兩個目的檔的區段表（只讀檔，不建置）。§0「飛手偏航速率」一列另外用到 4.6.3／4.7.1 的 `ArduPlane/quadplane.cpp`（SRC-GH-463／SRC-GH-471＝GitHub tag `Plane-4.6.3`（3fc7011a）／`Plane-4.7.1`（dbe79216）的原始檔。原始檔沒進 repo，當天的 scratchpad 已不保留；sha256 前 16 碼在 [`data/raw_sha256.txt`](./data/raw_sha256.txt)（`v463__ArduPlane_quadplane.cpp`、`v471__ArduPlane_quadplane.cpp`），874611a 端的改名依據在 [`data/pmap_final.json`](./data/pmap_final.json)、[`data/S1.md`](./data/S1.md) §8）與原廠 Pioneer 4.6.3 參數檔（PRJ-VENDOR-P，aeroplan 唯讀）。874611a 全表參數名清單 `pid_advisor/data/param_names_A8_874611a.txt`（SITL A8，`Q_ENABLE=1` 讀回）。原始碼研究資料（S1／S2／S3、renames、pmap_final）已搬進 repo 的 [`data/`](./data/README.md)。§4.2 的影片內容依同目錄 [`video_notes.md`](./video_notes.md)：來源是 YouTube 英文**自動**字幕（ASR），第二輪（2026-10-26）已在瀏覽器頁內對原始 ASR 字幕逐條核對（字幕全文未存檔）；本檔作者沒有另外看影片或讀字幕。 |
+| 擷取日期 | §1.7 三頁另計：NotebookLM 文字層，2026-10-27 第一次記錄雜湊、**2026-11-03** 重抓並讀。§1.1–§1.5：**2026-10-26**（各頁 HTTP `Date` 在 10:11:16–10:11:29 GMT 之間）。原始 HTML、rst 與轉檔文字當時只放在 session scratchpad，沒進 repo（`data/` 也沒有），現已不保留；sha256 見 §1.6，要重驗請照 §1 的 URL 與 wiki commit 重新抓。 |
 | 版本範圍 | 本專案 HIL 板與 SITL 的韌體是 **ArduPlane V4.8.0-dev `874611aa`**：上游基底 `85d417ee`（2026-04-06 master）加上 AeroPlan 機體 preset 補丁，**不是任何 stable 版**。官方 wiki 由 master 分支建出，各頁多半沒寫適用版本。參數頁標的是「latest V4.8.0 dev」，也不等於 874611a。原廠參數檔是 **4.6.3**，Pioneer 那顆 Cube Orange+ 出廠是 **4.7.1**（`dbe79216`），三者的命名、單位差異見 §0。 |
-| 狀態 | 各頁的 HTML 和 wiki rst 已逐段比對一致（各頁筆記代理做的）。本檔的英文短引都用腳本比對過轉檔文字。§2–§4 引用的 874611a 行號，本檔作者都重新讀過原始碼。§4.2 引用的影片條目以 `video_notes.md` 第二輪（2026-10-26）對原始 ASR 字幕的逐條核對為準：第二輪改過時間戳的條目，本檔的連結已同步；第二輪沒有剔除任何條目（`video_notes.md` §9.1）。以下都**沒有**做：在板上讀回、SITL 實飛、通讀 4.7.1 原始碼（唯一例外：§0「飛手偏航速率」一列核對了 4.7.1 `quadplane.cpp` 的那幾行）。標【待驗證】的項目尚未查證。頁面上的圖、內嵌影片、連出去的子頁都沒讀（§5.2）。工作假設「一般 4+1、非尾坐、非傾轉」**還沒經使用者確認**。 |
+| 狀態 | §1.1–§1.5 各頁的 HTML 和 wiki rst 已逐段比對一致（各頁筆記代理做的；§1.7 三頁只有 NotebookLM 文字層，沒有比對）。本檔的英文短引都用腳本比對過轉檔文字。§2–§4 引用的 874611a 行號，本檔作者都重新讀過原始碼。§4.2 引用的影片條目以 `video_notes.md` 第二輪（2026-10-26）對原始 ASR 字幕的逐條核對為準（V16 引的 V7-03 例外：2026-11-03 補登，沒有兩輪核對）：第二輪改過時間戳的條目，本檔的連結已同步；第二輪沒有剔除任何條目（`video_notes.md` §9.1）。以下都**沒有**做：在板上讀回、SITL 實飛、通讀 4.7.1 原始碼（唯一例外：§0「飛手偏航速率」一列核對了 4.7.1 `quadplane.cpp` 的那幾行）。標【待驗證】的項目尚未查證。頁面上的圖、內嵌影片、連出去的子頁都沒讀（§5.2）。工作假設「一般 4+1、非尾坐、非傾轉」**還沒經使用者確認**。 |
 | 授權 | 官方文件授權為 CC BY-SA 3.0（© 2024 ArduPilot Dev Team）。英文短引都出自官方頁，標了章節錨點，其餘是轉述。另有少量 874611a 原始碼註解與 wiki commit 訊息的原文字串，各自標了檔名:行號或 commit。影片只寫轉述加時間戳（附 `video_notes.md` 條目編號），**沒有逐字引文**；字幕全文依著作權規則不存檔。 |
 
 標記：【官方】頁面明確的要求或建議；【官方描述】頁面只描述行為；【874611a】原始碼或 A8 參數名清單的核對結果（頁面沒寫）；
@@ -131,6 +131,19 @@
 | parameters.html（latest） | `b3438f0ad78e8858ad920d7e4a55766d26124690bc25e59f26a748e28f5355a1` |
 | parameters-Plane-stable-V4.6.3.html | `bc81ae7a9592403b754d5b8fb1454b657d7b2bc212101c407023f75a1099c7a9` |
 | parameters-Plane-stable-V4.7.1.html | `1bd17e80b4f86d1a9c9b5c7c863ef4a4fd64edc214938db83869e8d987bf7627` |
+
+### 1.7 2026-11-03 補登的三頁（只讀 NotebookLM 文字層的指定段落）
+
+NotebookLM 第九輪（[`nlm/PID_ADVISOR_NLM_zh.md`](nlm/PID_ADVISOR_NLM_zh.md)）用到三頁本檔原本沒讀的官方頁，其中兩頁和 Tuning Process 的說法不同（§4.1 C15、C16）。2026-11-03 用 `nlm source content`（nlm CLI 0.11.7）從使用者筆記本「VTOL群飛編隊規劃」唯讀抓回文字層，雜湊和第九輪（2026-10-27）記在 `nlm/pid_advisor_round9/text_layers.json` 的逐位元相同，讀了下表「讀了什麼」欄的段落。**沒有**抓 HTML、wiki rst 或 commit，所以這三頁沒有 wiki commit 可標；這次抓的文字層只在 session scratchpad，讀完刪除（第九輪已 commit 的原始紀錄裡，`nlm/pid_advisor_round9/raw/P1.json`、`P6.json` 的 `references` 含 QT、TIPS 頁的大段文字，`P5.json` 含 BQ 頁的一段，都沒有遮蔽；見 `source_registry.md` §1.5）。來源登錄見 `source_registry.md` §1.2（DOC-QT、DOC-TIPS、DOC-BQ）。
+
+| 代號 | 頁面 | NotebookLM 來源 | 文字層 | 讀了什麼 |
+|---|---|---|---|---|
+| QT | [VTOL QUICKTUNE](https://ardupilot.org/plane/docs/quicktune.html#vtol-quicktune) | `6853b8e6-a1c7-4918-a990-e2e93c14029a` | 12,621 字元；sha256 `99e207cefdacedd6cc78e6f3aaee9caebdf9b8251ef6835ae65e2c52e84df15e` | 頁首 note（前提與「可以先不做 notch」）、自動調哪些增益、預設也調部分 PID 濾波、與 QAUTOTUNE 的比較、Advanced Configuration 的參數清單 |
+| TIPS | [Tips for Improving QuadPlane Safe Operation](https://ardupilot.org/plane/docs/quadplane-reliability.html#tips-for-improving-quadplane-safe-operation) | `b6b92e57-137e-4770-917f-c490126477f4` | 11,437 字元；sha256 `5536586ced6ac7c3fd9cb1789538aa417ba0fd173857d62013f8a2fd910f5b09` | 「首飛前照 Tuning Process；Step 10 用 QuickTune」與第一次固定翼飛行那一段 |
+| BQ | [Building a QuadPlane](https://ardupilot.org/plane/docs/quadplane-building.html) | `28df78d4-d1e7-4d7c-9549-4b58e255eda3` | 11,781 字元；sha256 `5371ae90d10ce8b1864dbaefc0162713455eedbe9a4d49766ab534bf010063c3` | 只有「多數 QuadPlane 的 yaw 權限不如小四軸」那則 Tip |
+
+- 三頁都沒寫適用韌體版本。TIPS 頁稱 QuickTune 為 LUA 腳本；QT 頁開頭說 ArduPlane 提供、內文只稱 script，沒寫 Lua；Tuning Process Step 12 的標題稱 Lua Applet、note 說 4.6 起已整合進韌體（874611a 的內建 QUICKTUNE 見 §2 Step 12）。
+- QT 頁首 note 的「手調」連結指向 **Copter** 的 Manual tuning of Roll and Pitch 頁（`copter/docs/ac_rollpitchtuning.html`），不是 Plane 的 Tuning Process。
 
 ---
 
@@ -298,6 +311,8 @@
   - note：VTOL 馬達不傾轉時，`Q_A_RAT_PIT_FF`、`Q_A_RAT_YAW_FF` 為 0，修正由 P/I/D 主導；pitch 或 yaw 主要靠傾轉馬達控制時，則由 FF 主導（另見 tailsitter 調參頁）。
 - **Log**：官方指定 `RATE`、`PIQR`、`PIQP`。874611a 的定義位置：`PIQR`／`PIQP` 在 `ArduPlane/Log.cpp:464-466`，`RATE` 在 `libraries/AC_AttitudeControl/LogStructure.h:202`。
 - **4+1**：屬「不傾轉」分支（FF＝0、P/I/D 主導）。**這一步沒有 yaw 的手調程序**（§5.1）。
+- **其他官方頁的不同說法**（2026-11-03 補登，§1.7）：Tips 頁說這一步用 QuickTune Lua 腳本比遙控器手調或 AUTOTUNE 好（§4.1 C15）；QUICKTUNE 頁說可以先不做 notch 就跑 QUICKTUNE 取得初步調參、之後設濾波再重調，和本步「notch 已設好」的前提不同（§4.1 C16）。本檔的流程仍照 Tuning Process。
+- **影片的不同說法**（2026-11-03 補登）：Han_Fpv 的 QuadPlane 短片說大翼展、剛性差的機體 D 太高會高頻抖、很多大型機 D 調成零（[V7-03](./video_notes.md#v7-03)），方向和本步的 D 步進與「notch 好後 D 可以大很多」相反，見 §4.2 V16。
 
 ### Step 11：評估調參（[TP#step-11-evaluating-the-aircraft-tune](https://ardupilot.org/plane/docs/quadplane-vtol-tuning-process.html#step-11-evaluating-the-aircraft-tune)）
 
@@ -334,6 +349,12 @@
     要讀板確認（要開埠，需當次同意，CLAUDE#1）。A8 SITL 清單有 `Q_AUTOTUNE_AXES`／`_AGGR`／`_GMBK`／`_MIN_D`。
   - 內建 QUICKTUNE：`AP_QUICKTUNE_ENABLED` 預設等於 `HAL_QUADPLANE_ENABLED`（`ArduPlane/mode.h:16-17`），支援的模式是 GUIDED（`mode.h:396-397`）、
     QHOVER（`:785-786`）、QLOITER（`:820-821`）；A8 清單有 `QWIK_ENABLE`（子參數沒展開）。
+- **QUICKTUNE 頁**（2026-11-03 補登，只讀指定段落，§1.7）：
+  - 前提：先照 Tuning Process 做完 Step 1–11，再在 Step 12 用；要調到最好也要先設好 notch [QT#vtol-quicktune](https://ardupilot.org/plane/docs/quicktune.html#vtol-quicktune)。
+  - 但同一個 note 接著說可以**先不做 notch** 就跑 QUICKTUNE 取得初步調參（懸停都不穩時改看手調那一節），之後設好濾波再重調——和 Step 10「notch 已設好」的前提不同，見 §4.1 C16。
+  - 預設會依 `INS_GYRO_FILTER` 一起調部分 PID 濾波；這是 874611a `QWIK_AUTO_FILTER`（預設啟用）的官方說法，以前知識庫只有原始碼依據。
+  - 優點是比 QAUTOTUNE 安全（機體不必晃動），所以 QAUTOTUNE 只建議專家用；缺點是找不出最大角加速度、也不調姿態角外環。
+  - 【工程建議】跑 QUICKTUNE 時增益與 PID 濾波可能一起變，事後要依 R4／R14（`quadplane_tuning_rules.md`）重驗濾波與 rate。
 - **Log**：官方沒有指定。
 - **本專案**：在 HIL 跑任何自動調參都會寫參數，所以要使用者當次同意，並事先做全表備份（CLAUDE#1、#4）。HIL 的調參結果反映的是模擬機體，
   不能拿來當實機增益，也不能用模擬專用增益去壓振盪（CLAUDE#15）【工程建議】。
@@ -506,7 +527,19 @@ Process 頁沒有轉換的調參步驟，Step 11 只負責判斷能不能做轉�
   （`AC_PosControl.cpp:1839-1840`）。只有 `ACCZ_P/I/D` 乘 0.1（`:1879-1891`）。【待驗證】PDMX 的範圍已經改了，舊值原封不動搬過來是否合理。
 - 參數頁 `FFT_WINDOW_SIZE` 的說明文字寫 32–512，Range 欄卻寫 32–1024（兩個都是〔官方原文〕；[parameters.html#fft-parameters](https://ardupilot.org/plane/docs/parameters.html#fft-parameters)）。
 
-### 4.2 官方 vs 影片（Chris Rosser〈Complete ArduPilot Tuning Guide〉ArduCopter 系列）
+**C15 Step 10 用手調還是 QuickTune：Tips 頁 vs Process**（2026-11-03 補登；NotebookLM 第九輪 §3.2 C-1）
+- Tips 頁（[#tips-for-improving-quadplane-safe-operation](https://ardupilot.org/plane/docs/quadplane-reliability.html#tips-for-improving-quadplane-safe-operation)）：首飛前照 Tuning Process；在 Step 10 用 QuickTune Lua 腳本，比遙控器手調或 AUTOTUNE 模式好（第九輪引文 [P1#23]）。
+- Process Step 10：不要直接跳去 autotune，多數 QuadPlane 要先手調 roll／pitch 才撐得住 autotune（[P1#22]）；自動調參放在 Step 12。QUICKTUNE 頁自己也說先做 Step 1–11、在 Step 12 用（[P6#9]）。
+- 適用條件：三頁都沒寫適用哪類機體。Tips 頁講的是 Step 10 的**工具**（QuickTune 取代遙控器手調），Process 講的是**先後**（手調在前、自動調參在後）；QuickTune 本身不會讓機體大幅晃動（QUICKTUNE 頁），這可能是 Tips 頁偏好它的理由【推論】。
+- 【工程建議】知識庫主流程照 Process（Step 10 手調、Step 12 自動調參）；Tips 頁的路徑記成官方的替代做法，要用時由使用者決定，並照 R4／R14 重驗（QUICKTUNE 會一起動 PID 濾波）。874611a 的 HIL 板只有內建 QUICKTUNE（C7）；不論哪條路，結果都要用 log 驗收【待驗證：沒有 4+1 的飛行比較】。
+
+**C16 notch 要不要先做：QUICKTUNE 頁 vs Process Step 10**（2026-11-03 補登；NotebookLM 第九輪 §3.2 C-2、§4 E2）
+- QUICKTUNE 頁（[#vtol-quicktune](https://ardupilot.org/plane/docs/quicktune.html#vtol-quicktune)）頁首 note：先做 Step 1–11、在 Step 12 用，要調到最好也要先設好 notch；但接著說可以不做這一步（指 notch）先跑 QUICKTUNE 取得初步調參，懸停都不穩時去看手調那一節，之後設好濾波再重調（[P1#24]）。NotebookLM 把這句讀成「無法穩定懸停就必須手調」，漏了「可以先不做 notch」這一層（第九輪 §4 E2）。
+- Process Step 10：開始前要確認前面步驟都完成、notch 已設好（第九輪 K3）。
+- 適用條件：QUICKTUNE 頁給的是**替代路徑**（先求初步調參、再補濾波、再重調），沒說適用哪類機體；Process 給的是一般 QuadPlane 的主流程。兩者不是互相否定。手調連結指向 Copter 頁（§1.7）。
+- 【工程建議】主流程照 Process；若走「先 QUICKTUNE、後 notch」，notch 設好後一定要重調、重驗（R4：濾波與增益分開改；QUICKTUNE 預設也會動 PID 濾波），而且前後兩輪的增益不能直接比【待驗證】。
+
+### 4.2 官方 vs 影片（Chris Rosser〈Complete ArduPilot Tuning Guide〉ArduCopter 系列；V16 是 Han_Fpv 的 QuadPlane 短片）
 
 先講清楚這一節的來源：
 
@@ -515,7 +548,7 @@ Process 頁沒有轉換的調參步驟，Step 11 只負責判斷能不能做轉�
   （本表受影響的是：「由下往上調」改指 V4-06（起點 02:50）、「退 10–20 %」改指 V4-22（07:58）、「手調一定比自動調好」改指 V3-03（02:35）、D 對量測值微分改指 V3-06（04:31）、
   `LOIT_ACC_MAX` 第二種說法改指 V5-25（11:26））。第二輪沒有剔除任何條目（`video_notes.md` §9.1）。條目和 ASR 一致性的核對紀錄在各條「字幕核對」欄；**本檔作者沒有另外看影片或讀字幕**。
   逐條細節（含 Copter→QuadPlane 參數對應）見 `video_notes.md`、`experience_table.md`。
-- 表的 `#` 欄（V1–V15）是本表的列編號，不是影片編號；影片條目一律寫成 `Vn-mm`。
+- 表的 `#` 欄（V1–V16）是本表的列編號，不是影片編號；影片條目一律寫成 `Vn-mm`。V16 是 2026-11-03 補登的另一支影片（Han_Fpv 的 QuadPlane 短片，`video_notes.md` §10），不屬下一點說的 ArduCopter 系列；它沒有兩輪核對，條目直接對原始 ASR 寫成。
 - 這些影片講的是 **ArduCopter 多旋翼**，作者自己把適用範圍限定在**約 8 吋以下的業餘機**
   （[V1-01](./video_notes.md#v1-01)：[4pkSnBqA_m4&t=117s](https://www.youtube.com/watch?v=4pkSnBqA_m4&t=117s)、[V2-01](./video_notes.md#v2-01)：[qiA7bCsXBFg&t=26s](https://www.youtube.com/watch?v=qiA7bCsXBFg&t=26s)、[V4-03](./video_notes.md#v4-03)：[PTUjHXT0M4Q&t=64s](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=64s)）。
   官方 Process 頁的初值表則涵蓋到 20–30 吋槳（Step 1、Step 3）。對 Pioneer（22 吋）、Hero（15 吋）而言，官方 QuadPlane 流程才在宣稱範圍內，影片只能當輔助。
@@ -540,6 +573,7 @@ Process 頁沒有轉換的調參步驟，Step 11 只負責判斷能不能做轉�
 | V13 | notch 之後的飛行 | 設好轉速陷波（可能加 FFT）之後的收資料飛行：簡單懸停，或許再加些緩慢升降，不必激烈或快速飛行；目的是替第一輪調參收資料（[V2-28](./video_notes.md#v2-28)：[qiA7bCsXBFg&t=1001s](https://www.youtube.com/watch?v=qiA7bCsXBFg&t=1001s)） | Step 9：設 notch 用的基準資料是無桿量懸停 2 分鐘 | 基準資料照官方收；升降或油門掃描另外飛一段、標明、分開分析 |
 | V14 | notch 之後調高低通 | 陷波調好後，回頭一小步一小步調高 `INS_GYRO_FILTER`，條件是濾後雜訊峰仍低於約 -50 dB——作者經驗門檻（Copter 小機），未經官方或本專案驗證，不可當通過判準（[V2-65](./video_notes.md#v2-65)：[qiA7bCsXBFg&t=2908s](https://www.youtube.com/watch?v=qiA7bCsXBFg&t=2908s)） | **官方沒有這一步**：Step 3 依槳徑給陀螺低通，之後沒說要再調；Step 10 只說 notch 好了 D 可以加大 | 官方沒涵蓋（§5.1）；要做只能當 SITL／實機實驗，而且只能用真機陀螺資料判斷 |
 | V15 | 手調 vs 自動調 | 作者認為 ArduPilot 的幾種自動調參工具對小型業餘機通常能找到可用的增益，但對反應慢的大機常給出次佳結果、少數情況甚至危險（[V3-02](./video_notes.md#v3-02)：[9laDDE3tv-g&t=132s](https://www.youtube.com/watch?v=9laDDE3tv-g&t=132s)）；他主張有系統的手調一定比自動調好（[V3-03](./video_notes.md#v3-03)：[9laDDE3tv-g&t=155s](https://www.youtube.com/watch?v=9laDDE3tv-g&t=155s)） | Step 10／12：先手調，再視需要 autotune，autotune 通常能改善；QUICKTUNE 是建議方法 | 照官方順序；兩邊都把手調放在前面 |
+| V16 | D 與機體剛性（2026-11-03 補登；**Han_Fpv 的 QuadPlane 短片，不是 Rosser 系列**） | 大翼展、3D 列印、剛性不夠的機體，D 太高會高頻抖；作者說很多大型機 D 調成零，自己用他說的很小的 D（數值不記；是否低於韌體預設字幕判斷不了；機體、韌體不明，沒提 notch，沒有 log）（[V7-03](./video_notes.md#v7-03)：[sqXzf9jb9SQ&t=65s](https://www.youtube.com/watch?v=sqXzf9jb9SQ&t=65s)） | Step 10：D 每次加大到振盪再退；notch 設好後 D 常可比預設大很多（頁面說 10 倍並不少見〔官方原文〕）；Step 9：振動可能來自機架或安裝座共振；Overview：濾波先最佳化，D 才調得到最好 | 照官方 Step 10 調 D。影片的現象只當 A 層（剛性、結構共振）與 B 層（notch）的線索：看到高頻抖先查結構峰與 notch，再談 D。【推論】兩邊可能都對——沒做 notch、結構共振沒處理時 D 只能壓低，處理好之後 D 才放得開【待驗證】 |
 
 ---
 
@@ -568,7 +602,7 @@ Process 頁沒有轉換的調參步驟，Step 11 只負責判斷能不能做轉�
 ### 5.2 沒有取得、沒有讀的官方內容（誠實列出）
 
 - Process 頁的 5 張圖（expo 對槳徑圖、Step 3 三張圖、yaw 不對稱 log 圖）：**沒下載**，圖中數值沒讀。
-- 連結出去的子頁都**沒讀**：`common-imu-notch-filtering.html`、`quicktune.html`、`qautotune-mode.html`、`motor-thrust-scaling.html`、`tailsitter-tuning-guide.html#pitch-yaw-tuning`、
+- 連結出去的子頁都**沒讀**（例外：`quicktune.html` 2026-11-03 經 NotebookLM 文字層讀了指定段落，另讀了 Tips、Building a QuadPlane 兩頁的指定段落，見 §1.7）：`common-imu-notch-filtering.html`、`quicktune.html` 的其餘段落、`qautotune-mode.html`、`motor-thrust-scaling.html`、`tailsitter-tuning-guide.html#pitch-yaw-tuning`、
   `tilt-vectored-yaw-tuning.html`、`common-transmitter-tuning.html`、`common-lua-scripts.html`、GitHub `VTOL-quicktune.md`、`quadplane-tuning-landingpage.html`、
   `assisted_fixed_wing_flight.html`、`qloiter-mode.html`、`common-diagnosing-problems-using-logs.html`、`common-batt-watt-max.html`、
   `common-param-name-changes.html`（所以 §0 除了 Q_P 群組，其餘改名對應是依名字與單位推論的）、`guide-tailsitter.html`。

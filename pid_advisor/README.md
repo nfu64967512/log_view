@@ -22,6 +22,8 @@ pid_advisor/
   - 影片：Chris Rosser 6 支（ArduCopter，作者明說針對約 8 吋槳以下的小機），只有英文**自動**字幕（ASR）。261 條條目是轉述＋時間戳；
     **第二輪已在瀏覽器頁內對原始 ASR 字幕逐條核對**（通過 146、修正 115、剔除 0），字幕全文依著作權規則沒有存檔。影片畫面上的數值沒看到；第 6 支是付費課程宣傳，只有課綱。
   - 官方：7 份文件——Plane wiki 4 頁（OV、TP、QP、TR）＋參數表 latest、V4.6.3、V4.7.1（以擷取當天網頁＋wiki 原始檔 commit 為準）。
+  - **2026-11-03 補登**（NotebookLM 第九輪找到、使用者同意後併入）：1 支 QuadPlane 短片（Han_Fpv，`video_notes.md` §10 的 V7，5 條；只有英文 ASR、機體與韌體不明；D 的說法只當 A／B 層的待驗證線索，其餘只當旁證），
+    以及官方 VTOL QUICKTUNE、Tips for Improving QuadPlane Safe Operation、Building a QuadPlane 三頁的指定段落（只有 NotebookLM 文字層，`official_docs_notes.md` §1.7）。
   - 原始碼：874611a 唯讀樹＋GitHub tag `Plane-4.6.3`／`Plane-4.7.1`；結構化結果在 `knowledge/data/`。
   - **沒有任何一條經過 SITL 或實機飛行驗證**；各檔檔頭寫明驗證狀態與未決事項。
 - 讀法：先看 `knowledge/quadplane_tuning_rules.md`（分層判讀與流程）與 `knowledge/experience_table.md`（經驗→條件→證據→VTOL 轉譯→驗證）；
