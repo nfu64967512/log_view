@@ -13,6 +13,12 @@
   python main.py --cli crash <log.bin> --png card.png     # 另存一張 1600×900 摘要圖(結論 + 關鍵訊號 + 原因檢查)
   python main.py --cli tune <log.bin> --segment 1         # PID 調參建議
   python main.py --cli tune --scenario p_high --slow      # PID 調參模擬情境(10 Hz 記錄)
+  python main.py --cli flowcal <log.bin> --segment 1      # 光流校準回放:FLOW_ORIENT_YAW / FLOW_FXSCALER / FLOW_FYSCALER
+  python main.py --cli flowcal --sim-flow ofca --param flow.param   # 光流校準模擬資料(含飛控內建校準)
+  python main.py --cli mavlog --ports                     # 列出 COM 口
+  python main.py --cli mavlog --port COM5                 # 列出飛控上的 log(MAVLink;飛機要上鎖)
+  python main.py --cli mavlog --port COM5 --get latest --out logs   # 下載最新一份(也可 --get 3 7 / all)
+  python main.py --cli mavlog --port COM7 --baud 57600 --get latest # 經數傳下載;tcp:127.0.0.1:5760 = SITL
 """
 from __future__ import annotations
 
@@ -28,6 +34,10 @@ _MAX_MODE_LINES = 40
 
 
 def _load(args):
+    sim_flow_kind = getattr(args, "sim_flow", None)
+    if sim_flow_kind:
+        from core import sim_flow
+        return sim_flow.make_flow_sim(ofca=sim_flow_kind == "ofca")[0]
     scenario = getattr(args, "scenario", None)
     if scenario:
         slow = getattr(args, "slow", False)
@@ -245,8 +255,33 @@ def main(argv=None) -> int:
     pt.add_argument("--param", help="把有建議值的參數寫成 .param 檔")
     pt.add_argument("--report", help="把文字報告寫到檔案")
 
+    pf = sub.add_parser("flowcal", help="光流校準回放(HereFlow 等):由 log 重算 FLOW_ORIENT_YAW / FLOW_FXSCALER / "
+                                         "FLOW_FYSCALER(+ EK3_FLOW_DELAY),回放飛控內建校準(OFCA),檢查 EK3_SRC 設定")
+    _add_source_args(pf)
+    pf.add_argument("--sim-flow", nargs="?", const="basic", choices=["basic", "ofca"],
+                    help="改用光流校準模擬資料(basic:安裝角差 3°、尺度 +7 %% / −5 %%;ofca:含飛控內建校準)")
+    pf.add_argument("--ref", default="auto", choices=[k for k, _ in __import__("core.flowcal", fromlist=["x"]).REF_CHOICES],
+                    help="參考速度(預設 auto:GPS → VISV → VISP → XKF1;none = 只看旋轉)")
+    pf.add_argument("--t0", type=float, help="分析起點(秒,相對 log 起點)")
+    pf.add_argument("--t1", type=float, help="分析終點(秒,相對 log 起點)")
+    pf.add_argument("--segment", type=int, metavar="N", help="只分析第 N 個 ARM 飛行段(1 起算)")
+    pf.add_argument("--param", help="把建議值寫成 .param 檔")
+    pf.add_argument("--report", help="把文字報告寫到檔案")
+
+    pm = sub.add_parser("mavlog", help="經 MAVLink(COM 口 / USB / 數傳;tcp: = SITL;sim:// = 模擬飛控)"
+                                       "列出或下載飛控上的 log")
+    pm.add_argument("--ports", action="store_true", help="只列出電腦上的 COM 口")
+    pm.add_argument("--port", help="連接埠:COM5、tcp:127.0.0.1:5760、sim://")
+    pm.add_argument("--baud", type=int, default=__import__("core.mavlog", fromlist=["x"]).DEFAULT_BAUD,
+                    help="鮑率(預設 115200;USB 直連不影響,數傳通常 57600)")
+    pm.add_argument("--get", nargs="+", metavar="ID", help="要下載的 log:latest / all / 編號(可多個)")
+    pm.add_argument("--out", help="下載到哪個資料夾(預設 ~/Documents/vio_ate_studio_logs)")
+    pm.add_argument("--overwrite", action="store_true", help="已有同名同大小的檔案也重新下載")
+
     args = p.parse_args(argv)
-    if args.cmd in ("ate", "tune") and args.segment is not None and (args.t0 is not None or args.t1 is not None):
+    if args.cmd == "mavlog":
+        return _mavlog(args)
+    if args.cmd in ("ate", "tune", "flowcal") and args.segment is not None and (args.t0 is not None or args.t1 is not None):
         print("--segment 不能與 --t0 / --t1 同時使用", file=sys.stderr)
         return 2
     try:
@@ -265,6 +300,8 @@ def main(argv=None) -> int:
         return _ekfsrc(args, logdata)
     if args.cmd == "crash":
         return _crash(args, logdata)
+    if args.cmd == "flowcal":
+        return _flowcal(args, logdata)
 
     for which, name in (("--ref", args.ref), ("--est", args.est)):
         if name not in logdata.sources:
@@ -358,6 +395,103 @@ def _ekfsrc(args, logdata) -> int:
             f.write(text)
         print(f"\n已寫出 {args.report}")
     return 0
+
+
+def _mavlog(args) -> int:
+    """列出 / 下載飛控上的 log(MAVLink LOG_REQUEST_LIST / LOG_REQUEST_DATA)。"""
+    from core import mavlog
+    if args.ports:
+        ports = mavlog.list_ports()
+        if not ports:
+            print("沒有找到 COM 口(或沒有安裝 pyserial)")
+        for q in ports:
+            print(("* " if q.likely_fc else "  ") + q.label())
+        return 0
+    if not args.port:
+        print("請用 --port 指定連接埠(" + mavlog.URL_HELP + ");--ports 列出 COM 口", file=sys.stderr)
+        return 2
+    last_line = [0.0]
+
+    def on_text(t):
+        print(f"  飛控:{t}")
+
+    def prog(done, total, rate):
+        import time as _t
+        now = _t.monotonic()
+        if now - last_line[0] < 1.0 and done < total:
+            return
+        last_line[0] = now
+        pct = 100.0 * done / total if total else 100.0
+        left = (total - done) / rate if rate > 0 and done < total else 0.0
+        eta = f",剩約 {left:.0f} s" if left >= 1 else ""
+        print(f"  {pct:5.1f} %  {mavlog.human_size(done)} / {mavlog.human_size(total)}"
+              f"({mavlog.human_size(rate)}/s{eta})", flush=True)
+
+    try:
+        client = mavlog.MavLogClient.open(args.port, args.baud, on_text=on_text)
+    except mavlog.MavLogError as e:
+        print(e, file=sys.stderr)
+        return 2
+    try:
+        v = client.wait_vehicle()
+        print(f"已連線 {client.name}:{v.describe()}")
+        entries = client.list_logs()
+        if not entries:
+            print("飛控上沒有 log")
+            return 0
+        if not args.get:
+            print(f"{'編號':>6}  {'時間':<20}{'大小':>10}")
+            for e in entries:
+                print(f"{e.id:>6}  {e.when_text():<20}{e.size_text():>10}" + ("  (空)" if e.size == 0 else ""))
+            print("\n下載:加 --get latest / all / 編號")
+            return 0
+        out_dir = args.out or mavlog.default_download_dir()
+        todo = mavlog.pick_entries(entries, args.get)
+        for e in todo:
+            print(f"下載 log {e.id}({e.when_text()},{e.size_text()})→ {out_dir}")
+            res = client.download_to_dir(e, out_dir, skip_existing=not args.overwrite, progress=prog)
+            print("  " + res.summary())
+            print(f"  {res.path}")
+        return 0
+    except KeyboardInterrupt:
+        print("已中斷", file=sys.stderr)
+        return 130
+    except mavlog.MavLogError as e:
+        print(e, file=sys.stderr)
+        return 2
+    finally:
+        client.close()
+
+
+def _flowcal(args, logdata) -> int:
+    """光流校準回放:分析範圍 = --segment / --t0 --t1 / 整份 log(只用離地、品質 > 0 的樣本)。"""
+    from core import flowcal
+    tb = logdata.t_base
+    t0 = tb + args.t0 if args.t0 is not None else None
+    t1 = tb + args.t1 if args.t1 is not None else None
+    if args.segment is not None:
+        segs = logdata.segments
+        if not 1 <= args.segment <= len(segs):
+            print(f"沒有第 {args.segment} 個 ARM 飛行段(共 {len(segs)} 段)", file=sys.stderr)
+            return 2
+        seg = segs[args.segment - 1]
+        t0, t1 = seg.t0, seg.t1
+        print(f"分析 {_seg_text(seg, tb)}")
+    res = flowcal.analyze(logdata, t0, t1, ref=args.ref)
+    text = flowcal.format_report(logdata, res)
+    print(text)
+    if args.report:
+        with open(args.report, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"\n已寫出 {args.report}")
+    if args.param:
+        if not res.ok or res.suggested is None:
+            print("沒有建議值,未寫出 .param", file=sys.stderr)
+            return 2
+        with open(args.param, "w", encoding="utf-8", newline="\n") as f:
+            f.write(flowcal.param_file(res))
+        print(f"已寫出 {args.param}")
+    return 0 if res.ok else 2
 
 
 def _tune(args, logdata) -> int:

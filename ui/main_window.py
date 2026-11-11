@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBox,
                              QWidget)
 
 from core import align as align_mod
-from core import clock, ekfsrc, logio, pipeline, sim, sim_tuning, sync
+from core import clock, ekfsrc, logio, pipeline, sim, sim_flow, sim_tuning, sync
 from core import timeline as tl
 from core.types import KIND_GLOBAL, KIND_LABEL, KIND_NED
 
@@ -29,6 +29,7 @@ from .attitude import AttitudeIndicator
 from .crash import CrashPanel
 from .ekfsource import EkfSourcePanel
 from .fieldplot import FieldPlot
+from .flowcal import FlowCalPanel
 # QtWebEngine 必須在 QApplication 建立之前載入:run() 與測試都先 import 本模組
 from .map3d import Map3DWidget, build_scene
 from .pid.panel import PidPanel
@@ -52,6 +53,12 @@ class _LoadSignals(QObject):
 class _CrashSignals(QObject):
     """失事原因分析(背景執行緒)→ GUI。"""
     done = pyqtSignal(int, object)        # (世代, CrashReport)
+    failed = pyqtSignal(int, str)
+
+
+class _FlowSignals(QObject):
+    """光流校準回放(背景執行緒)→ GUI。"""
+    done = pyqtSignal(int, object)        # (世代, FlowCalResult)
     failed = pyqtSignal(int, str)
 
 
@@ -108,6 +115,17 @@ class MainWindow(QMainWindow):
         self._crash_sig = _CrashSignals(self)
         self._crash_sig.done.connect(self._on_crash_done)
         self._crash_sig.failed.connect(self._on_crash_failed)
+        # 光流校準回放:分頁顯示時才算、背景執行緒;同一份 log + 區間 + 參考不重算
+        self._flow_gen = 0
+        self._flow_key = None
+        self._flow_sig = _FlowSignals(self)
+        self._flow_sig.done.connect(self._on_flow_done)
+        self._flow_sig.failed.connect(self._on_flow_failed)
+        self._flow_timer = QTimer(self)
+        self._flow_timer.setSingleShot(True)
+        self._flow_timer.setInterval(400)
+        self._flow_timer.timeout.connect(self._run_flow)
+        self._mavlog_dlg = None       # 「從飛控下載 log」視窗(第一次開時才建)
         # 數值欄位改動後稍等再重算:打字 / 按住方向鍵不會每一下都整套重算
         self._recalc = QTimer(self)
         self._recalc.setSingleShot(True)
@@ -131,8 +149,11 @@ class MainWindow(QMainWindow):
         m = self.menuBar().addMenu("檔案(&F)")
         for text, slot, key in (
             ("開啟 .bin 記錄檔…", self.on_open, QKeySequence.StandardKey.Open),
+            ("從飛控下載 log(MAVLink / COM 口)…", self.on_mavlog, "Ctrl+L"),
             ("載入模擬資料", self.on_load_sim, "Ctrl+D"),
             ("載入模擬資料(開機到關機一份 log、兩次 ARM)", self.on_load_sim_multi, "Ctrl+Shift+D"),
+            ("載入光流校準模擬資料(HereFlow:安裝角差 3°、尺度 +7 % / −5 %)", lambda _=False: self.on_load_sim_flow(ofca=False), None),
+            ("載入光流校準模擬資料(含飛控內建校準 OFCA)", lambda _=False: self.on_load_sim_flow(ofca=True), None),
             (None, None, None),
             ("匯出 CSV…", self.on_export_csv, "Ctrl+E"),
             ("匯出報告…", self.on_export_report, "Ctrl+R"),
@@ -471,6 +492,10 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(tbl, "統計表")
         self.p_ekf = EkfSourcePanel()
         self.tabs.addTab(self.p_ekf, "EKF 來源")
+        self.p_flow = FlowCalPanel()
+        self.p_flow.analyzeRequested.connect(lambda: self._run_flow(force=True))
+        self.p_flow.message.connect(lambda m: self.statusBar().showMessage(m, 6000))
+        self.tabs.addTab(self.p_flow, "光流校準")
 
         self.txt_report = QTextEdit()
         self.txt_report.setReadOnly(True)
@@ -525,6 +550,16 @@ class MainWindow(QMainWindow):
             self, "選擇 ArduPilot 記錄檔", "", "DataFlash 記錄檔 (*.bin *.BIN);;所有檔案 (*.*)")
         if path:
             self.load_bin(path)
+
+    def on_mavlog(self):
+        """開「從飛控下載 log」視窗(非強制回應;同一時間只開一個)。"""
+        if self._mavlog_dlg is None:
+            from .mavlog import MavLogDialog
+            self._mavlog_dlg = MavLogDialog(self)
+            self._mavlog_dlg.openRequested.connect(self.load_bin)
+        self._mavlog_dlg.show()
+        self._mavlog_dlg.raise_()
+        self._mavlog_dlg.activateWindow()
 
     def _cancel_load(self):
         if self._load_cancel is not None:
@@ -603,6 +638,10 @@ class MainWindow(QMainWindow):
     def on_load_sim_multi(self):
         self._load_direct(sim.make_multi_flight_sim()[0])
 
+    def on_load_sim_flow(self, ofca: bool = False):
+        self._load_direct(sim_flow.make_flow_sim(ofca=ofca)[0])
+        self.tabs.setCurrentWidget(self.p_flow)
+
     def on_load_tuning_sim(self, scenario: str):
         slow = self.act_tune_slow.isChecked()
         ld, _info = sim_tuning.make_tuning_sim(scenario, fast_log=not slow, pid_log=not slow)
@@ -652,6 +691,11 @@ class MainWindow(QMainWindow):
         self.p_crash.set_busy(False)
         self.p_crash.set_logdata(logdata)
         self.p_crash.set_report(None, message="切到這個分頁時開始分析失事 / 失效原因")
+        self._flow_gen += 1                    # 舊 log 的光流校準結果作廢
+        self._flow_key = None
+        self._flow_timer.stop()
+        self.p_flow.set_busy(False)
+        self.p_flow.set_logdata(logdata)
         self.logdata = logdata
         self.result = None
         self._play_res = None
@@ -824,6 +868,8 @@ class MainWindow(QMainWindow):
             self.p_pid.set_window(t0, t1)
             if self.tabs.currentWidget() is self.p_tune:
                 self._tune_timer.start()        # 分頁開著:區間停手後重新分析
+            if self.tabs.currentWidget() is self.p_flow:
+                self._flow_timer.start()
 
     def _on_window_requested(self, t0: float, t1: float):
         """時間軸 / 飛行段選單要求改分析區間(log 絕對秒)→ 寫回左側起訖欄位。"""
@@ -852,6 +898,8 @@ class MainWindow(QMainWindow):
             self.p_pid.activate()               # J1(機型 / 盤點 / 事件)第一次顯示才開始;沒開著的時候不會跑
         if w is self.p_crash:
             self._run_crash()
+        if w is self.p_flow:
+            self._run_flow()
         if hasattr(w, "set_time"):              # 各分頁(圖、地圖、調參、EKF 來源、失事分析、PID)都跟著播放頭
             w.set_time(self.playback.time())
 
@@ -923,6 +971,56 @@ class MainWindow(QMainWindow):
         parts = [f"{lbl} {n} 項" for lbl, n in counts if n]
         self.statusBar().showMessage(
             f"PID 調參分析({scope}):" + ("、".join(parts) if parts else "沒有明顯問題"), 8000)
+
+    def _run_flow(self, force: bool = False):
+        """光流校準回放(目前分析區間 + 選的參考速度;背景執行緒,同樣的設定不重算)。"""
+        self._flow_timer.stop()
+        if self.logdata is None:
+            return
+        t0, t1 = self._window_abs()
+        if t1 <= t0:
+            self.p_flow.set_result(None, self.logdata, message="分析區間無效(終點必須大於起點)")
+            return
+        ref = self.p_flow.ref()
+        key = (id(self.logdata), round(t0, 3), round(t1, 3), ref)
+        if key == self._flow_key and not force:
+            return
+        self._flow_key = key
+        self._flow_gen += 1
+        gen, ld, sig = self._flow_gen, self.logdata, self._flow_sig
+        self.p_flow.set_busy(True)
+
+        def run():
+            try:
+                from core import flowcal
+                res = flowcal.analyze(ld, t0, t1, ref=ref)
+            except Exception as e:  # noqa: BLE001
+                sig.failed.emit(gen, f"{type(e).__name__}: {e}\n\n{traceback.format_exc()}")
+                return
+            sig.done.emit(gen, res)
+
+        threading.Thread(target=run, name="flowcal", daemon=True).start()
+
+    def _on_flow_done(self, gen: int, res):
+        if gen != self._flow_gen or self.logdata is None:
+            return
+        self.p_flow.set_busy(False)
+        self.p_flow.set_result(res, self.logdata)
+        self.p_flow.set_time(self.playback.time())
+        if res.ok and res.suggested is not None:
+            sg, cur = res.suggested, res.current
+            self.statusBar().showMessage(
+                f"光流校準:FLOW_ORIENT_YAW {cur.yaw_cd:.0f}→{sg.yaw_cd:.0f}、FXSCALER {cur.fx:.0f}→{sg.fx:.0f}、"
+                f"FYSCALER {cur.fy:.0f}→{sg.fy:.0f}(信心 {res.confidence})", 8000)
+        elif not res.ok:
+            self.statusBar().showMessage(f"光流校準:{res.message}", 8000)
+
+    def _on_flow_failed(self, gen: int, msg: str):
+        if gen != self._flow_gen:
+            return
+        self.p_flow.set_busy(False)
+        self.p_flow.set_result(None, self.logdata, message="光流校準分析失敗:" + msg.split("\n")[0])
+        self.statusBar().showMessage("光流校準分析失敗", 8000)
 
     def _run_crash(self, force: bool = False):
         """失事原因分析(背景執行緒;同一份 log 不重算,「重新分析」強制重算)。"""
@@ -1299,6 +1397,8 @@ class MainWindow(QMainWindow):
         self.playback.pause()
         self._cancel_load()
         self.p_pid.shutdown()                   # PID 分頁的背景執行緒(取消 + 限時等待;daemon,不擋關閉)
+        if self._mavlog_dlg is not None:
+            self._mavlog_dlg.close()            # 取消下載、送 LOG_REQUEST_END、釋放 COM 口
         if self._thread is not None and self._thread.is_alive():
             self._thread.join(timeout=1.0)      # 取消後通常立刻結束;沒結束也是 daemon,不擋關閉
         ev.accept()
@@ -1322,6 +1422,11 @@ HELP_TEXT = """VIO / GPS ATE Studio — 操作方式仿 plot.ardupilot.org(UAV L
   欄位圖背景依飛行模式上色;滾輪縮放時間、拖曳平移、點一下跳到該時刻,縮放會和時間軸同步。
 • 參數:數值、預設值、哪些改過、飛行中的變更;可匯出 .param。
 • 訊息:MSG / 事件 / 錯誤 / 模式 / ARM,雙擊跳到該時刻;可勾「跟隨播放頭」。
+
+從飛控下載 log(檔案 → 從飛控下載 log,Ctrl+L)
+• 選 COM 口(USB 直連或數傳)→ 連線 → 列出飛控上的 log → 選一份或多份下載,完成後可直接開啟。
+• 飛機要上鎖才能下載;先關掉 Mission Planner / QGC 對同一個 COM 口的連線。
+• USB 直連最快;57600 數傳約 5 KB/s。也可輸入 tcp:127.0.0.1:5760(SITL)或 sim://(模擬飛控)。
 
 PID 調參建議(「PID 調參」分頁)
 • 分析範圍 = 目前的分析區間(在時間軸選 ARM 段最準);只看離地飛行的部分。

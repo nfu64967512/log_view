@@ -19,7 +19,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-需求:Python ≥ 3.10、PyQt6、**PyQt6-WebEngine**(3D 地圖)、numpy、matplotlib、pymavlink。
+需求:Python ≥ 3.10、PyQt6、**PyQt6-WebEngine**(3D 地圖)、numpy、matplotlib、pymavlink;從飛控下載 log 另需 pyserial(COM 口)。
 
 **3D 地圖需要網路**:CesiumJS 從 `cdn.jsdelivr.net` 載入,衛星圖來自 Esri
 (`server.arcgisonline.com`),街道圖來自 OpenStreetMap。看過的圖磚會快取在本機。
@@ -182,6 +182,74 @@ python -m pid_advisor yaw <log.bin>                                       # 等�
 
 ---
 
+## 光流校準回放(HereFlow;「光流校準」分頁)
+
+從 log 重算光流定位最關鍵的三個參數,並**回放**「改成這組值,EKF 看到的光流會怎樣」:
+
+| 參數 | 怎麼算 |
+|---|---|
+| `FLOW_ORIENT_YAW` | 感測器座標的原始光流,對「飛控 IMU 陀螺儀 − LOS」做全域安裝角搜尋;HereFlow 另用 `OF.body`(感測器自己的陀螺儀)對 `IMU.Gyr` 獨立估一次當交叉驗證 |
+| `FLOW_FXSCALER` / `FLOW_FYSCALER` | 同一個擬合的兩軸尺度(感測器座標,係數 = 1 + 0.001·參數);時間分塊估 ± 不確定度,差異在誤差範圍內就建議維持 |
+| `EK3_FLOW_DELAY`(附帶) | 光流相對 IMU 的延遲(互相關) |
+
+- **逐筆還原原始讀值**:log 的 `OF.flowX/Y` 已經套過當時的 FLOW_*(HereFlow:先乘尺度、再轉安裝角;`OF.body` 只轉角度)。
+  飛行中改過參數(例如做過內建校準)也會逐筆用當時的值還原,不會算錯。
+- **參考速度**(LOS = 機體速度 / 測距,EKF3 的慣例 `losPred = (v_y/r, −v_x/r)`):自動 = GPS → VIO(`VISV`、`VISP` 微分)→ EKF(`XKF1`);
+  參考速度的延遲(GPS 約 0.1–0.2 s)自動估。選「只看旋轉」時只建議安裝角、尺度維持 —— 搖擺時飛機會跟著平移,沒有參考速度會把平移當成旋轉。
+- **回放**:改「回放參數」的三個值,即時重算 `OF.flow`、EKF 光流創新值(`losPred + flow − body`)與光流推算的機體速度,和參考速度比較。
+  「回放時序」分頁就是 X / Y 兩軸的 `OF.flow`、`OF.body`、`IMU.Gyr` + 回放後的光流;「擬合」分頁看散佈圖與殘差隨安裝角的曲線。
+- **飛控內建校準(OFCA)**:log 有 `OFCA` 樣本(`RCx_OPTION = 158` 執行過)時,用和 `AP_OpticalFlow_Calibrator` 相同的演算法
+  逐次重算 scalar / fit / 存入的新值,和 `FlowCal:` 訊息對照。⚠ `FLOW_ORIENT_YAW` 不是 0 / 180° 時,內建校準在機體座標算比例、
+  卻寫進感測器座標的參數 —— 90° 安裝時 X / Y 會整個對調,以本工具的結果為準。
+- **設定檢查**:`FLOW_TYPE`、`EK3_FLOW_USE / DELAY / MAX_FLOW / M_NSE`、`OF.Qual`、測距範圍與飛行高度、`EK3_SRC1..3_*`(哪一組把光流
+  當 `VELXY = 5`)、`EK3_SRC_OPTIONS`(bit 0 FuseAllVelocities 會讓光流與 GPS 速度**同時**融合)。
+- **欄位圖預設組「光流」**:`X 軸:OF.flowX / OF.bodyX / IMU.GyrX`、`Y 軸:OF.flowY / OF.bodyY / IMU.GyrY`、光流推算機體速度 vs GPS、
+  `XKF5` 光流創新、`OFCA` 樣本。旋轉時三條線應該疊在一起:flow 比 Gyr 大 / 小 → 調 FxSCALER;body 和 Gyr 方向不同 → 調 ORIENT_YAW。
+
+**校準飛行**:離地 1–3 m(在測距範圍內)、地面有紋理、光線充足;懸停中 roll、pitch 各搖擺 ±15–20°、約每秒一次、各 10 秒以上,
+不要轉 yaw;有 GPS 或 VIO 時再加一段 ≤ 1 m/s 的前後左右平移。`LOG_BITMASK` 要開 OPTFLOW 與 IMU(Copter bit 11、bit 7)。
+
+```powershell
+python main.py --cli flowcal <log.bin> --segment 1 --param flow.param   # 分析第 1 次 ARM;--ref gps|visv|visp|xkf1|none
+python main.py --cli flowcal --sim-flow ofca                            # 模擬資料(含飛控內建校準)
+```
+
+沒有 log 也能試:「檔案 → 載入光流校準模擬資料」(HereFlow 實際裝 93°、參數設 90°,尺度 +7 % / −5 %,光流延遲 35 ms;
+另一份含一次飛控內建校準)。
+
+---
+
+## 從飛控下載 log(MAVLink / COM 口)
+
+「檔案 → 從飛控下載 log(MAVLink / COM 口)…」(Ctrl+L):
+
+1. **連接埠**選飛控的 COM 口(USB 直連,或數傳的 COM 口)→ **連線**。可能是飛控的口排在前面;
+   剛插上 USB 按「重新整理」。**鮑率**只對數傳 / TELEM 口有意義(SiK 數傳通常 57600,看 `SERIALx_BAUD`),USB 直連不影響。
+2. 連上後顯示飛控型別、系統 ID、是否解鎖,並列出飛控上的 log(編號小 = 舊,最後一份標「最新」;0 bytes 的空 log 不列)。
+3. 選一份或多份(Ctrl / Shift 多選、「全選」、「選最新一份」,雙擊直接下載)→ **下載選取的 log**。
+   預設存到 `~/Documents/vio_ate_studio_logs`,檔名 `log<編號>_<日期_時間>.bin`(時間是飛控的檔案時間;沒有 GPS 時間就只用編號)。
+   已有同名、同大小的檔案預設略過。勾「下載完在主視窗開啟」會直接載入(多份時開最後一份)。
+4. 關閉視窗就中斷連線,把 COM 口還給 Mission Planner / QGC。
+
+注意:
+
+- **飛機要上鎖**。ArduPilot 解鎖中一律拒絕下載(回「Disarm for log download」);飛控開始讀 log 時會**停止記錄**,
+  下載完送 `LOG_REQUEST_END` 結束傳輸。
+- **同一個 COM 口一次只能一個程式用**:先關掉 Mission Planner / QGC 的連線(視窗會提示「被其他程式佔用」)。
+- **速度**:USB 直連數百 KB/s;57600 數傳約 5 KB/s(10 MB 要半小時以上)—— 大 log 建議 USB,或拔 SD 卡直接讀。
+- 數傳掉包時會自動補洞(逐筆檢查 CRC;等一段送完再補缺的部分,斷訊就打斷重送),
+  檔案一律收齊才寫出(先寫 `.part`)。飛控回報的大小比實際讀得到的長時,報「⚠ 實際只讀得到 …」。
+- 也可以輸入 `tcp:127.0.0.1:5760`(SITL),或 `sim://`(模擬飛控,內含幾份本程式模擬資料寫成的 log,試用介面用)。
+
+```powershell
+python main.py --cli mavlog --ports                                  # 列出 COM 口(* = 可能是飛控)
+python main.py --cli mavlog --port COM5                              # 列出飛控上的 log
+python main.py --cli mavlog --port COM5 --get latest --out logs      # 下載最新一份;--get 3 7 / all
+python main.py --cli mavlog --port COM7 --baud 57600 --get latest    # 經數傳
+```
+
+---
+
 ## 時間軸與播放 —— 一份 log 不等於一次飛行
 
 ArduPilot 常見是「每次 ARM 一份 log」,但只要開了 `LOG_DISARMED`(或沒依 ARM 切檔),
@@ -254,6 +322,7 @@ VIO 的座標原點與朝向通常跟 GPS 不同框(VIO 從開機位置起算、
 |---|---|
 | **3D 地圖** | 飛機在哪、飛了哪些模式、姿態如何;VIO 軌跡和 GPS 在實地上差多少 |
 | **PID 調參** | 各軸追得上嗎、有沒有震盪、該調哪個參數往哪個方向(見上節) |
+| **光流校準** | FLOW_ORIENT_YAW / FLOW_FXSCALER / FLOW_FYSCALER 該設多少、改了之後光流與 EKF 創新值會怎樣(見上節) |
 | 資料總覽 | log 裡有哪些位置來源、各自長什麼樣、時間涵蓋是否重疊、ARM 段在哪 |
 | 軌跡播放 | 2D 俯視的播放版本(含尾巴與即時誤差,可跟隨) |
 | 平面軌跡 | 兩條軌跡的整體對照,細線是每時刻的誤差連線 |
@@ -301,6 +370,8 @@ python main.py --cli ate <log.bin> --segment 2           # 只算第 2 次 ARM �
 python main.py --cli ate --sim --align se3               # 用模擬資料
 python main.py --cli info --sim-multi                    # 多航段模擬資料
 python main.py --cli pid segments <log.bin>              # PID 調參顧問(ArduPlane QuadPlane),見上一節
+python main.py --cli flowcal <log.bin> --segment 1       # 光流校準回放,見「光流校準回放」一節
+python main.py --cli mavlog --port COM5 --get latest     # 從飛控下載 log,見「從飛控下載 log」一節
 ```
 
 `ate --segment N` 把分析區間設成第 N 段(不能與 `--t0` / `--t1` 併用);
@@ -353,6 +424,10 @@ core/
   pipeline.py  完整計算管線 + 報告 / CSV 匯出
   timeline.py  ARM 飛行段、模式查詢、逐時內插、播放時鐘(不依賴 Qt)
   tuning.py    PID 調參分析(頻譜、頻率響應、步階響應、症狀 → 參數建議)
+  flowcal.py   光流校準回放(FLOW_ORIENT_YAW / FxSCALER / FySCALER、OFCA 重算、EK3_SRC 檢查)
+  sim_flow.py  光流校準模擬資料(HereFlow 感測器模型,注入已知安裝角 / 尺度 / 延遲)
+  mavlog.py    經 MAVLink 從飛控下載 log(COM 口 / tcp;清單、掉包補洞、短讀判斷)
+  sim_mavlog.py 模擬 ArduPilot 的 log 傳輸端(測試與 sim:// 用;可注入掉包 / 損毀 / 短讀)
   tuning_model.py  調參報告的資料模型
   sim_tuning.py    ArduCopter 串級 PID 閉迴路模擬(10 種調參情境,驗證建議方向)
   sim.py       模擬資料(含已知注入誤差;另有開機到關機、兩次 ARM 的多航段版本)
@@ -366,6 +441,8 @@ ui/
   fieldplot.py 欄位圖(多 y 軸、模式色帶、降採樣、游標數值)
   sidebar.py   欄位 / 參數 / 訊息 面板
   tuning.py    「PID 調參」分頁(各軸摘要、診斷、建議表、追蹤 / 頻譜 / 頻率響應 / 步階響應圖)
+  flowcal.py   「光流校準」分頁(建議值、回放參數、回放時序 / 擬合圖、設定檢查、OFCA、報告)
+  mavlog.py    「從飛控下載 log」視窗
   plots.py     ATE 分析圖表(含播放頭游標與「軌跡播放」)
   timeline.py  時間軸(TimelineWidget)與播放列(PlaybackPanel)
   widgets.py   卡片、統計磚、統計表
@@ -394,6 +471,10 @@ python tests\test_map3d.py        # 3D 地圖場景與元件(加 --visual 在實
 python tests\test_tuning.py       # PID 調參分析(10 情境 × 3 種記錄方式的矩陣 + 真實 log)
 python tests\test_sim_tuning.py   # 調參閉迴路模擬本身的正確性
 python tests\test_tuning_ui.py    # 「PID 調參」分頁
+python tests\test_flowcal.py      # 光流校準回放(注入已知誤差的 HereFlow 模擬:安裝角 / 尺度 / 延遲 / OFCA)
+python tests\test_flowcal_ui.py   # 「光流校準」分頁與主視窗整合
+python tests\test_mavlog.py       # MAVLink 下載 log(模擬飛控:掉包 / 損毀 / 請求遺失 / 短讀 / 解鎖拒絕 / CLI)
+python tests\test_mavlog_ui.py    # 「從飛控下載 log」視窗與主視窗整合
 python tests\test_gui.py          # 主視窗煙霧測試(會短暫開關視窗)
 python -m pytest tests -k "test_pid_" -q   # PID 調參顧問(離線守門、合成 log 的各子指令、與本工具互通),需要 scipy + pytest
 python tests\shot.py              # 把每張圖存成 PNG 到 output/shots

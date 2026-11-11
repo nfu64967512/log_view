@@ -58,8 +58,9 @@ def _inst(fmt: str, n: int) -> list[str]:
 
 G_ATT, G_ALT, G_SPD, G_VIO = "姿態", "高度", "速度", "VIO / 外部導航"
 G_GPS, G_EKF, G_VIB, G_PWR = "GPS", "EKF", "振動", "電力"
+G_FLOW = "光流"
 G_RCIN, G_OUT, G_CTRL, G_MAG, G_BRD = "RC 輸入", "馬達輸出", "控制器", "羅盤", "板子"
-GROUPS = [G_ATT, G_ALT, G_SPD, G_VIO, G_GPS, G_EKF, G_VIB, G_PWR,
+GROUPS = [G_ATT, G_ALT, G_SPD, G_VIO, G_FLOW, G_GPS, G_EKF, G_VIB, G_PWR,
           G_RCIN, G_OUT, G_CTRL, G_MAG, G_BRD]
 
 PRESETS: list[Preset] = [
@@ -120,12 +121,27 @@ PRESETS: list[Preset] = [
     _p(G_VIO, "視覺里程計增量(VISO)", ("VISO.PosDX", 1), ("VISO.PosDY", 1), ("VISO.PosDZ", 1),
        ("VISO.conf", 2)),
     _p(G_VIO, "里程計創新(XKFD)", "XKFD.IX", "XKFD.IY", "XKFD.IZ"),
-    _p(G_VIO, "光流(OF)", ("OF.flowX", 1), ("OF.flowY", 1), ("OF.bodyX", 1), ("OF.bodyY", 1),
-       ("OF.Qual", 2)),
     _p(G_VIO, "地速:GPS[0] vs GPS[1](GPS_INPUT)", ("GPS[0].Spd", 1, C_REF),
        ("GPS[1].Spd", 1, C_EST), min_series=2),
     _p(G_VIO, "海拔:GPS[0] vs GPS[1](GPS_INPUT)", ("GPS[0].Alt", 1, C_REF),
        ("GPS[1].Alt", 1, C_EST), min_series=2),
+
+    # --- 光流(FLOW_ORIENT_YAW / FLOW_FxSCALER 校準時要對照的曲線;完整回放在「光流校準」分頁) ---
+    # 旋轉時 OF.flow ≈ OF.body ≈ IMU.Gyr;flow 偏大 / 偏小 → FxSCALER,body 與 Gyr 方向不同 → ORIENT_YAW
+    _p(G_FLOW, "X 軸:OF.flowX / OF.bodyX / IMU.GyrX", ("OF.flowX", 1, C_EST), ("OF.bodyX", 1, "#9085e9"),
+       ("IMU.GyrX", 1, C_REF)),
+    _p(G_FLOW, "Y 軸:OF.flowY / OF.bodyY / IMU.GyrY", ("OF.flowY", 1, C_EST), ("OF.bodyY", 1, "#9085e9"),
+       ("IMU.GyrY", 1, C_REF)),
+    _p(G_FLOW, "光流(OF)全部", ("OF.flowX", 1), ("OF.flowY", 1), ("OF.bodyX", 1), ("OF.bodyY", 1),
+       ("OF.Qual", 2)),
+    _p(G_FLOW, "光流品質 / 測距", ("OF.Qual", 1), ("RFND.Dist", 2), ("XKF5.HAGL", 2)),
+    # 光流推算的機體速度(忽略傾角):v_前 = 測距·(flowY − bodyY)、v_右 = 測距·(bodyX − flowX)
+    _p(G_FLOW, "機體前向速度:光流推算 vs GPS", ("RFND.Dist * (OF.flowY - OF.bodyY)", 1, C_EST),
+       ("GPS.Spd * cos(radians(GPS.GCrs - ATT.Yaw))", 1, C_REF)),
+    _p(G_FLOW, "機體右向速度:光流推算 vs GPS", ("RFND.Dist * (OF.bodyX - OF.flowX)", 1, C_EST),
+       ("GPS.Spd * sin(radians(GPS.GCrs - ATT.Yaw))", 1, C_REF)),
+    _p(G_FLOW, "EKF 光流創新(XKF5)", "XKF5.FIX", "XKF5.FIY", "XKF5.AFI"),
+    _p(G_FLOW, "飛控內建校準樣本(OFCA)", "OFCA.FRate", "OFCA.BRate", "OFCA.LPred"),
 
     # --- GPS ---
     _p(G_GPS, "衛星數 / HDop", ("GPS.NSats", 1), ("GPS.HDop", 2)),

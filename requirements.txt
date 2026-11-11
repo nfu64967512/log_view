@@ -1,6 +1,7 @@
 numpy>=1.24
 matplotlib>=3.7
 pymavlink>=2.4.40
+pyserial>=3.5            # 從飛控下載 log(COM 口)
 PyQt6>=6.5
 PyQt6-WebEngine>=6.5
 scipy>=1.10              # pid_advisor(頻譜與擬合)
