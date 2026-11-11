@@ -33,6 +33,7 @@ LIMITATION_IDS = frozenset({"power_data_quality"})
 
 NO_FAILURE_END_TYPES = frozenset({"not_armed", "normal_landing", "normal_end"})
 _EV_NOT_LANDED = 28
+_EV_EMERGENCY_STOP = 54
 POST_WINDOW_S = 60.0          # 上鎖後 60 s 內的事件仍列在時間軸(標「事後」)
 PRE_ANOMALY_S = 30.0          # 時間軸從最早異常前 30 s 開始
 NORMAL_TAIL_S = 60.0          # 正常結束的飛行:時間軸只列上鎖前 60 s ~ 上鎖後 10 s
@@ -142,6 +143,7 @@ class CrashReport:
     missing_modules: list[str] = field(default_factory=list)   # 不存在的偵測模組
     failed_modules: list[str] = field(default_factory=list)    # 載入 / 執行失敗的偵測模組(該領域沒有結果)
     fs_crash_check: float | None = None                        # PARM FS_CRASH_CHECK(None = log 沒記錄)
+    vehicle: str = ""                                           # copter / quadplane / plane / …(Ctx.vehicle;QuadPlane 另標)
 
     # --- 方便查詢 ---
     def finding(self, det_id: str) -> Finding | None:
@@ -178,7 +180,7 @@ class CrashReport:
             "ground_events": [e.to_dict() for e in self.ground_events],
             "recommendations": self.recommendations, "notes": self.notes, "limitations": self.limitations,
             "missing_modules": self.missing_modules, "failed_modules": self.failed_modules,
-            "fs_crash_check": self.fs_crash_check,
+            "fs_crash_check": self.fs_crash_check, "vehicle": self.vehicle,
         }
 
     def format_text(self) -> str:
@@ -204,6 +206,7 @@ def analyze_ctx(ctx: Ctx, path: str = "", interval_index: int | None = None, mod
     rep = CrashReport(path=path, t_base=ctx.t_base, anchors=a)
     fs = ctx.param("FS_CRASH_CHECK", None)
     rep.fs_crash_check = None if fs is None else float(fs)
+    rep.vehicle = "quadplane" if getattr(ctx, "quadplane", False) else str(getattr(ctx, "vehicle", "") or "")
     rep.intervals = _interval_summaries(ctx)
     findings = _run_modules(ctx, a, rep, modules)
 
@@ -289,9 +292,11 @@ def interval_abnormal_reasons(ctx: Ctx, iv, crash_t: list[float] | None = None) 
         out.append(f"非一般上鎖(Method {iv.method})")
     if any(iv.t0 <= x <= iv.t1 + CRASH_ERR_TAIL_S for x in crash_t) and iv.method != 12:
         out.append("CRASH_CHECK 事件")
-    if not iv.open_end and ctx.ev_times(_EV_NOT_LANDED, iv.t0, iv.t1) \
+    if not iv.open_end and ctx.land_times(_EV_NOT_LANDED, iv.t0, iv.t1) \
             and ctx.landed_at(iv.t1 - LANDED_QUERY_BEFORE_S, iv) is False:
         out.append("上鎖時飛控仍認為在空中(沒有 LAND_COMPLETE)")
+    if ctx.land_source() is not None and any(ctx.landed_at(x, iv) is False for x in ctx.ev_times(_EV_EMERGENCY_STOP, iv.t0, iv.t1)):
+        out.append("飛行中按下馬達緊急停止(EV54)")
     return out
 
 
@@ -422,6 +427,8 @@ def _interval_summaries(ctx: Ctx) -> list[dict]:
             end = f"上鎖({meth}),但上鎖時飛控仍認為在空中(沒有 LAND_COMPLETE)" if airborne else f"正常上鎖({meth})"
         else:
             end = f"非一般上鎖(Method {iv.method})"
+        if any("緊急停止" in w for w in why):
+            end = end.replace("正常上鎖", "上鎖") + ";之前飛行中按下馬達緊急停止(EV54)"
         out.append({"index": iv.index, "t0": iv.t0, "t1": iv.t1, "method": iv.method, "end": end,
                     "abnormal": bool(why), "abnormal_why": why})
     return out

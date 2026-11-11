@@ -91,6 +91,11 @@ class FakeCtx:
     ground_alt = Ctx.ground_alt
     ev_rows = Ctx.ev_rows
     ev_times = Ctx.ev_times
+    _land = Ctx._land
+    land_rows = Ctx.land_rows
+    land_source = Ctx.land_source
+    land_times = Ctx.land_times
+    land_lag_s = Ctx.land_lag_s
 
     # engine._scenario 用得到的最小介面(合成情境一律 LOITER、搖桿置中)
     def mode_rows(self):

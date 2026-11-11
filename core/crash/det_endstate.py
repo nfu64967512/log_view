@@ -83,6 +83,10 @@ TIPOVER_FOLLOW_S = 5.0            # 未宣告落地的觸地之後 5 s 內出現
                                   # 124:觸地 1255.225 → 翻覆 1258.14(2.9 s)、首撞 1258.18(2.96 s)
 IMPACT_POST_S = 1.0               # 上鎖後多看 1 s(撞擊視窗 [t_d−6, t_d+1])
 IMPACT_WINDOW_PRE_S = 6.0
+IMPACT_SETTLE_S = 10.0            # 硬撞擊後 10 s 內飛控宣告落地(或按下馬達緊急停止)、之後到上鎖都沒有再起飛
+                                  # = 飛行結束於這次撞擊,不論多久之後才上鎖。00000017(QuadPlane,沒有 CRASH_CHECK):
+                                  # 撞擊 201.85 → EV54 202.28(0.4 s)→ STAT.isFlying=0 205.68(3.8 s)→ 上鎖 215.06(13 s 後,
+                                  # 落在 [t_d−6, t_d+1] 之外)。正常降落觸地 → EV18 0.82 s(124 飛行 1)
 IMPACT_POST_PEAK_S = 0.5          # t_impact_peak 的視窗上限:t_disarm + 0.5
 IMPACT_EPISODE_GAP_S = 10.0       # 硬撞擊相隔 >10 s 算不同事件(124:首撞 → 末撞 0.65 s,觸地 → 首撞 2.96 s)
 IMPACT_AE_PRE_S = 0.5             # ae_at_impact:群起點前 0.5 s 的最大姿態誤差(外力撞擊 = 撞擊前姿態正常 <10°)
@@ -472,10 +476,12 @@ class _Sh:
         return self._imu[key]
 
     def att(self, t0: float, t1: float) -> dict | None:
-        """ANG(~400 Hz)優先,沒有用 ATT:{src, t, roll, pitch, yaw, droll, dpitch, dyaw}(度,未 unwrap)。"""
+        """ANG(~400 Hz)優先,沒有用 ATT:{src, t, roll, pitch, yaw, droll, dpitch, dyaw}(度,未 unwrap)。
+        ANG 涵蓋不足而 ATT 涵蓋足夠時改用 ATT(QuadPlane 的 ANG 只在 VTOL 姿態控制器執行時記錄:緊急停止 /
+        停槳之後就沒有了,00000017 的 ANG 停在 202.28 s,ATT 一直記到 log 結束)。"""
         key = (round(t0, 3), round(t1, 3))
         if key not in self._att:
-            self._att[key] = None
+            cands = []
             for name in ("ANG", "ATT"):
                 tb = self.ctx.table(name)
                 if tb is None or not all(k in tb for k in ("Roll", "Pitch", "Yaw", "DesRoll", "DesPitch", "DesYaw")):
@@ -485,10 +491,13 @@ class _Sh:
                 if i1 - i0 < 3:
                     continue
                 sl = slice(i0, i1)
-                self._att[key] = {"src": name, "t": tb["t"][sl], "roll": tb["Roll"][sl], "pitch": tb["Pitch"][sl],
-                                  "yaw": tb["Yaw"][sl], "droll": tb["DesRoll"][sl], "dpitch": tb["DesPitch"][sl],
-                                  "dyaw": tb["DesYaw"][sl]}
-                break
+                cands.append({"src": name, "t": tb["t"][sl], "roll": tb["Roll"][sl], "pitch": tb["Pitch"][sl],
+                              "yaw": tb["Yaw"][sl], "droll": tb["DesRoll"][sl], "dpitch": tb["DesPitch"][sl],
+                              "dyaw": tb["DesYaw"][sl]})
+            pick = cands[0] if cands else None
+            if len(cands) > 1 and not coverage(cands[0]["t"], t0, t1)["ok"] and coverage(cands[1]["t"], t0, t1)["ok"]:
+                pick = cands[1]
+            self._att[key] = pick
         return self._att[key]
 
     def ae(self, t0: float, t1: float):
@@ -873,7 +882,7 @@ def _classify_interval(ctx: Ctx, iv: ArmedInterval) -> dict:
     ground_only:log 有記離地事件(EV28),但這次解鎖期間一次都沒有 → 一直在地面(解鎖後沒有起飛就上鎖)。"""
     t_d = iv.t1
     m = iv.method
-    ev_t, ev_id = ctx.ev_rows()
+    ev_t, ev_id = ctx.land_rows()      # Copter:EV 17/18/28;ArduPlane:STAT.isFlying 合成的 18/28
     has_land_info = bool(np.any(np.isin(ev_id, (EV_NOT_LANDED, EV_LAND_MAYBE, EV_LAND_COMPLETE))))
     landed = bool(ctx.landed_at(t_d - DISARM_EV_EPS, iv)) if not iv.open_end else bool(ctx.landed_at(t_d, iv))
     te, sub, code = ctx.err_rows()
@@ -975,7 +984,7 @@ def abnormal_disarm_classifier(ctx: Ctx, a: Anchors, sh: _Sh | None = None):
     out: list[Finding] = []
     if cls == "crash_check":
         vals.update(_disarm_metrics(ctx, iv, t_cap))
-        ev_t, ev_id = ctx.ev_rows()
+        ev_t, ev_id = ctx.land_rows()
         ev28 = ev_t[(ev_id == EV_NOT_LANDED) & (ev_t >= iv.t0) & (ev_t <= iv.t1)]
         written = ev_t[np.isin(ev_id, (EV_LAND_MAYBE, EV_LAND_COMPLETE)) & (ev_t >= t_d - DISARM_EV_EPS) & (ev_t <= t_d + DISARM_EV_EPS * 5)]
         vals["ev17_18_written_by_disarm"] = int(written.size)
@@ -1025,22 +1034,38 @@ def abnormal_disarm_classifier(ctx: Ctx, a: Anchors, sh: _Sh | None = None):
                                text_zh=f"以 {mtxt} 上鎖,但上鎖前飛控沒有宣告落地(可能是馬達測試 / 自動上鎖);沒有其他異常。"))
     else:   # unknown:log 沒有任何落地 / 離地事件,無法判斷降落狀態
         out.append(_na("abnormal_disarm_classifier", "no_landing_info", "log 沒有 LAND_COMPLETE / NOT_LANDED 事件,無法判斷上鎖時是否已落地。", vals))
-    # 空中緊急停止(EV54):與上鎖分類並列
+    # 空中緊急停止(EV54):與上鎖分類並列。緊跟在硬撞擊之後(IMPACT_SETTLE_S 內)= 飛手對撞擊的反應,不是原因
     ev_t, ev_id = ctx.ev_rows()
     for te_ in ev_t[(ev_id == EV_EMERGENCY_STOP) & (ev_t >= iv.t0) & (ev_t <= iv.t1)]:
         if ctx.landed_at(float(te_), iv) is False:
-            out.append(Finding("abnormal_disarm_classifier", DOMAIN, HIT, "critical", t_onset=float(te_), t_alarm=float(te_),
-                               context="emergency_stop_in_air", values={"t": _r(te_)},
-                               text_zh=f"{te_:.2f} s 在未落地時啟動了馬達緊急停止(EV54),飛行中馬達會立即停轉。"))
+            prior = [c for c in hard if c["t_start"] <= te_ <= c["t_end"] + IMPACT_SETTLE_S]
+            if prior:
+                dt = float(te_) - prior[0]["t_peak"]
+                out.append(Finding("abnormal_disarm_classifier", DOMAIN, HIT, "high", t_onset=float(te_), t_alarm=float(te_),
+                                   context="emergency_stop_after_impact",
+                                   values={"t": _r(te_), "t_impact": _r(prior[0]["t_peak"]), "dt_s": _r(dt)},
+                                   text_zh=(f"{te_:.2f} s 按下馬達緊急停止(EV54),在 {prior[0]['t_peak']:.2f} s 硬撞擊之後 {dt:.1f} s:"
+                                            "是撞擊後的處置(馬達立即停轉),不是失事原因;飛控當時尚未宣告落地。")))
+            else:
+                out.append(Finding("abnormal_disarm_classifier", DOMAIN, HIT, "critical", t_onset=float(te_), t_alarm=float(te_),
+                                   context="emergency_stop_in_air", values={"t": _r(te_)},
+                                   text_zh=f"{te_:.2f} s 在未落地時啟動了馬達緊急停止(EV54),飛行中馬達會立即停轉。"))
             break
     return out
 
 
 # ================================================================ 4. impact_shock_clusters
 
-def _recognised_after(ctx: Ctx, iv: ArmedInterval, t_start: float, win: float = RECOG_WIN_S) -> float | None:
-    """觸地後 win 秒內飛控宣告落地(EV17 / EV18;上鎖當下補寫的不算)的延遲;沒有回傳 None。"""
-    ev_t, ev_id = ctx.ev_rows()
+def _recog_win(ctx: Ctx) -> float:
+    """觸地後宣告落地的時限:RECOG_WIN_S + 落地宣告的固有延遲(ArduPlane STAT.isFlying 約 3 s,見 Ctx.land_lag_s)。"""
+    lag = getattr(ctx, "land_lag_s", None)
+    return RECOG_WIN_S + (float(lag()) if callable(lag) else 0.0)
+
+
+def _recognised_after(ctx: Ctx, iv: ArmedInterval, t_start: float, win: float | None = None) -> float | None:
+    """觸地後 win 秒內飛控宣告落地(EV17 / EV18 / STAT.isFlying=0;上鎖當下補寫的不算)的延遲;沒有回傳 None。"""
+    win = _recog_win(ctx) if win is None else win
+    ev_t, ev_id = ctx.land_rows() if hasattr(ctx, "land_rows") else ctx.ev_rows()
     m = np.isin(ev_id, (EV_LAND_MAYBE, EV_LAND_COMPLETE)) & (ev_t >= t_start) & (ev_t <= t_start + win) \
         & (ev_t < iv.t1 - DISARM_EV_EPS)
     return float(ev_t[m][0] - t_start) if m.any() else None
@@ -1164,8 +1189,8 @@ def impact_shock_clusters(ctx: Ctx, a: Anchors, sh: _Sh | None = None):
             normal.append(c)
             continue
         head = (f"{c['t_start']:.2f} s 觸地(合加速度 {c['peak']:.0f} m/s²,約 {c['peak'] / 9.81:.1f} g,速度變化 {c['dV']:.1f} m/s)")
-        nodecl = f"飛控在 {RECOG_WIN_S:.0f} s 內沒有宣告落地(無 LAND_COMPLETE_MAYBE / LAND_COMPLETE)"
-        if (iv.t1 - c["t_start"]) < RECOG_WIN_S:
+        nodecl = f"飛控在 {_recog_win(ctx):.0f} s 內沒有宣告落地(無 LAND_COMPLETE_MAYBE / LAND_COMPLETE)"
+        if (iv.t1 - c["t_start"]) < _recog_win(ctx):
             st, ctxt, txt = SOFT, "ground_contact_at_disarm", head + ",隨即上鎖,來不及判定。"
         elif c["followed_by"] is not None:
             what = "開始翻覆(傾角 ≥45°)" if c["followed_by"] == "tumble" else "出現硬撞擊"
@@ -1173,7 +1198,7 @@ def impact_shock_clusters(ctx: Ctx, a: Anchors, sh: _Sh | None = None):
             txt = head + f",但{nodecl},飛控仍以為在空中;{c['follow_dt_s']:.1f} s 後{what},這是『觸地後翻覆』的起點。"
         elif c["recognised_late_dt"] is not None:
             st, ctxt = SOFT, "ground_contact_late"
-            txt = head + f",飛控 {c['recognised_late_dt']:.1f} s 後才宣告落地(比 {RECOG_WIN_S:.0f} s 慢;之後沒有翻覆或硬撞擊)。"
+            txt = head + f",飛控 {c['recognised_late_dt']:.1f} s 後才宣告落地(比 {_recog_win(ctx):.0f} s 慢;之後沒有翻覆或硬撞擊)。"
         else:
             st, ctxt = SOFT, "ground_contact_unrecognised"
             txt = head + f",{nodecl};之後 {TIPOVER_FOLLOW_S:.0f} s 內沒有翻覆或硬撞擊(可能是觸地彈起 / 重飛)。"
@@ -1562,11 +1587,45 @@ def _first(findings: list[Finding], det_id: str, pred=None) -> Finding | None:
     return None
 
 
+def _impact_ended_flight(ctx: Ctx, iv: ArmedInterval, clusters: list[dict]) -> dict | None:
+    """最後一串 critical 硬撞擊是否就是這次飛行的終點(上鎖晚於 [t_d−6, t_d+1] 也算):
+    撞擊群起點之後、最後一個撞擊結束後 IMPACT_SETTLE_S 秒內,飛控宣告落地(EV18 / STAT.isFlying=0)或按下馬達緊急停止
+    (EV54),而且從那時到上鎖都沒有再起飛(EV28 / STAT.isFlying=1)。回傳 {t_detect, how, t_land, t_estop, t_hit} 或 None。"""
+    ep = _last_episode([c for c in clusters if c["cls"] == "hard_impact" and iv.t0 <= c["t_peak"] <= iv.t1])
+    if not ep:
+        return None
+    lo, hi = ep[0]["t_start"], min(ep[-1]["t_end"] + IMPACT_SETTLE_S, iv.t1)
+    steps = ctx.landed_steps(iv)
+    if ctx.landed_at(lo, iv) is not False:
+        t_land = None               # 撞擊時飛控已認為在地面(或沒有落地資訊):落地宣告無從對應
+    else:
+        t_land = next((t for t, landed in steps if landed and lo <= t <= hi), None)
+    ev_t, ev_id = ctx.ev_rows()
+    stops = ev_t[(ev_id == EV_EMERGENCY_STOP) & (ev_t >= lo) & (ev_t <= hi)]
+    t_estop = float(stops[0]) if stops.size else None
+    cands = [x for x in (t_land, t_estop) if x is not None]
+    if not cands:
+        return None
+    t_rec = min(cands)
+    if any(not landed and t > t_rec for t, landed in steps):
+        return None                 # 之後又起飛:撞擊不是終點(例:彈跳後重飛)
+    how = []
+    if t_estop is not None:
+        how.append(f"撞擊後 {t_estop - ep[0]['t_peak']:.1f} s 按下馬達緊急停止(EV54)")
+    if t_land is not None:
+        src = "STAT.isFlying=0" if ctx.land_source() == "stat" else "LAND_COMPLETE"
+        how.append(f"{t_land - ep[0]['t_peak']:.1f} s 後飛控宣告落地({src})")
+    return {"t_detect": t_land if t_land is not None else t_estop, "how": "、".join(how),
+            "t_land": t_land, "t_estop": t_estop, "t_hit": ep[0]["t_peak"]}
+
+
 def classify_end(ctx: Ctx, a: Anchors, findings: list[Finding] | None = None, sh: _Sh | None = None) -> str:
     """把這次解鎖的結束型態定案並填錨點(dataflow STEP 2 / 3);回傳 end_type。
 
     優先序:(1) CRASH_CHECK ERR / ARM.Method 12 → crash_check;(2) 重算觸發 → crash_check_replay;
     (3) 空中手動上鎖 / 失效保護上鎖 → abnormal_disarm;(4) 上鎖前 6 s~後 1 s 有 critical 硬撞擊 → hard_impact;
+    (4b) 最後一串 critical 硬撞擊後 IMPACT_SETTLE_S 內宣告落地或按下緊急停止、之後沒有再起飛 → hard_impact
+         (不論多久才上鎖;沒有 CRASH_CHECK 的 QuadPlane / FS_CRASH_CHECK=0 時飛手常在撞擊後很久才上鎖);
     (5) log 在解鎖中結束 → log_ended_armed;(6) 倒扣 ≥1 s → tumble;其餘 normal_landing / normal_end。
     填:end_type、t_detect、t_disarm、impacts(本次解鎖的撞擊 / 觸地群;不含 sustained_accel)、t_first_hit、t_impact_peak
     (依結束型態,見 _pick_impact_anchors;正常結束不填)、t_rest。ground_only(沒起飛)→ normal_end。
@@ -1590,6 +1649,7 @@ def classify_end(ctx: Ctx, a: Anchors, findings: list[Finding] | None = None, sh
     tumble = _first(findings, "tumble_inversion", lambda f: f.status == HIT and f.context == "inverted")
     crit_impacts = [c for c in clusters if c["cls"] == "hard_impact"
                     and iv.t1 - IMPACT_WINDOW_PRE_S <= c["t_peak"] <= iv.t1 + IMPACT_POST_S]
+    ended = None if crit_impacts else _impact_ended_flight(ctx, iv, clusters)
     t_detect = None
     why = ""
     if anchor is not None:
@@ -1602,6 +1662,10 @@ def classify_end(ctx: Ctx, a: Anchors, findings: list[Finding] | None = None, sh
         end_type, t_detect, why = "abnormal_disarm", iv.t1, "異常上鎖:" + cls
     elif crit_impacts:
         end_type, t_detect, why = "hard_impact", iv.t1, "上鎖前後有 critical 硬撞擊但飛控沒有墜機判定"
+    elif ended is not None:
+        end_type, t_detect = "hard_impact", ended["t_detect"]
+        why = (f"{ended['t_hit']:.2f} s critical 硬撞擊,{ended['how']},之後沒有再起飛;"
+               f"上鎖在撞擊後 {iv.t1 - ended['t_hit']:.1f} s(飛控沒有墜機判定)")
     elif iv.open_end or cls == "log_ended_armed":
         end_type, t_detect, why = "log_ended_armed", iv.t1, "log 在解鎖中結束"
     elif tumble is not None and tumble.values.get("inverted_s", 0.0) >= TUMBLE_END_INV_S:

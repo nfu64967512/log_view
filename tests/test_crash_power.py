@@ -84,6 +84,8 @@ class FakeCtx:
     def ev_times(self, ev_id, a=None, b=None):
         return [t for t, i in self._ev if i == ev_id and (a is None or t >= a) and (b is None or t <= b)]
 
+    land_times = ev_times      # 落地狀態事件(Copter = EV 17/18/28)
+
     def landed_at(self, t, iv=None):
         state = True
         for tt, i in self._ev:

@@ -129,6 +129,11 @@ def build_limitations(rep, ctx, findings) -> list[str]:
     if rep.end_type == "not_armed":
         return [hyp.DISCLAIMER]
     out = [hyp.DISCLAIMER]
+    if ctx is not None and getattr(ctx, "quadplane", False):
+        out.append("這是 ArduPlane QuadPlane 的 log,偵測器是照 ArduCopter 寫的:VTOL 油門 / 高度 / 爬升率改讀 QTUN"
+                   "(報告裡的 CTUN.x 指 QTUN.x)、VTOL rate PID 讀 PIQR/PIQP/PIQY、參數 MOT_ / ATC_ / LOIT_ 指 Q_M_ / Q_A_ / Q_LOIT_、"
+                   "離地 / 落地狀態讀 STAT.isFlying(停槳後數秒才變 0)。QTUN 只在 VTOL 模式記錄,固定翼飛行段沒有油門 / 高度資料;"
+                   "門檻都用 ArduCopter 的樣本校準,QuadPlane 只有 00000017 一筆失事樣本。")
     if ctx is not None:
         if not ctx.has("ESC.RPM"):
             out.append("沒有電調遙測(ESC RPM / 電流),無法直接證明馬達或電調沒有故障;馬達結論只依指令輸出與姿態反應。")
@@ -173,7 +178,10 @@ def _features_line(rep) -> str:
     return "、".join(bits)
 
 
-def _fs_crash_zh(v) -> str:
+def _fs_crash_zh(v, quadplane: bool = False) -> str:
+    if quadplane and v is None:
+        return ("ArduPlane QuadPlane:VTOL 沒有 ArduCopter 的 CRASH_CHECK(FS_CRASH_CHECK 是 Copter 參數),"
+                "log 不會有墜機判定事件;終點改用撞擊 / 落地狀態 / 上鎖分類判斷")
     if v is None:
         return "FS_CRASH_CHECK 未記錄(無法確認飛控墜機偵測是否開啟)"
     if int(round(v)) == 0:
@@ -194,7 +202,7 @@ def format_report(rep) -> str:
     L.append(f"資料來源:{rep.path or '(模擬)'}")
     L.append(f"時間基準:報告時間為相對 log 起點的秒數;log 絕對秒 = 相對秒 + t_base({tb:.4f} s)")
     if failure:
-        L.append(_fs_crash_zh(getattr(rep, "fs_crash_check", None)))
+        L.append(_fs_crash_zh(getattr(rep, "fs_crash_check", None), getattr(rep, "vehicle", "") == "quadplane"))
     L.append("")
     L.append("【結論】")
     L.append(rep.summary_zh or "—")

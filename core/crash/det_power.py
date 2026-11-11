@@ -505,7 +505,7 @@ def _on_ground(ctx: Ctx, iv: ArmedInterval, t0: float, t1: float) -> bool | None
         if int(m.sum()) >= 3:
             return bool(np.median(tb["ThO"][m]) <= ON_GROUND_THO)
     try:
-        if ctx.ev_times(28, iv.t0, t1):
+        if ctx.land_times(28, iv.t0, t1):
             return ctx.landed_at(t1, iv) is True
     except Exception:  # noqa: BLE001
         pass

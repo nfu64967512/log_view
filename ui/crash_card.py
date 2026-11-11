@@ -434,6 +434,18 @@ def _evidence_tile(det: str, f, rep) -> dict | None:
             runs = [r for r in (v.get("runs") or []) if isinstance(r, dict) and _num(r.get("dur")) is not None]
             if runs:
                 return dict(big=f"{max(_num(r['dur']) for r in runs):.1f} s", label="EKF 無位置輔助", sub="")
+        if det == "motor_thrust_loss_check":
+            s = _num(v.get("a_longest_s"))
+            sat = _num(v.get("pre_event_sat_longest_s"))
+            if s is not None and s > 0:
+                return dict(big=f"{s:.1f} s", label="油門頂滿仍下降",
+                            sub=f"PWM 頂到上限 {sat:.1f} s" if sat else "")
+            if sat:
+                return dict(big=f"{sat:.1f} s", label="馬達 PWM 頂到上限", sub="")
+        if det == "uncommanded_yaw_or_sink":
+            e = _num(v.get("sink_err_min_cms"))
+            if e is not None and e < 0:
+                return dict(big=f"{e / 100.0:.1f} m/s", label="下沉比指令快", sub="")
     except Exception:  # noqa: BLE001
         return None
     return None

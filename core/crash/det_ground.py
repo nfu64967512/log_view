@@ -446,7 +446,7 @@ def _refly(ctx: Ctx, iv: ArmedInterval, t_td: float, t_end: float) -> dict | Non
     if t_end <= t_td:
         return None
     out = None
-    ev_t, ev_id = ctx.ev_rows()
+    ev_t, ev_id = ctx.land_rows()
     k = np.flatnonzero((ev_id == 28) & (ev_t > t_td) & (ev_t <= t_end))
     if k.size:
         out = {"t": float(ev_t[k[0]]), "how": "EV28", "agl_m": None}
@@ -500,10 +500,16 @@ def _touchdowns(ctx: Ctx, iv: ArmedInterval, shocks: list[Shock]) -> list[Touchd
     return out
 
 
+def _rw(ctx) -> float:
+    """落地辨識時限:RECOGNISE_WIN + 落地宣告的固有延遲(ArduPlane 的 STAT.isFlying 約 3 s,見 Ctx.land_lag_s)。"""
+    lag = getattr(ctx, "land_lag_s", None)
+    return RECOGNISE_WIN + (float(lag()) if callable(lag) else 0.0)
+
+
 def _recognition(ctx: Ctx, iv: ArmedInterval, t_c: float) -> dict:
     """觸地後的落地辨識事件:EV17 / EV18 的時間差(排除上鎖寫的)、是否在窗內。
-    open_end(log 在解鎖中結束)沒有上鎖,區間終點的 EV17/18 不是上鎖寫的,照常算。"""
-    ev_t, ev_id = ctx.ev_rows()
+    open_end(log 在解鎖中結束)沒有上鎖,區間終點的 EV17/18 不是上鎖寫的,照常算。ArduPlane:STAT.isFlying 合成的 18。"""
+    ev_t, ev_id = ctx.land_rows()
     t17 = t18 = None
     ignored: list[int] = []
     for tt, i in zip(ev_t, ev_id):
@@ -523,7 +529,7 @@ def _recognition(ctx: Ctx, iv: ArmedInterval, t_c: float) -> dict:
     first = min(firsts) if firsts else None
     return {"t17": t17, "t18": t18, "dt17": None if t17 is None else t17 - t_c,
             "dt18": None if t18 is None else t18 - t_c,
-            "recognised": first is not None and first <= t_c + RECOGNISE_WIN,
+            "recognised": first is not None and first <= t_c + _rw(ctx),
             "ignored_at_disarm": sorted(set(ignored))}
 
 
@@ -535,7 +541,7 @@ def _tho_collapse(ctx: Ctx, iv: ArmedInterval, t_c: float) -> dict:
         return out
     t, tho = tb["t"], tb["ThO"]
     thh = tb["ThH"] if "ThH" in tb else np.full_like(tho, np.nan)
-    m = (t >= t_c - 0.1) & (t <= min(t_c + RECOGNISE_WIN, iv.t1))
+    m = (t >= t_c - 0.1) & (t <= min(t_c + _rw(ctx), iv.t1))
     drop = m & (tho <= THO_DROP_FRAC * np.where(np.isfinite(thh), thh, np.inf))
     zero = m & (tho <= THO_IDLE)
     if drop.any():
@@ -544,7 +550,7 @@ def _tho_collapse(ctx: Ctx, iv: ArmedInterval, t_c: float) -> dict:
         out["t_zero"] = float(t[np.flatnonzero(zero)[0]])
     in_iv = (t >= iv.t0) & (t <= iv.t1)
     for s, e, _, _ in util.runs(in_iv & (tho <= THO_IDLE), t, THO_SUSTAIN_MIN_S, max_gap=0.25):
-        if e >= t_c and s <= t_c + RECOGNISE_WIN:
+        if e >= t_c and s <= t_c + _rw(ctx):
             out["t_sustained"] = float(s)
             break
     return out
@@ -729,12 +735,12 @@ def touchdown_not_recognised(ctx: Ctx, a: Anchors):
             rec_ok.append((d, rec))
         elif d.agl is not None and d.agl > NEAR_GROUND_AGL:
             unrec_air.append((d, rec))
-        elif iv.t1 - d.shock.t_start < RECOGNISE_WIN:
+        elif iv.t1 - d.shock.t_start < _rw(ctx):
             unrec_trunc.append((d, rec))
         else:
             unrec_near.append((d, rec))
 
-    thr = {"shock_min": SHOCK_MIN, "dv_max": GROUND_DV_MAX, "recognise_win_s": RECOGNISE_WIN,
+    thr = {"shock_min": SHOCK_MIN, "dv_max": GROUND_DV_MAX, "recognise_win_s": _rw(ctx),
            "ae_gate_deg": AE_NORMAL_MAX, "near_ground_m": NEAR_GROUND_AGL, "touch_ref_lookback_s": TOUCH_REF_LOOKBACK,
            "touch_ref_lead_s": TOUCH_REF_LEAD, "refly_agl_m": REFLY_AGL, "refly_min_s": REFLY_MIN_S}
     ref_vals = {"event_ref": ref_name or None, "t_event_ref": _f(ref_t, 3), "n_unrelated_touchdowns": len(unrel)}
@@ -788,7 +794,7 @@ def touchdown_not_recognised(ctx: Ctx, a: Anchors):
             ev_txt = (f"之後 {no_ev_s:.1f} s({end_txt})都沒有 LAND_COMPLETE_MAYBE / LAND_COMPLETE(正常降落 2 s 內會出現):"
                       f"{tho_txt}飛控卻一直認為還在空中。")
         else:
-            ev_txt = (f"直到 {no_ev_s:.1f} s 後才出現 LAND_COMPLETE_MAYBE / LAND_COMPLETE(超過 {RECOGNISE_WIN:.1f} s 門檻,"
+            ev_txt = (f"直到 {no_ev_s:.1f} s 後才出現 LAND_COMPLETE_MAYBE / LAND_COMPLETE(超過 {_rw(ctx):.1f} s 門檻,"
                       f"正常降落 2 s 內會出現):{tho_txt}這段時間飛控仍認為在空中。")
         txt = (f"{s.t_start:.2f} s 觸地(衝擊 {s.peak:.1f} m/s²、高度相對解鎖地面 {_fmt(d.agl, '+.2f')} m、{_vz_txt(d.vz_pre)}),"
                f"{ev_txt}"
@@ -797,13 +803,13 @@ def touchdown_not_recognised(ctx: Ctx, a: Anchors):
         if reasons:
             txt += "(證據降級為 SOFT:" + ("油門未持續收到怠速,可能只是彈跳 / 繼續飛" if "no_throttle_collapse" in reasons
                                         else "缺姿態資料無法確認觸地時姿態正常") + ")"
-        return _fd(ID_TOUCHDOWN, status, "high", t_onset=float(s.t_start), t_alarm=float(s.t_start + RECOGNISE_WIN),
+        return _fd(ID_TOUCHDOWN, status, "high", t_onset=float(s.t_start), t_alarm=float(s.t_start + _rw(ctx)),
                    context="near_ground", values=vals, text_zh=txt)
 
     if unrec_trunc:
         d, rec = unrec_trunc[0]
         return _na(ID_TOUCHDOWN, "window_truncated",
-                   f"{d.shock.t_start:.2f} s 觸地後不到 {RECOGNISE_WIN:.0f} s 就"
+                   f"{d.shock.t_start:.2f} s 觸地後不到 {_rw(ctx):.0f} s 就"
                    f"{'結束 log' if iv.open_end else '上鎖'},觀察窗不足,無法判斷是否辨識落地。",
                    t_shock=_f(d.shock.t_start, 3), observed_s=_f(iv.t1 - d.shock.t_start, 2), thresholds=thr)
 
@@ -818,7 +824,7 @@ def touchdown_not_recognised(ctx: Ctx, a: Anchors):
                 "confidence": "medium", "thresholds": thr, **ref_vals}
         when = f"後 {first:.2f} s 即出現" if first >= 0 else f"前 {-first:.2f} s 已出現"
         txt = (f"{s.t_start:.2f} s 觸地(衝擊 {s.peak:.1f} m/s²){when} LAND_COMPLETE_MAYBE / LAND_COMPLETE,"
-               f"落地辨識正常(門檻 {RECOGNISE_WIN:.1f} s)。")
+               f"落地辨識正常(門檻 {_rw(ctx):.1f} s)。")
         return _fd(ID_TOUCHDOWN, CLEAR, "info", t_onset=float(s.t_start), context="recognised", values=vals, text_zh=txt)
 
     if unrec_air:
@@ -857,7 +863,7 @@ def touchdown_not_recognised(ctx: Ctx, a: Anchors):
                            f"(不能用來排除觸地翻覆,也不是它的證據)。", **uvals)
             return _fd(ID_TOUCHDOWN, CLEAR, "info", t_onset=float(d.shock.t_start), context="recognised",
                        values={**uvals, "recognised": True, "n_touchdowns": len(unrel), "confidence": "medium"},
-                       text_zh=(f"這次解鎖的 {len(unrel)} 次觸地都在 {RECOGNISE_WIN:.1f} s 內出現 LAND_COMPLETE_MAYBE / LAND_COMPLETE,"
+                       text_zh=(f"這次解鎖的 {len(unrel)} 次觸地都在 {_rw(ctx):.1f} s 內出現 LAND_COMPLETE_MAYBE / LAND_COMPLETE,"
                                 f"落地辨識正常;最後一次 {d.shock.t_start:.2f} s 觸地{_unrel_txt(w, ref_t, ref_name)},和{ev_txt}無關。"))
         n_skip = len(shocks) - len(tds)
         return _fd(ID_TOUCHDOWN, CLEAR, "info", context="no_ground_contact",
@@ -871,9 +877,9 @@ def touchdown_not_recognised(ctx: Ctx, a: Anchors):
                    values={"t_idle": _f(fb["t_start"], 3), "dt_ev17_s": _f(rec["dt17"], 3), "dt_ev18_s": _f(rec["dt18"], 3),
                            "confidence": "medium", "thresholds": thr, **ref_vals},
                    text_zh=f"{fb['t_start']:.2f} s 油門收到怠速(沒有明顯衝擊),之後很快出現落地事件,落地辨識正常。")
-    if iv.t1 - fb["t_start"] < RECOGNISE_WIN:
+    if iv.t1 - fb["t_start"] < _rw(ctx):
         return _na(ID_TOUCHDOWN, "window_truncated",
-                   f"{fb['t_start']:.2f} s 油門收到怠速後不到 {RECOGNISE_WIN:.0f} s 就"
+                   f"{fb['t_start']:.2f} s 油門收到怠速後不到 {_rw(ctx):.0f} s 就"
                    f"{'結束 log' if iv.open_end else '上鎖'},觀察窗不足。", thresholds=thr)
     _touch_anchor(a, fb["t_start"], ref_t, SOFT)
     col = _tho_collapse(ctx, iv, fb["t_start"])
@@ -883,7 +889,7 @@ def touchdown_not_recognised(ctx: Ctx, a: Anchors):
             "t_tho_sustained": _f(col["t_sustained"], 3),
             "ldet_count_max": ld.get("count_max"), "ldet_bit8_t": _f(ld.get("bit8_t"), 3), "n_shocks": len(shocks),
             "confidence": "low", "thresholds": thr, **ref_vals}
-    return _fd(ID_TOUCHDOWN, SOFT, "high", t_onset=float(fb["t_start"]), t_alarm=float(fb["t_start"] + RECOGNISE_WIN),
+    return _fd(ID_TOUCHDOWN, SOFT, "high", t_onset=float(fb["t_start"]), t_alarm=float(fb["t_start"] + _rw(ctx)),
                context="idle_no_shock", values=vals,
                text_zh=(f"{fb['t_start']:.2f} s 起油門收到怠速、離地約 {_fmt(fb['agl'], '+.2f')} m、幾乎沒有垂直運動,"
                         f"但 {iv.t1 - fb['t_start']:.1f} s 內({end_txt})都沒有 LAND_COMPLETE 事件(沒有明顯觸地衝擊,證據較弱)。"
