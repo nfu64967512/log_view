@@ -23,7 +23,9 @@
 from __future__ import annotations
 
 import argparse
+import codecs
 import sys
+import unicodedata
 from typing import Any
 
 from core import align as align_mod
@@ -31,6 +33,48 @@ from core import clock, ekfsrc, logio, pipeline, sim, sim_tuning, sync, timeline
 from core.types import EV_RESET, KIND_LABEL
 
 _MAX_MODE_LINES = 40
+
+# ---- 輸出編碼:輸出導向檔案 / 管線時 Python 用系統編碼(繁中 Windows = cp950),報告裡的 ≤ ≥ ² µ − ⚠ 編不了,
+# print 會丟 UnicodeEncodeError 中斷整個指令(真正的主控台視窗走 Unicode API,不受影響)。
+# 編不了的字依序試:相近字 → NFKC 正規化 → '?'(每個候選都先確認目標編碼編得出來)。
+_STDIO_ERRORS = "vio_ate_stdio_subst"
+_STDIO_SUBST = {"≤": "≦", "≥": "≧", "−": "-", "µ": "μ", "²": "^2", "³": "^3", "¹": "^1", "≈": "≒", "⇒": "=>",
+                "↔": "<->", "⚠": "!", "✓": "√", "✗": "╳", "∧": " and ", "∨": " or ", "∈": " in ", "‖": "||",
+                "≪": "<<", "・": "·", "⁻": "-", "₊": "+", "ᵀ": "^T", "∝": "~", "½": "1/2"}
+_UTF_ENCODINGS = ("utf-8", "utf8", "utf-8-sig", "utf-16", "utf-16-le", "utf-16-be", "utf-32")
+
+
+def _stdio_subst(err: UnicodeError):
+    if not isinstance(err, UnicodeEncodeError):
+        raise err
+    out = []
+    for ch in err.object[err.start:err.end]:
+        for cand in (_STDIO_SUBST.get(ch), unicodedata.normalize("NFKC", ch), "?"):
+            if not cand or cand == ch:
+                continue
+            try:
+                cand.encode(err.encoding)
+            except UnicodeEncodeError:
+                continue
+            out.append(cand)
+            break
+    return "".join(out), err.end
+
+
+def _safe_stdio() -> None:
+    """stdout / stderr 不是 UTF 編碼時,改用 _stdio_subst 處理編不了的字(其餘內容與編碼不變)。"""
+    try:
+        codecs.lookup_error(_STDIO_ERRORS)
+    except LookupError:
+        codecs.register_error(_STDIO_ERRORS, _stdio_subst)
+    for s in (sys.stdout, sys.stderr):
+        enc = str(getattr(s, "encoding", "") or "").lower().replace("_", "-")
+        if not enc or enc in _UTF_ENCODINGS or not hasattr(s, "reconfigure"):
+            continue
+        try:
+            s.reconfigure(errors=_STDIO_ERRORS)
+        except (AttributeError, ValueError, OSError):
+            pass
 
 
 def _load(args):
@@ -204,6 +248,7 @@ def _pid_card(rest: list[str]) -> int:
 
 
 def main(argv=None) -> int:
+    _safe_stdio()
     raw = list(sys.argv[1:] if argv is None else argv)
     if raw and raw[0] == "pid":        # pid_advisor 有自己的子指令與參數:不經過這裡的 argparse
         return _pid(raw[1:])
