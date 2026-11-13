@@ -4,11 +4,12 @@
   『報告』頁的『判讀』一節(``core.pid_advice.to_markdown``);這一頁的文字預算比照證據頁。
 * **頁頂**:機型 chip、韌體 chip、免責 chip 與一行看得到的短免責句(待決 6:全域免責放頁頂)、結論;有中止類旗標時結論是琥珀色橫幅,一定帶『不是飛行指令』。
 * **中止條件格**:知識庫 §4 的六個條件 × 硬觸發／軟證據／需你判斷／判不了／未見旗標;格子只放形狀符號,規則標題與結果放 tooltip;
-  『需你判斷』有規則的條件寫『（疑似）』(待決 4:例如『明顯振盪（疑似）』)。
+  『需你判斷』有規則的條件寫『（疑似）』(待決 4:例如『明顯振盪（疑似）』)。形狀符號 = ``core.pid_advice.OUTCOME_SYMBOL``(報告同一套),分層樹下面一行圖例。
 * **tooltip 只放短字**:規則標題、結果、層級標記、固定加註與『全文見報告頁』;判讀全文(``judgment`` / ``do_not``)只在報告頁(D13,待決 1)。
 * **分層樹**(知識庫 R14 的依賴順序,``TREE_STEPS``):A → 基本懸停 → {懸停工作點、B} → C → D → E → F;H、G 另成『Step 11 後』區塊;不含 I 層。
   有旗標的上游擋住的節點灰化『暫緩：先處理 X 層』;規則灰化的軸寫『Yaw 暫緩』;此工具尚無分析的層寫『尚無分析』。
-* **判不了**:預設收合,只顯示條數;〔待驗證〕〔工程〕【推論】條目:琥珀色標記,預設收合。
+* **判不了**:預設收合,只顯示條數(琥珀層級的條目帶層級標記);〔待驗證〕〔工程〕【推論】條目:琥珀色標記,預設收合,只收別處沒有顯示的
+  (頁頂 chip、判不了清單、流程 / 資料品質 chip 已經有的不重複)。流程 / 資料品質的琥珀層級結果是判讀起點時另排成 chip(帶層級標記),不藏在收合裡。
 * 機型不適用:多旋翼只寫『摘要卡的量測仍有效,知識庫判讀不適用』;傾轉、尾坐、非四旋翼框架只寫『4+1 判讀不沿用』;固定翼、直升機、未知 → 不適用佔位。
 * 點有證據的格子列 / 節點 → ``evidenceRequested(EvidenceRef)``(面板沿用摘要卡的跳轉:切到證據頁、跟著視窗、移播放頭)。
 * **沒有綠色、不寫結論字**(沒有旗標寫『未見旗標』,分頁標籤是中性的『已分析』);沒有可點的外部連結。佔位(沒有 log / 分析中 / 不適用 / 失敗)放掉模型的參照。
@@ -22,7 +23,8 @@ from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import (QAbstractButton, QFrame, QHBoxLayout, QLabel, QScrollArea, QStackedWidget, QToolButton, QVBoxLayout,
                              QWidget)
 
-from core.pid_advice import ABORT_CONDITIONS, FW_NOTE, NOT_FLIGHT_ORDER, OUTCOME_TEXT, REASON_TEXT, AdviceModel, LayerNode, RuleResult
+from core.pid_advice import (ABORT_CONDITIONS, FW_NOTE, NOT_FLIGHT_ORDER, OUTCOME_SYMBOL, OUTCOME_TEXT, OUTCOMES, REASON_TEXT, AdviceModel, LayerNode,
+                             RuleResult)
 from core.pid_summary import AXIS_NAME
 from core.pid_types import STATUS_FAIL, STATUS_NA, STATUS_WARN, EvidenceRef
 
@@ -31,9 +33,10 @@ from ..style import STATUS_DONE, FlowLayout, chip, gui_text, rgba
 
 MSG_NO_LOG = "載入 log 後,切到這個分頁顯示判讀"
 NOT_PROVIDED = "這個機型不提供知識庫判讀"
-#: 結果 → 形狀符號(與報告頁『判讀』一節相同;中止類的旗標畫 ▲)
-GLYPH = {"flagged": "●", "no_flag": "○", "reference": "◇", "info": "—", "cannot_judge": "✕"}
-GLYPH_ABORT = "▲"
+#: 結果 → 形狀符號(== 報告頁『判讀』一節;判讀起點不分中止類都是 ▲)
+GLYPH = OUTCOME_SYMBOL
+#: 形狀符號的圖例(分層樹下面一行;順序同 ``OUTCOMES``)。限定在中止格與分層樹:頁頂琥珀 chip 與『未驗證條目』的 ▲ 仍是分頁標籤的『注意』
+LEGEND = "格與樹：" + "　".join(f"{GLYPH[o]} {OUTCOME_TEXT[o]}" for o in OUTCOMES)
 #: 中止條件格的欄(``AbortCell`` 的欄位, 表頭)
 ABORT_COLS = (("hard", "硬觸發"), ("soft", "軟證據"), ("needs_user", "需你判斷"), ("cannot", "判不了"), ("clear", OUTCOME_TEXT["no_flag"]))
 ABORT_TITLE = f"中止條件（{NOT_FLIGHT_ORDER}）"
@@ -59,8 +62,8 @@ def _level_tag(levels: Sequence[str]) -> str:
 
 
 def glyph_of(r: RuleResult) -> str:
-    """一條結果的形狀符號(中止類的旗標 ▲)。"""
-    return GLYPH_ABORT if r.outcome == "flagged" and r.kind == "abort" else GLYPH[r.outcome]
+    """一條結果的形狀符號。"""
+    return GLYPH[r.outcome]
 
 
 def outcome_text(r: RuleResult) -> str:
@@ -134,6 +137,7 @@ class AdvicePage(QWidget):
         self.content: QWidget | None = None
         self.banner: QLabel | None = None
         self.lbl_disclaimer: QLabel | None = None
+        self.lbl_legend: QLabel | None = None
         self.btn_cannot: QToolButton | None = None
         self.btn_amber: QToolButton | None = None
         root = QVBoxLayout(self)
@@ -155,7 +159,7 @@ class AdvicePage(QWidget):
     # ---------------- 佔位 ----------------
     def _drop_content(self) -> None:
         self.rows, self.nodes = {}, {}
-        self.banner = self.lbl_disclaimer = self.btn_cannot = self.btn_amber = None
+        self.banner = self.lbl_disclaimer = self.lbl_legend = self.btn_cannot = self.btn_amber = None
         if self.content is not None:
             old = self.scroll.takeWidget()
             if old is not None:
@@ -203,6 +207,9 @@ class AdvicePage(QWidget):
         if model.applicable:
             lay.addWidget(self._abort_grid(model, res))
             lay.addWidget(self._tree(model, res))
+            self.lbl_legend = _label(LEGEND, theme.MUTED, 8.5)
+            self.lbl_legend.setToolTip("中止條件格與分層樹的形狀符號（報告頁『判讀』一節同一套）；頁頂琥珀 chip 的 ▲ 是『注意』")
+            lay.addWidget(self.lbl_legend)
             extra = self._extras(model)
             if extra is not None:
                 lay.addWidget(extra)
@@ -248,7 +255,7 @@ class AdvicePage(QWidget):
             return box
         stop = any(r.outcome == "flagged" and r.kind == "abort" for r in model.results)
         if stop:
-            lab = _label(f"{GLYPH_ABORT} {model.headline}", theme.INK, 10.5, bold=True, wrap=True)
+            lab = _label(f"{GLYPH['flagged']} {model.headline}", theme.INK, 10.5, bold=True, wrap=True)
             lab.setStyleSheet(f"color:{theme.INK};background:{rgba(theme.S_WARN, 0.22)};border:1px solid {rgba(theme.S_WARN, 0.8)};"
                               f"border-radius:6px;padding:5px 10px;font-size:10.5pt;font-weight:600;")
         else:
@@ -393,15 +400,21 @@ class AdvicePage(QWidget):
             v.addLayout(ab)
         return box
 
-    # ---- 流程 / 資料品質的提示(判不了與未驗證條目另外收合) ----
+    # ---- 流程 / 資料品質的 chip(判不了與其他未驗證條目另外收合) ----
+    @staticmethod
+    def _extra_results(model: AdviceModel) -> list[RuleResult]:
+        """排成 chip 的流程 / 資料品質結果:不是判不了,且不是琥珀層級——琥珀層級的判讀起點例外(帶層級標記,不藏在收合的未驗證條目裡)。"""
+        return [r for r in model.results if r.node in ("flow", "data") and r.outcome != "cannot_judge" and (not r.amber or r.outcome == "flagged")]
+
     def _extras(self, model: AdviceModel) -> QWidget | None:
-        rs = [r for r in model.results if r.node in ("flow", "data") and r.outcome != "cannot_judge" and not r.amber]
+        rs = self._extra_results(model)
         if not rs:
             return None
         host = QWidget()
         flow = FlowLayout(host, 6)
         for r in rs:
-            flow.addWidget(chip(f"{glyph_of(r)} {r.title}", theme.S_WARN if r.outcome == "flagged" else None, rule_tip(r)))
+            tag = _level_tag(r.levels) if r.amber else ""
+            flow.addWidget(chip(f"{glyph_of(r)} {tag}{r.title}", theme.S_WARN if r.outcome == "flagged" else None, rule_tip(r)))
         return host
 
     # ---- 判不了(收合,只顯示條數)與〔待驗證〕〔工程〕【推論】條目(琥珀色,收合) ----
@@ -412,12 +425,14 @@ class AdvicePage(QWidget):
         v.setSpacing(2)
         cj = [r for r in model.results if r.outcome == "cannot_judge"]
         self.btn_cannot = self._section(v, f"{CANNOT_TEXT} {model.cannot_judge_count} 條", theme.INK_2,
-                                        [(f"{GLYPH['cannot_judge']} {r.title}（{REASON_TEXT.get(r.reason, r.reason)}）", rule_tip(r),
-                                          theme.S_WARN if r.amber else theme.MUTED) for r in cj])
-        amb = [r for r in model.results if r.amber]
+                                        [(f"{GLYPH['cannot_judge']} {_level_tag(r.levels) if r.amber else ''}{r.title}（{REASON_TEXT.get(r.reason, r.reason)}）",
+                                          rule_tip(r), theme.S_WARN if r.amber else theme.MUTED) for r in cj])
+        # 別處已經看得到的不重複:頁頂 chip(機型、韌體、免責、結論)、判不了清單、流程 / 資料品質 chip
+        shown = {r.rule_id for r in self._extra_results(model)}
+        amb = [r for r in model.results if r.amber and r.node != "top" and r.outcome != "cannot_judge" and r.rule_id not in shown]
         if amb:
             self.btn_amber = self._section(v, f"▲ {AMBER_TEXT} {len(amb)} 條", theme.S_WARN,
-                                           [(f"{_level_tag(r.levels)} {r.title}", rule_tip(r), theme.S_WARN) for r in amb])
+                                           [(f"{_level_tag(r.levels)}{r.title}", rule_tip(r), theme.S_WARN) for r in amb])
         return box
 
     @staticmethod
@@ -471,5 +486,5 @@ class AdvicePage(QWidget):
         return out
 
 
-__all__ = ["ABORT_COLS", "ABORT_TITLE", "AFTER_TITLE", "AdvicePage", "DISCLAIMER_SHORT", "GLYPH", "GLYPH_ABORT", "MSG_NO_LOG", "NOT_PROVIDED", "SUSPECT",
+__all__ = ["ABORT_COLS", "ABORT_TITLE", "AFTER_TITLE", "AdvicePage", "DISCLAIMER_SHORT", "GLYPH", "LEGEND", "MSG_NO_LOG", "NOT_PROVIDED", "SUSPECT",
            "TEXT_HOLD", "TEXT_NOT_ANALYZED", "TIP_MORE", "TREE_STEPS", "TREE_TITLE", "first_evidence", "glyph_of", "outcome_text", "rule_tip"]

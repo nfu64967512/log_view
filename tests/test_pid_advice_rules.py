@@ -240,13 +240,15 @@ def test_find_anchor_semantics():
         assert not F(md, *bad), bad
 
 
-FIRST_BATCH = ("ADV:vehicle-gate", "ADV:fw-unverified", "ADV:ABORT-limit", "ADV:ABORT-sag", "ADV:ABORT-osc", "ADV:yaw-gain-hold", "ADV:R2-excl",
+#: 第一批 20 條 + 判讀頁待決事項後加的 ``ADV:yaw-limit``(只看 Yaw 的空中受限,灰化 C 層 Yaw)
+FIRST_BATCH = ("ADV:vehicle-gate", "ADV:fw-unverified", "ADV:ABORT-limit", "ADV:ABORT-sag", "ADV:ABORT-osc", "ADV:yaw-limit", "ADV:yaw-gain-hold",
+               "ADV:R2-excl",
                "ADV:ABORT-sensor", "ADV:ABORT-power", "ADV:ABORT-transition", "ADV:A-hover-ref", "ADV:R3-kinematic", "ADV:R1-needs-step",
                "ADV:C-08-maneuver", "ADV:B-spectrum", "ADV:analyzer-heuristic", "ADV:R10", "ADV:not-analyzed", "ADV:headline", "ADV:disclaimer")
 
 
 def test_first_batch_matches_the_reviewed_plan():
-    """規劃 §4『第一批規則(已依審查修正)』:恰好這 20 條;旗標 → §4 中止條件的對應(待決 4 核准);R2 不由馬達輸出差觸發、只在 ABORT-osc 旗標成立時評估;
+    """規劃 §4『第一批規則(已依審查修正)』:恰好這 20 條,加上判讀頁待決事項後加的航向輸出受限(提示,和 Yaw 擺動旗標一樣灰化 C 層 Yaw);旗標 → §4 中止條件的對應(待決 4 核准);R2 不由馬達輸出差觸發、只在 ABORT-osc 旗標成立時評估;
     轉換用模式切換(判不了)與 Trn 變化(提示)兩層;R3 用逐窗的運動學謂詞;分析器啟發式只引分析器;門檻只掛在兩條參考值規則上;免責分開兩組影片。"""
     reg = PA.load_registry()
     R = {r["id"]: r for r in reg["rules"]}
@@ -255,8 +257,12 @@ def test_first_batch_matches_the_reviewed_plan():
     assert abort_map == {"ADV:ABORT-limit": "反覆輸出受限", "ADV:ABORT-sag": "不明壓降", "ADV:ABORT-osc": "明顯振盪", "ADV:ABORT-sensor": "顯著感測器／估測異常",
                          "ADV:ABORT-power": "動力或結構異常", "ADV:ABORT-transition": "轉換行為不符預期"}
     assert {R[k]["trigger"]["args"]["key"] for k in ("ADV:ABORT-limit", "ADV:ABORT-sag", "ADV:ABORT-osc")} == {"limit_air", "battery_sag", "yaw_oscillation"}
-    for rid in ("ADV:R2-excl", "ADV:yaw-gain-hold"):
-        assert R[rid]["when"] == {"any": [{"rule": "ADV:ABORT-osc", "outcomes": ["flagged"]}]} and R[rid]["after"] == ["ADV:ABORT-osc"], rid
+    assert R["ADV:R2-excl"]["when"] == {"any": [{"rule": "ADV:ABORT-osc", "outcomes": ["flagged"]}]} and R["ADV:R2-excl"]["after"] == ["ADV:ABORT-osc"]
+    assert R["ADV:yaw-gain-hold"]["when"] == {"any": [{"rule": "ADV:ABORT-osc", "outcomes": ["flagged"]}, {"rule": "ADV:yaw-limit", "outcomes": ["info"]}]}
+    assert R["ADV:yaw-gain-hold"]["after"] == ["ADV:ABORT-osc", "ADV:yaw-limit"]
+    assert R["ADV:yaw-limit"]["trigger"] == {"pred": "seg_in_flight", "args": {"kinds": ["pid_limit"], "pid_axes": ["yaw"], "on_hit": "info"}}
+    # 判讀頁的判不了清單寫『標題（原因）』:標題不准和任何原因字同字(曾經是『此工具尚無分析（此工具尚無分析）』)
+    assert not [rid for rid, r in R.items() if r["text"]["title"] in PA.REASON_TEXT.values()]
     assert "motor_spread" not in json.dumps(reg) and R["ADV:yaw-gain-hold"]["grey_nodes"] == ["C.yaw"]
     assert R["ADV:R2-excl"]["user_facts"] == ["無風", "無桿量"] and R["ADV:ABORT-osc"]["user_facts"]
     tiers = R["ADV:ABORT-transition"]["trigger"]["args"]["tiers"]

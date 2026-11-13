@@ -1192,12 +1192,12 @@ def test_tab_glyph_vocabulary_has_no_green_ok_and_never_says_normal(qapp):
     assert g.text() == "●" and g.toolTip() == "已分析" and theme.S_GOOD not in g.styleSheet()
     g.set_state(PT.STATUS_WARN, "原因")
     assert g.text() == "▲" and g.toolTip() == "注意" + chr(10) + "原因"
-    # 判讀頁的形狀符號:不用分頁標籤的結論符號 ✓(通過)/ ■(有問題)/ ✗(失敗),也不寫『正常』。注意 ● 與 — 在兩邊意思不同
-    # (分頁標籤:已分析 / 不適用;判讀頁內:判讀起點 / 提示)——這裡只釘住『沒有結論符號』,不宣稱兩套詞彙相同
+    # 判讀頁的形狀符號(▲ ○ ◇ ※ ？):不用分頁標籤的 ✓(通過)/ ■(有問題)/ ✗(失敗),也不用 ●(已分析)/ —(不適用),免得兩邊同一個符號兩種意思;
+    # 不寫『正常』。▲ 兩邊都是『要注意』(判讀頁裡是判讀起點)
     from ui.pid.pages import advice as adv_page
-    used = set(adv_page.GLYPH.values()) | {adv_page.GLYPH_ABORT}
-    assert not used & {style.STATE_GLYPH[k] for k in (style.STATUS_OK, style.STATUS_BAD, style.STATUS_FAIL)}, used
-    assert style.STATE_GLYPH[PT.STATUS_WARN] == adv_page.GLYPH_ABORT                 # ▲ 兩邊都是『要注意』
+    used = set(adv_page.GLYPH.values())
+    assert not used & {style.STATE_GLYPH[k] for k in (style.STATUS_OK, style.STATUS_BAD, style.STATUS_FAIL, style.STATUS_DONE, style.STATUS_NA)}, used
+    assert style.STATE_GLYPH[PT.STATUS_WARN] == adv_page.GLYPH["flagged"]
     assert not any("正常" in t for t in (*adv_page.GLYPH.values(), adv_page.ABORT_TITLE, adv_page.TREE_TITLE, *(n for _f, n in adv_page.ABORT_COLS)))
 
 

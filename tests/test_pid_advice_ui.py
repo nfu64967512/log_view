@@ -6,7 +6,9 @@
   判讀全文只在報告頁開頭的『判讀』一節;收合的判不了 / 未驗證條目不算;
 * **Hero**:中止格『明顯振盪（疑似）』在『需你判斷』(▲)、橫幅帶『不是飛行指令』、頁頂看得到免責 chip 與短免責句、C 層 Yaw 暫緩、E / F / G / H 尚無分析、
   H / G 在『Step 11 後』區塊、沒有 I 層;tooltip 不帶判讀全文;點有證據的列 → 沿用摘要卡的跳轉(切到 Yaw 頁、移播放頭);報告的『判讀』一節與
-  advice.json 記下規則表檔案與知識檔的 sha256;
+  advice.json 記下規則表檔案與知識檔的 sha256(知識檔在產生報告時重算);
+* **符號與收合清單**(判讀頁待決事項):形狀符號 == 報告的 ``OUTCOME_SYMBOL``(▲ ○ ◇ ※ ？,不用分頁標籤的 ● — ✗),分層樹下面一行圖例;
+  判不了清單的琥珀條目帶層級標記、標題不和原因重複;未驗證條目只收別處沒有顯示的;琥珀層級的資料品質旗標排成 chip,不藏在收合裡;
 * **灰化**:上游節點有旗標 → 下游節點寫『暫緩：先處理 X 層』;**分層樹的欄序**照 R14,而且與 ``core.pid_advice.NODES`` 的上游深度一致;
 * **機型**:多旋翼 → 整份不適用,寫明摘要卡的量測仍有效;固定翼 → 不適用佔位;
 * **面板**:摘要卡的每一種佔位(沒有 log、只有位置、模擬資料、J1 失敗、事件切段不適用 / 失敗、等事件切段、等追蹤、摘要卡重建失敗)判讀頁都換成
@@ -298,6 +300,38 @@ def test_vehicle_cases_on_the_page(make_page):
         assert theme.S_GOOD not in page_styles(pg) and not any(w in t for t in pg.texts() for w in VERDICT_WORDS)
 
 
+def test_glyphs_legend_and_collapsed_lists_do_not_repeat(make_page):
+    """判讀頁待決事項:形狀符號 == 報告的 ``OUTCOME_SYMBOL``(▲ 判讀起點不分中止類、※ 提示、？ 判不了;不用分頁標籤的 ●『已分析』、—『不適用』、✗『失敗』),
+    分層樹下面一行圖例;琥珀層級的資料品質旗標排成 chip(帶層級標記);未驗證條目不重複頁頂 chip、判不了清單與 chip 已有的;
+    沒有中止旗標而中止條件判不了時,結論寫出判不了的條件個數。"""
+    assert adv_page.GLYPH is pid_advice.OUTCOME_SYMBOL
+    assert adv_page.LEGEND == "格與樹：▲ 判讀起點　○ 未見旗標　◇ 參考值　※ 提示　？ 判不了"
+    m = pid_advice.evaluate(pid_advice.load_registry(), {}, None, SimpleNamespace(kind="quadplane", lift_layout="fixed_lift", frame_class=1))
+    assert m.headline == "未見中止旗標；六個中止條件判不了，首飛程序與目視結果需你確認"           # 沒有任何產物:六個條件都判不了
+
+    def with_heuristic(outcome: str):
+        rs = tuple(dataclasses.replace(r, outcome=outcome, reason="") if r.rule_id == "ADV:analyzer-heuristic" else r for r in m.results)
+        return dataclasses.replace(m, results=rs, cannot_judge_count=sum(r.outcome == "cannot_judge" for r in rs))
+
+    page = make_page(with_heuristic("flagged"))
+    texts = page.texts()
+    assert page.banner is not None and page.banner.text() == m.headline and adv_page.LEGEND in texts
+    assert "▲ 〔工程〕落地段內的事件不計" in texts                                               # 琥珀層級的判讀起點看得到(不藏在收合裡)
+    assert page.btn_amber is None                                                            # 其餘琥珀條目都已經在頁頂 chip / 判不了清單
+    cells = [w.text() for row in [*page.rows.values(), *page.nodes.values()] for w in row.findChildren(QLabel)]
+    assert not any(g in t for t in cells for g in ("●", "—", "✕", "✗")), cells
+    assert any("？" in t for t in cells)
+    page.btn_cannot.setChecked(True)
+    shown = [w.text() for w in visible_labels(page)]
+    amber_cj = [f"？ {adv_page._level_tag(r.levels)}{r.title}（{pid_advice.REASON_TEXT[r.reason]}）" for r in page.model.results if r.amber and r.outcome == "cannot_judge"]
+    assert amber_cj and all(t in shown for t in amber_cj)
+    page = make_page(with_heuristic("no_flag"))
+    assert "▲ 〔工程〕落地段內的事件不計" not in page.texts()
+    assert page.btn_amber is not None and page.btn_amber.text() == f"▶ ▲ {adv_page.AMBER_TEXT} 1 條"
+    page.btn_amber.setChecked(True)
+    assert "〔工程〕落地段內的事件不計" in [w.text() for w in visible_labels(page)]
+
+
 def test_upstream_flag_greys_downstream_nodes(make_page):
     """分層樹的灰化:上游節點有旗標 → 下游節點寫『暫緩：先處理 X 層』(灰色);規則灰化的軸寫『Yaw 暫緩』;節點沒有旗標時不寫暫緩。"""
     m = pid_advice.evaluate(pid_advice.load_registry(), {}, None, SimpleNamespace(kind="quadplane", lift_layout="fixed_lift", frame_class=1))
@@ -339,7 +373,7 @@ def test_tree_columns_follow_r14_and_the_core_node_depths(make_page):
 
 # ================================================================ 2. Hero:面板接線、圖形化、文字預算、跳轉、報告
 
-def test_real_hero_advice_page_report_and_jump(make_panel, hero_ld, tmp_path):
+def test_real_hero_advice_page_report_and_jump(make_panel, hero_ld, tmp_path, monkeypatch):
     """Hero:摘要卡建好之後同步建判讀(沒有新的背景工作);判讀頁只有圖形化元素且 ≤ 320 字;中止格『明顯振盪』在『需你判斷』;橫幅帶『不是飛行指令』;
     C 層 Yaw 暫緩;H / G 在『Step 11 後』;判不了預設收合只顯示條數;點『明顯振盪』那列 → Yaw 頁、播放頭移到旗標視窗;報告頁開頭是『判讀』一節(全文在那裡)。"""
     p = make_panel(inner="advice")
@@ -365,12 +399,18 @@ def test_real_hero_advice_page_report_and_jump(make_panel, hero_ld, tmp_path):
         assert not r.judgment or r.judgment not in joined
     assert_no_full_text_in_tooltips(page, m)                                               # tooltip 也沒有(待決 1)
     assert "▲ 免責" in texts and adv_page.DISCLAIMER_SHORT in texts                          # 待決 6:全域免責看得到
+    assert adv_page.LEGEND in texts and page.lbl_legend is not None                         # 形狀符號的圖例(待決事項)
     osc = next(c for c in m.aborts if c.condition == "明顯振盪")
     assert osc.needs_user == ("ADV:ABORT-osc",)
     row = page.rows["明顯振盪"]
     cells = [w.text() for w in row.findChildren(QLabel)]
     assert cells[0] == "明顯振盪" + adv_page.SUSPECT and cells[1 + [f for f, _n in adv_page.ABORT_COLS].index("needs_user")] == "▲"      # 待決 4:疑似
     assert all(w.text() == name for name, r in page.rows.items() if name != "明顯振盪" for w in r.findChildren(QLabel)[:1])
+    glyphs = set(pid_advice.OUTCOME_SYMBOL.values())                                       # 格與樹只用判讀的形狀符號(▲ ○ ◇ ※ ？)
+    cell_texts = [w.text() for r in page.rows.values() for w in r.findChildren(QLabel)[1:]]
+    node_glyphs = [w.text() for n in page.nodes.values() for w in n.findChildren(QLabel) if w.text() and set(w.text().split()) <= glyphs]
+    assert {g for t in cell_texts for g in t.split()} <= glyphs and {"▲", "○", "？", "※"} <= {g for t in cell_texts for g in t.split()}
+    assert {"◇", "○", "※", "？"} <= {g for t in node_glyphs for g in t.split()}
     assert "Yaw 暫緩" in [w.text() for w in page.nodes["C"].findChildren(QLabel)]
     assert all(adv_page.TEXT_NOT_ANALYZED in [w.text() for w in page.nodes[k].findChildren(QLabel)] for k in ("E", "F", "G", "H"))
     assert page.btn_cannot is not None and page.btn_cannot.text().endswith(f"{adv_page.CANNOT_TEXT} {m.cannot_judge_count} 條") and not page.btn_cannot.isChecked()
@@ -378,7 +418,15 @@ def test_real_hero_advice_page_report_and_jump(make_panel, hero_ld, tmp_path):
     assert nonspace(page.texts()) > n
     page.btn_cannot.setChecked(False)
     assert nonspace(page.texts()) == n
-    assert page.btn_amber is not None and page.btn_amber.text().startswith("▶ ▲") and not page.btn_amber.isChecked()
+    assert page.btn_amber is not None and page.btn_amber.text() == f"▶ ▲ {adv_page.AMBER_TEXT} 1 條" and not page.btn_amber.isChecked()
+    page.btn_cannot.setChecked(True)
+    page.btn_amber.setChecked(True)
+    shown = [w.text() for w in visible_labels(page)]
+    assert "？ 〔工程〕振動大小、估測品質與其餘各層（此工具尚無分析）" in shown and "〔工程〕落地段內的事件不計" in shown   # 機型、免責不再重複列進未驗證條目
+    cj = [r for r in m.results if r.outcome == "cannot_judge"]
+    assert all(r.title != pid_advice.REASON_TEXT[r.reason] for r in cj) and len([t for t in shown if t.startswith("？ ")]) == len(cj)   # 標題不和原因同字
+    page.btn_cannot.setChecked(False)
+    page.btn_amber.setChecked(False)
     # 點有證據的列 → 摘要卡同一條跳轉:Yaw 頁 + 播放頭
     ref = row.ref
     assert ref is not None and ref.product == "yaw" and ref.t0 is not None
@@ -386,7 +434,7 @@ def test_real_hero_advice_page_report_and_jump(make_panel, hero_ld, tmp_path):
     pump(80)
     assert p.tabs.currentWidget() is p.page_yaw and seeks and seeks[-1] == pytest.approx(ref.t0)
     # 報告頁 / 合併報告:開頭是『判讀』一節(to_markdown 全文),其後各分析的章節照舊;匯出各分析時另寫 advice.json / advice.md
-    kb = p._kb_sha256                                                                      # 版本標記:規則表檔案與知識檔的 sha256(執行期算)
+    kb = p._kb_sha256                                                                      # 版本標記:規則表檔案與知識檔的 sha256(產生報告時算)
     assert kb is not None and set(kb) == set(pid_advice.KB_FILES) and all(re.fullmatch(r"[0-9a-f]{64}", h) for h in kb.values())
     reg_sha = pid_advice.registry_file_sha256()
     md = pid_advice.to_markdown(m, registry_sha256=reg_sha, kb_sha256=kb)
@@ -395,6 +443,24 @@ def test_real_hero_advice_page_report_and_jump(make_panel, hero_ld, tmp_path):
     data = p.products(advice=True)["advice"][0]
     assert data["provenance"] == {"registry_sha256": reg_sha, "kb_sha256": dict(sorted(kb.items()))}
     assert {k: v for k, v in data.items() if k != "provenance"} == json.loads(json.dumps(dataclasses.asdict(m), ensure_ascii=False))
+    # 知識檔雜湊記『產生這份報告時』的檔:別的 session 中途改了知識庫,報告與 advice.json 跟著換(判讀模型本身不變)
+    fake = {f: "0" * 64 for f in pid_advice.KB_FILES}
+    real_digests = pid_advice.kb_digests
+    monkeypatch.setattr(pid_advice, "kb_digests", lambda *a, **k: dict(fake))
+    data2, md2 = p.products(advice=True)["advice"]
+    assert data2["provenance"]["kb_sha256"] == fake and p._kb_sha256 == fake and p.advice_model() is m
+    assert md2 == pid_advice.to_markdown(m, registry_sha256=reg_sha, kb_sha256=fake)
+    # 知識檔讀不到(別的程式鎖住):報告與匯出照常,保留上一份;重建判讀時不印知識檔雜湊,下一次產生報告再讀
+
+    def locked(*_a, **_k):
+        raise PermissionError("locked")
+
+    monkeypatch.setattr(pid_advice, "kb_digests", locked)
+    assert p.products(advice=True)["advice"] == (data2, md2) and md2 in p.report_text()
+    p._build_summary_now()
+    assert p.advice_model() is not None and "知識檔 sha256" not in p.products(advice=True)["advice"][1]
+    monkeypatch.setattr(pid_advice, "kb_digests", real_digests)
+    assert p.products(advice=True)["advice"][1] == md
     rep = p.report_text()
     assert p.products(advice=True)["advice"][1] == md and "advice" not in p.products()
     assert md in rep and rep.index(md) < rep.index(p.products()["inventory"][1])

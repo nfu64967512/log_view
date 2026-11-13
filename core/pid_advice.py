@@ -46,7 +46,7 @@ from .pid_summary import AXIS_NAME, INVENTORY_IDS, _overlaps, build_summary, in_
 from .pid_types import AXES, STATUS_BAD, STATUS_FAIL, STATUS_NA, STATUS_WARN, STATUSES, EvidenceRef, SummaryModel, TracedNumber
 
 __all__ = ["ABORT_CONDITIONS", "ADVICE_INVENTORY_IDS", "ANCHOR_KINDS", "AXIS_STATE_TEXT", "DEFAULT_RULES_PATH", "FLAG_NEEDS_USER", "FW_NOTE", "KB_DIR",
-           "KB_FILES", "KINDS", "LAYERS", "LEVELS", "NODES", "NOT_FLIGHT_ORDER", "OUTCOMES", "OUTCOME_TEXT", "PARAM_NAME_RE", "PREDICATES", "REASONS",
+           "KB_FILES", "KINDS", "LAYERS", "LEVELS", "NODES", "NOT_FLIGHT_ORDER", "OUTCOMES", "OUTCOME_SYMBOL", "OUTCOME_TEXT", "PARAM_NAME_RE", "PREDICATES", "REASONS",
            "REASON_TEXT", "SCHEMA_VERSION", "THRESHOLD_LABEL", "AbortCell", "AdviceModel", "LayerNode", "RuleResult", "VehicleGate", "evaluate", "find_anchor",
            "kb_digests", "load_registry", "registry_digest", "registry_file_sha256", "registry_problems", "text_problems", "to_markdown", "validate_registry"]
 
@@ -139,6 +139,8 @@ THRESHOLD_LABEL = "條件未確認，不是本專案判準"
 NOT_FLIGHT_ORDER = "不是飛行指令"
 _HEAD_STOP = "建議先停在目前調參階段（不是飛行指令）"
 _HEAD_NONE = "未見中止旗標；首飛程序與目視結果需你確認"
+_HEAD_NONE_CANNOT = "未見中止旗標；{n}個中止條件判不了，首飛程序與目視結果需你確認"      # 有中止條件判不了(動力或結構異常固定判不了)
+_COUNT_ZH = ("", "一", "兩", "三", "四", "五", "六")          # 條件個數寫國字:模型的文字不准有阿拉伯數字(``text_problems``),§4 只有六個條件
 _HEAD_PENDING = "中止條件仍在分析中"
 _HEAD_FAILED = "部分分析失敗，中止條件沒有判完"
 _GATE_TEXT = {
@@ -251,7 +253,7 @@ class LayerNode:
 @dataclass(frozen=True)
 class AdviceModel:
     """一次判讀的結果(純資料;``dataclasses.asdict`` 後可直接 ``json.dumps``)。``results`` 依拓撲順序;``skipped`` 是沒有評估的規則 ``(規則 id, 原因)``
-    (``condition`` = ``when`` 不成立或謂詞這次沒有話說,例如韌體已查證 / ``applies_to`` / 閘門模式);``numbers`` 是模型裡每個數字的出處;``headline`` 是頁頂結論(不含數字)。"""
+    (``condition`` = ``when`` 不成立或謂詞這次沒有話說,例如韌體已查證 / ``applies_to`` / 閘門模式);``numbers`` 是模型裡每個數字的出處;``headline`` 是頁頂結論(不含阿拉伯數字;判不了的中止條件個數寫國字)。"""
     gate: VehicleGate
     results: tuple[RuleResult, ...] = ()
     skipped: tuple[tuple[str, str], ...] = ()
@@ -444,6 +446,12 @@ def _check_args(where: str, pred: str, args: Any, out: list[str]) -> None:
                 out.append(f"{where}:tiers[{i}].on_hit 不合法:{t.get('on_hit')!r}")
         if _spec(args.get("on_miss", _NO_FLAG)) is None:
             out.append(f"{where}:on_miss 不合法:{args.get('on_miss')!r}")
+        if "pid_axes" in args:
+            pa = args["pid_axes"]
+            if not _is_str_list(pa) or not pa or not set(pa) <= set(AXES):
+                out.append(f"{where}:pid_axes 必須是 {AXES} 的非空子集")
+            if any(isinstance(t, Mapping) and t.get("kinds") != ["pid_limit"] for t in (tiers if isinstance(tiers, list) else [args])):
+                out.append(f"{where}:pid_axes 只能配 kinds 只有 pid_limit 的層(只有輸出受限區段帶 PID 訊息名稱)")
     elif pred == "inventory_missing":
         ids = args.get("ids")
         if not _is_str_list(ids) or not ids or not set(ids) <= set(_ALL_INV_IDS.values()):
@@ -796,9 +804,11 @@ class _Ctx:
     """一次 ``evaluate`` 的工作狀態(輸入的正規化、卡片的列、數字表)。"""
 
     def __init__(self, products: Mapping[str, Mapping[str, Any]], summary: SummaryModel, gate: VehicleGate,
-                 pending: Collection[str], failed: Mapping[str, str] | None, notes: Mapping[str, str] | None):
+                 pending: Collection[str], failed: Mapping[str, str] | None, notes: Mapping[str, str] | None,
+                 pid_msgs: Mapping[str, str] | None = None):
         self.products = products
         self.gate = gate
+        self.pid_msgs = dict(pid_msgs or {})         # 姿態軸 → PID 訊息名稱(與摘要卡同一個取法,``_pid_msgs``)
         self.failed = dict(failed or {})
         self.notes = dict(notes or {})
         # 已經有產物、失敗或不適用的分析不是『分析中』(同 build_summary)
@@ -942,10 +952,17 @@ def _p_check_status(ctx: _Ctx, rid: str, args: Mapping[str, Any]) -> _Hit:
 
 def _p_seg_in_flight(ctx: _Ctx, rid: str, args: Mapping[str, Any]) -> _Hit:
     """事件切段(與卡片的計數列同一組規則):候選 = kind 符合、不在落地尾段、範圍是『指定區間』時與它重疊的區段;要求空中的層:候選裡有 ``in_flight`` 『未知(…)』
-    → ``missing_data``(不當成 0),只數 ``in_flight == '是'``。依序試每一層,第一個有命中的層給 ``on_hit``;都沒有 → ``on_miss``(預設 ``no_flag``)。"""
+    → ``missing_data``(不當成 0),只數 ``in_flight == '是'``。依序試每一層,第一個有命中的層給 ``on_hit``;都沒有 → ``on_miss``(預設 ``no_flag``)。
+    ``pid_axes``(可選,只配 ``pid_limit``):只算這幾個姿態軸的 PID 訊息的受限區段(``detail.message``;卡片的空中 LIMIT 列是三軸合計);
+    不知道這個機型的 PID 訊息名稱 → ``not_analyzed``(分不出哪些區段屬於這幾軸);沒有命中而 PID 盤點缺訊息 → ``missing_data``(不說『未見』)。"""
     h = ctx.need(("inventory", "segments"))
     if h is not None:
         return h
+    msgs: set[str] | None = None
+    if args.get("pid_axes"):
+        msgs = {str(ctx.pid_msgs[a]) for a in args["pid_axes"] if ctx.pid_msgs.get(a)}
+        if not msgs:
+            return _cannot("not_analyzed")
     S = ctx.product("segments")
     assert S is not None
     segs = _list(S.get("segments"))
@@ -954,7 +971,7 @@ def _p_seg_in_flight(ctx: _Ctx, rid: str, args: Mapping[str, Any]) -> _Hit:
         kinds = set(t["kinds"])
         inf = t.get("in_flight", True)
         cand = [i for i, s in enumerate(segs) if isinstance(s, Mapping) and s.get("kind") in kinds and (not inf or not in_landing_tail(s, S))
-                and (ctx.span is None or _overlaps(s, ctx.span))]
+                and (ctx.span is None or _overlaps(s, ctx.span)) and (msgs is None or str((s.get("detail") or {}).get("message", "")) in msgs)]
         if inf:
             unk = [i for i in cand if str((segs[i].get("detail") or {}).get("in_flight", "")).startswith("未知")]
             if unk:
@@ -969,6 +986,10 @@ def _p_seg_in_flight(ctx: _Ctx, rid: str, args: Mapping[str, Any]) -> _Hit:
             ev = EvidenceRef("segments", path, t0, t1) if t0 is not None and t1 is not None and t1 >= t0 else EvidenceRef("segments", path)
             o, r = _spec(t.get("on_hit", _FLAGGED)) or (_FLAGGED, "")
             return _Hit(o, r, evidence=(ev,), numbers=(key,))
+    if msgs is not None:                          # 沒有命中:PID 盤點缺訊息時不能說『未見』(同卡片的空中 LIMIT 列)
+        short = ctx.inv_need(("pid",))
+        if short is not None:
+            return short
     o, r = _spec(args.get("on_miss", _NO_FLAG)) or (_NO_FLAG, "")
     return _Hit(o, r)
 
@@ -1128,7 +1149,7 @@ PREDICATES = {
 }
 _PRED_ARGS: dict[str, tuple[str, ...]] = {
     "check_status": ("key", "products", "flag", "absent", "axis_refs"),
-    "seg_in_flight": ("kinds", "in_flight", "on_hit", "tiers", "on_miss"),
+    "seg_in_flight": ("kinds", "in_flight", "on_hit", "tiers", "on_miss", "pid_axes"),
     "inventory_missing": ("ids", "present"),
     "path_reference": ("product", "values"),
     "steps_absent": ("axes",),
@@ -1162,6 +1183,20 @@ def _vehicle_facts(products: Mapping[str, Mapping[str, Any]], profile: Any, fail
             vd = files[0]["vehicle"]
     fc = vd.get("frame_class")
     return str(vd.get("kind") or ""), str(vd.get("lift_layout") or ""), fc if isinstance(fc, int) and not isinstance(fc, bool) else None
+
+
+def _pid_msgs(products: Mapping[str, Mapping[str, Any]], profile: Any) -> dict[str, str]:
+    """姿態軸 → PID 訊息名稱,與摘要卡(``core.pid_summary`` 的機型取法)同一個順序:``profile.pid_msgs``,再看 rate / segments / yaw / balance 的 ``vehicle.pid_msgs``。"""
+    if profile is not None:
+        got = getattr(profile, "pid_msgs", None) or {}
+    else:
+        got = {}
+        for k in ("rate", "segments", "yaw", "balance"):
+            d = products.get(k)
+            if isinstance(d, Mapping) and isinstance(d.get("vehicle"), Mapping):
+                got = d["vehicle"].get("pid_msgs") or {}
+                break
+    return {str(a): str(m) for a, m in dict(got).items() if m} if isinstance(got, Mapping) else {}
 
 
 def _gate(kind: str, layout: str, fclass: int | None) -> VehicleGate:
@@ -1274,7 +1309,7 @@ def evaluate(registry: Mapping[str, Any], products: Mapping[str, Mapping[str, An
         card = _card_span(summary)
         if card is None or not all(math.isclose(float(a), b, rel_tol=0.0, abs_tol=1e-6) for a, b in zip(scope, card)):
             raise ValueError(f"scope {tuple(scope)!r} 必須等於摘要卡的指定區間 {card!r}(範圍只有一個來源,卡片的列與判讀不能混用兩種範圍)")
-    ctx = _Ctx(products, summary, _gate(*_vehicle_facts(products, profile, dict(failed or {}))), pending, failed, notes)
+    ctx = _Ctx(products, summary, _gate(*_vehicle_facts(products, profile, dict(failed or {}))), pending, failed, notes, _pid_msgs(products, profile))
     rules: list[Mapping[str, Any]] = list(registry["rules"])
     order, _probs = _topo(rules)
     results: dict[str, RuleResult] = {}
@@ -1352,7 +1387,9 @@ def evaluate(registry: Mapping[str, Any], products: Mapping[str, Mapping[str, An
     elif any(r.reason == "stage_failed" for r in ab):
         headline = _HEAD_FAILED
     else:
-        headline = _HEAD_NONE
+        # 判不了 = 這個條件有判不了的規則,或沒有任何規則被評估(中止格那一列全空);只有參考值 / 提示的條件不算判不了
+        n_cannot = sum(1 for c in aborts if c.cannot or not (c.hard or c.needs_user or c.soft or c.clear))
+        headline = _HEAD_NONE_CANNOT.format(n=_COUNT_ZH[n_cannot]) if n_cannot else _HEAD_NONE
     return AdviceModel(
         gate=ctx.gate, results=res, skipped=tuple(skipped), numbers=nums, layers=tuple(layers), aborts=tuple(aborts), headline=headline,
         firmware_verified=ctx.fw_verified, applicable=applicable, cannot_judge_count=sum(1 for r in res if r.outcome == _CANNOT),
@@ -1361,7 +1398,9 @@ def evaluate(registry: Mapping[str, Any], products: Mapping[str, Mapping[str, An
 
 # ================================================================ Markdown(報告頁的『判讀』一節)
 
-_SYMBOL = {_FLAGGED: "●", _NO_FLAG: "○", _REFERENCE: "◇", _INFO: "—", _CANNOT: "✕"}
+#: 結果 → 形狀符號(判讀頁與報告的『判讀』一節共用;全是 Big5 字元,中文字型裡都有,不會印成方塊)。判讀起點不分中止類一律 ▲(== 分頁標籤的『注意』);
+#: 不用 ●(分頁標籤的『已分析』)、—(不適用)、✗(失敗);提示的 ※ 同追蹤頁與比較頁的『※運動學』
+OUTCOME_SYMBOL = {_FLAGGED: "▲", _NO_FLAG: "○", _REFERENCE: "◇", _INFO: "※", _CANNOT: "？"}
 #: ``RuleResult.axes`` 的狀態 → 顯示字
 AXIS_STATE_TEXT = {"steps": "有階躍", "no_steps": "沒有階躍", "present": "有操作段", "absent": "沒有操作段", "quadrature": "外環運動學（Yaw 頁）",
                    "lag": "外環運動學（追蹤頁）"}
@@ -1374,7 +1413,7 @@ def _outcome_text(r: RuleResult) -> str:
 
 
 def _result_md(r: RuleResult, N: Mapping[str, TracedNumber]) -> list[str]:
-    sym = "▲" if r.outcome == _FLAGGED and r.kind == "abort" else _SYMBOL[r.outcome]
+    sym = OUTCOME_SYMBOL[r.outcome]
     lv = "".join(f"【{x}】" if x == "推論" else f"〔{x}〕" for x in r.levels)
     out = [f"- {sym} **{r.title}**：{_outcome_text(r)} {lv}".rstrip()]
     if r.outcome != _NO_FLAG and r.judgment:          # 判不了且規則表沒有判不了時的字句:不印(只印原因、缺的訊息與先查)
@@ -1408,8 +1447,9 @@ def to_markdown(model: AdviceModel, *, registry_sha256: str = "", kb_sha256: Map
     """``AdviceModel`` → 報告頁『判讀』一節的 Markdown(長文字只放這裡,判讀頁本身只有圖形化元素):頁頂(機型、韌體、免責、結論)、中止條件格、
     依分層樹排序的判讀全文與出處、判不了的清單、版本。決定性;文字裡的數字只來自 ``model.numbers``、出處代號、Log 欄位、〔官方原文〕門檻、計數與雜湊。
 
-    版本一節固定有規則表內容雜湊;``registry_sha256``(規則表檔案位元組,``registry_file_sha256``)與 ``kb_sha256``(執行期算的知識檔雜湊,``kb_digests``)
-    由呼叫端傳入——這裡不讀檔(維持純函式),報告靠它們對得上判讀當時的規則表與知識庫原文(知識庫並行編輯時的轉述漂移)。"""
+    版本一節固定有規則表內容雜湊;``registry_sha256``(規則表檔案位元組,``registry_file_sha256``)與 ``kb_sha256``(產生報告時算的知識檔雜湊,``kb_digests``)
+    由呼叫端傳入——這裡不讀檔(維持純函式)。規則表檔案雜湊是判讀當時讀到的檔,知識檔雜湊是產生這份報告時的檔(知識庫並行編輯時用來核對轉述漂移;
+    判讀本身不解析知識檔)。"""
     N = {n.key: n for n in model.numbers}
     g = model.gate
     lines = ["## 判讀", ""]
@@ -1454,7 +1494,7 @@ def to_markdown(model: AdviceModel, *, registry_sha256: str = "", kb_sha256: Map
     if registry_sha256:
         lines.append(f"- 規則表檔案 sha256：`{registry_sha256}`")
     if kb_sha256:
-        lines.append("- 知識檔 sha256（執行期計算）：")
+        lines.append("- 知識檔 sha256（產生這份報告時計算）：")
         lines += [f"  - `{f}`：`{h}`" for f, h in sorted(kb_sha256.items())]
     lines.append("")
     return "\n".join(lines)

@@ -49,6 +49,10 @@ QP = SimpleNamespace(kind="quadplane", lift_layout="fixed_lift", frame_class=1, 
                      chip_text="QuadPlane quad X · ArduPlane 4.6.3", pid_msgs={"roll": "PIQR", "pitch": "PIQP", "yaw": "PIQY"}, mode_name=None)
 KB_REF = {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R1. P:D 不是唯一證據"}}
 LIMIT_LABEL = "VTOL PID 各項與 LIMIT 旗標（C）"
+HEAD_STOP = "建議先停在目前調參階段（不是飛行指令）"
+#: 沒有中止旗標時的結論:判不了的中止條件個數(含沒有規則被評估的條件)寫國字;合成規則表只有一兩條中止規則,其餘條件那一列是空的
+HEAD_NONE = {0: "未見中止旗標；首飛程序與目視結果需你確認", 1: "未見中止旗標；一個中止條件判不了，首飛程序與目視結果需你確認",
+             4: "未見中止旗標；四個中止條件判不了，首飛程序與目視結果需你確認", 5: "未見中止旗標；五個中止條件判不了，首飛程序與目視結果需你確認"}
 
 
 # ================================================================ 合成輸入
@@ -284,7 +288,7 @@ def test_seg_in_flight_paths():
     for s in (_segs(_seg("ekf_test_ratio_high", 10.0, 12.0, "否"), _seg("vibe_clip_increase", 20.0, 21.0, "部分")),
               _segs(_seg("ekf_test_ratio_high", 95.0, 97.0), tail=True), _segs()):
         m, r = run(s)
-        assert _oc(r) == ("no_flag", "") and m.numbers == () and m.headline == "未見中止旗標；首飛程序與目視結果需你確認"
+        assert _oc(r) == ("no_flag", "") and m.numbers == () and m.headline == HEAD_NONE[5]
     # 空中未知 → 缺資料(不當成 0),出處 = 那幾段的 detail.in_flight
     m, r = run(_segs(_seg("ekf_test_ratio_high", 10.0, 12.0, "未知（沒有 STAT.isFlying）")))
     assert _oc(r) == ("cannot_judge", "missing_data") and r.evidence == (PT.EvidenceRef("segments", "$.segments[1].detail.in_flight"),)
@@ -430,7 +434,7 @@ def test_firmware_unverified_paths():
     assert _oc(_res(m)) == ("info", "") and m.firmware_verified is False                     # 全域加註:提示,不是『判讀起點』
     assert _res(m).evidence == (PT.EvidenceRef("inventory", "$.files[0].firmware.verified"),)
     assert _res(m, "ADV:src").notes == (PA.FW_NOTE,) and _res(m, "ADV:off").notes == ()          # 只有引用 874611a 的判讀加註
-    assert "●" not in PA.to_markdown(m)
+    assert "▲" not in PA.to_markdown(m)                                                       # 提示,不是判讀起點的 ▲
     m = _eval(reg, {"inventory": _inv(verified=False), "rate": {"firmware_verified": True, "windows": []}})        # 與卡片同一個順序:rate 先
     assert "ADV:t" not in {r.rule_id for r in m.results} and ("ADV:t", "condition") in m.skipped   # 已查證:沒有要加註的,不出『未查證:未見旗標』
     assert m.firmware_verified is True and _res(m, "ADV:src").notes == ()
@@ -482,6 +486,82 @@ def test_vehicle_gate_cases():
     assert [r.rule_id for r in m.results] == ["ADV:t"] and dict(m.skipped) == {"ADV:z": "applies_to"}
 
 
+def test_seg_in_flight_pid_axes_counts_only_that_axis():
+    """``pid_axes``(判讀頁待決事項:只有 Yaw 受限也要灰化 C 層 Yaw):只算那幾軸的 PID 訊息的空中受限區段(卡片的空中 LIMIT 列是三軸合計);
+    落地尾段、空中未知照舊;沒有命中時 PID 盤點缺訊息 → 缺資料;不知道機型的 PID 訊息名稱 → 此工具尚無分析;``pid_axes`` 只配 ``pid_limit``。"""
+    reg = _reg(_rule("seg_in_flight", {"kinds": ["pid_limit"], "pid_axes": ["yaw"], "on_hit": "info"}))
+
+    def lim(msg: str, t0: float = 10.0, inf: str = "是") -> dict:
+        return {"kind": "pid_limit", "start_s": t0, "end_s": t0 + 2.0, "detail": {"in_flight": inf, "message": msg}}
+
+    seg = _segs(lim("PIQR", 5.0), lim("PIQY", 20.0), lim("PIQY", 40.0), lim("PIQA", 60.0))
+    m = _eval(reg, {"inventory": _inv(), "segments": seg})
+    r = _res(m)
+    assert _oc(r) == ("info", "") and r.evidence == (PT.EvidenceRef("segments", "$.segments[2,3]", 20.0, 22.0),)
+    assert [n.text for n in m.numbers] == ["2"] and m.numbers[0].key == "ADV:t|segments.pid_limit"
+    _assert_traced({"segments": seg}, m)
+    for s in (_segs(lim("PIQR"), lim("PIQP"), lim("PIQA")), _segs(lim("PIQY", 95.0), tail=True), _segs(lim("PIQY", inf="否")), _segs()):
+        assert _oc(_res(_eval(reg, {"inventory": _inv(), "segments": s}))) == ("no_flag", ""), s
+    r = _res(_eval(reg, {"inventory": _inv(), "segments": _segs(lim("PIQY", inf="未知（沒有 STAT.isFlying）"))}))
+    assert _oc(r) == ("cannot_judge", "missing_data") and r.evidence == (PT.EvidenceRef("segments", "$.segments[1].detail.in_flight"),)
+    r = _res(_eval(reg, {"inventory": _inv({LIMIT_LABEL: ["PIQY（沒有）"]}), "segments": _segs()}))
+    assert _oc(r) == ("cannot_judge", "missing_data") and r.missing == ("PIQY",)                # 沒有 PIQY 不能說『未見』
+    r = _res(_eval(reg, {"inventory": _inv({LIMIT_LABEL: ["PIQR（沒有）"]}), "segments": _segs(lim("PIQY"))}))
+    assert _oc(r) == ("info", "")                                                             # 找到的區段不因別軸缺訊息而消失
+    no_msgs = SimpleNamespace(**{**vars(QP), "pid_msgs": {}})
+    assert _oc(_res(_eval(reg, {"inventory": _inv(), "segments": seg}, profile=no_msgs))) == ("cannot_judge", "not_analyzed")
+    # 沒有 profile:與摘要卡同一個取法,從產物的 vehicle.pid_msgs 拿
+    seg_v = dict(seg, vehicle={"kind": "quadplane", "lift_layout": "fixed_lift", "frame_class": 1, "pid_msgs": dict(QP.pid_msgs)})
+    assert _oc(_res(_eval(reg, {"inventory": _inv(), "segments": seg_v}, profile=None))) == ("info", "")
+    for bad in ({"kinds": ["pid_limit", "voltage_sag"], "pid_axes": ["yaw"]}, {"kinds": ["pid_limit"], "pid_axes": ["alt"]},
+                {"kinds": ["pid_limit"], "pid_axes": []}, {"tiers": [{"kinds": ["pid_limit"]}, {"kinds": ["voltage_sag"]}], "pid_axes": ["yaw"]}):
+        with pytest.raises(ValueError, match="pid_axes"):
+            _eval(_reg(_rule("seg_in_flight", bad)), {})
+
+
+def test_yaw_limit_greys_yaw_gain_like_the_oscillation_flag():
+    """規則表的 ``ADV:yaw-gain-hold`` 接法(``when`` 任一成立):Yaw 擺動旗標或只看 Yaw 的空中受限 → 灰化 C 層 Yaw;只有 Roll / Pitch 受限不灰化;
+    航向受限是提示,不算判讀起點,也不擋下游各層。"""
+    rules = {r["id"]: r for r in PA.load_registry()["rules"]}
+    reg = _reg(*(copy.deepcopy(rules[i]) for i in ("ADV:ABORT-osc", "ADV:yaw-limit", "ADV:yaw-gain-hold")))
+    c_ok, nums_ok = _yaw_check("ok")
+
+    def run(*msgs: str) -> PA.AdviceModel:
+        segs = _segs(*({"kind": "pid_limit", "start_s": 10.0 + 5 * i, "end_s": 12.0 + 5 * i, "detail": {"in_flight": "是", "message": m}}
+                       for i, m in enumerate(msgs)))
+        return _eval(reg, {"inventory": _inv(), "segments": segs, "yaw": {}}, _sum([c_ok], nums_ok))
+
+    m = run("PIQY")
+    L = {n.node_id: n for n in m.layers}
+    assert _oc(_res(m, "ADV:yaw-limit")) == ("info", "") and _oc(_res(m, "ADV:yaw-gain-hold")) == ("info", "")
+    assert L["C"].greyed == (("C.yaw", "ADV:yaw-gain-hold"),) and all(n.blocked_by == () for n in m.layers)
+    assert not any(r.outcome == "flagged" for r in m.results)
+    m = run("PIQR", "PIQP")
+    assert _oc(_res(m, "ADV:yaw-limit")) == ("no_flag", "") and ("ADV:yaw-gain-hold", "condition") in m.skipped
+    assert {n.node_id: n for n in m.layers}["C"].greyed == ()
+
+
+def test_headline_counts_abort_conditions_that_cannot_be_judged():
+    """判讀頁待決事項:沒有中止旗標而有中止條件判不了時,結論寫出判不了的條件個數(國字;模型文字不准有阿拉伯數字)。判不了 = 那個條件有判不了的規則,
+    或沒有規則被評估;只有參考值 / 提示的條件不算判不了。"""
+    kinds = {"明顯振盪": "pid_limit", "動力或結構異常": "voltage_sag", "顯著感測器／估測異常": "ekf_test_ratio_high", "不明壓降": "vibe_clip_increase",
+             "反覆輸出受限": "pid_limit", "轉換行為不符預期": "voltage_sag"}
+
+    def abort_rule(i: int, cond: str, pred: str = "seg_in_flight", args: dict | None = None) -> dict:
+        return _rule(pred, args if args is not None else {"kinds": [kinds[cond]]}, id=f"ADV:a{i}", layer="ABORT", kind="abort", abort=cond,
+                     text={"title": cond, "judgment": f"{cond}（不是飛行指令）"})
+
+    P = {"inventory": _inv(), "segments": _segs()}
+    clear = [abort_rule(i, c) for i, c in enumerate(PA.ABORT_CONDITIONS)]
+    assert _eval(_reg(*clear), P).headline == HEAD_NONE[0]
+    one = clear[:1] + [abort_rule(1, PA.ABORT_CONDITIONS[1], "always", {"outcome": "cannot_judge:not_analyzed"})] + clear[2:]
+    assert _eval(_reg(*one), P).headline == HEAD_NONE[1]
+    info = clear[:-1] + [abort_rule(5, PA.ABORT_CONDITIONS[5], "always", {"outcome": "info"})]
+    assert _eval(_reg(*info), P).headline == HEAD_NONE[0]                                    # 只有提示的條件不算判不了
+    assert _eval(_reg(*clear[:2]), P).headline == HEAD_NONE[4]                               # 沒有規則被評估的四個條件
+    assert len(PA._COUNT_ZH) == len(PA.ABORT_CONDITIONS) + 1
+
+
 def test_flow_when_requires_greys_layers_and_headline():
     """``after`` 的拓撲順序(與規則表順序無關)、``when``(不成立 → 略過;依賴還在跑 / 失敗 → 同樣的判不了)、``requires``、灰化、分層樹、中止條件格、頁頂結論。"""
     osc = _rule("check_status", {"key": "yaw_oscillation", "products": ["yaw"]}, id="ADV:osc", layer="ABORT", kind="abort", abort="明顯振盪",
@@ -507,7 +587,7 @@ def test_flow_when_requires_greys_layers_and_headline():
     c, nums = _yaw_check("ok")
     m = _eval(reg, {"yaw": {}, "balance": {}}, _sum([c, cm], nums))
     assert "ADV:hold" not in {r.rule_id for r in m.results} and ("ADV:hold", "condition") in m.skipped
-    assert {n.node_id: n for n in m.layers}["C"].greyed == () and m.headline == "未見中止旗標；首飛程序與目視結果需你確認"
+    assert {n.node_id: n for n in m.layers}["C"].greyed == () and m.headline == HEAD_NONE[5]
     # osc 還在跑 / 失敗 → hold 同樣判不了(不默默消失);頁頂結論說還在分析 / 沒判完
     m = _eval(reg, {"balance": {}}, _sum([cm]), pending=("yaw",))
     assert _oc(_res(m, "ADV:hold")) == ("cannot_judge", "pending") and m.headline == "中止條件仍在分析中"
@@ -543,7 +623,7 @@ def test_scope_is_single_sourced_with_the_card():
         inside = 50.0 <= t0 <= 60.0
         got = (_oc(_res(m, "ADV:limit")), _oc(_res(m, "ADV:sensor")))
         assert got == ((want if inside else ("no_flag", "")),) * 2, (t0, got)                 # 兩種規則對同一段給同樣的答案
-        assert m.headline == ("建議先停在目前調參階段（不是飛行指令）" if inside else "未見中止旗標；首飛程序與目視結果需你確認")
+        assert m.headline == (HEAD_STOP if inside else HEAD_NONE[4])
         assert _eval_card(reg, P, scope=(50.0, 60.0)) == m                                    # 和卡片相同的 scope:只是核對
         whole = {"inventory": _inv(), "segments": segs}                                       # 卡片是整份:兩種規則都看整份
         mw = _eval_card(reg, whole)
@@ -620,10 +700,11 @@ def test_load_registry_is_cached_copied_and_hashed():
 
 # ================================================================ 5. 真實 Hero 與合成 log
 
-#: 規劃 §4 第一批的 Hero(2026-10-26 架次)預期結果(依規則表順序;``after`` 不改變這個順序)
+#: 規劃 §4 第一批的 Hero(2026-10-26 架次)預期結果(依規則表順序;``after`` 不改變這個順序);``ADV:yaw-limit`` 是判讀頁待決事項後加的(Hero 空中沒有 LIMIT)
 HERO_EXPECTED = (
     ("ADV:vehicle-gate", "info", ""), ("ADV:fw-unverified", "info", ""), ("ADV:ABORT-limit", "no_flag", ""),
-    ("ADV:ABORT-sag", "cannot_judge", "missing_data"), ("ADV:ABORT-osc", "flagged", ""), ("ADV:yaw-gain-hold", "info", ""),
+    ("ADV:ABORT-sag", "cannot_judge", "missing_data"), ("ADV:ABORT-osc", "flagged", ""), ("ADV:yaw-limit", "no_flag", ""),
+    ("ADV:yaw-gain-hold", "info", ""),
     ("ADV:R2-excl", "reference", ""), ("ADV:ABORT-sensor", "no_flag", ""), ("ADV:ABORT-power", "cannot_judge", "not_analyzed"),
     ("ADV:ABORT-transition", "info", ""), ("ADV:A-hover-ref", "reference", ""), ("ADV:R3-kinematic", "info", ""),
     ("ADV:R1-needs-step", "cannot_judge", "needs_test"), ("ADV:C-08-maneuver", "cannot_judge", "needs_user"),
@@ -635,13 +716,13 @@ HERO_EXPECTED = (
 def test_hero_first_batch_expected_outcome(hero):
     """規劃 §4『Hero 預期結果』:判讀起點只有 ABORT-osc(需你確認,連帶灰化 yaw 增益);韌體未查證是全域加註(提示);R2 排除項與懸停推力只當參考
     (並列〔官方原文〕,標『條件未確認』);R3 外環運動學 3/4 窗、轉換只有 Trn 變化 → 提示;R1、C-08、頻譜、壓降(缺 BAT)、動力 → 判不了;
-    感測器區段未見旗標、振動大小列在『此工具尚無分析』;空中 LIMIT 未見旗標,逐軸受限佔比三軸相同、只當參考(不依 yaw 排序)。"""
+    感測器區段未見旗標、振動大小列在『此工具尚無分析』;空中 LIMIT(含只看 Yaw 的航向輸出受限)未見旗標,逐軸受限佔比三軸相同、只當參考(不依 yaw 排序)。"""
     P = hero.products
     reg = PA.load_registry()
     m = PA.evaluate(reg, P, None, hero.profile, t_base=hero.t_base)
     assert (m.gate.mode, m.gate.kind, m.gate.lift_layout, m.gate.frame_class, m.applicable) == ("full", "quadplane", "fixed_lift", 1, True)
     assert tuple((r.rule_id, *_oc(r)) for r in m.results) == HERO_EXPECTED and m.skipped == ()
-    assert [r["id"] for r in reg["rules"]] == [e[0] for e in HERO_EXPECTED]                 # 第一批正好這 20 條
+    assert [r["id"] for r in reg["rules"]] == [e[0] for e in HERO_EXPECTED]                 # 第一批 20 條 + ADV:yaw-limit
     card = PS.build_summary(P, (), hero.profile, hero.t_base)
     rows = {c.key: c for c in card.checks}
     N = {n.key: n for n in m.numbers}
@@ -664,6 +745,8 @@ def test_hero_first_batch_expected_outcome(hero):
                                                                    for s in PS.resolve_path(P["segments"], trn.evidence[0].json_path))
     # 連帶:yaw 增益灰化、R2 排除項(不由馬達輸出差觸發,只在 ABORT-osc 旗標成立時)
     assert _res(m, "ADV:yaw-gain-hold").greys == ("C.yaw",)
+    ylim = _res(m, "ADV:yaw-limit")
+    assert ylim.numbers == () and ylim.node == "C" and PA.FW_NOTE in ylim.notes and ylim.amber is False
     r2 = _res(m, "ADV:R2-excl")
     assert (N["ADV:R2-excl|yaw_out_mean"].text, N["ADV:R2-excl|ccw_minus_cw"].text) == ("-0.0815", "-52.6")
     assert r2.threshold == ("無風、無桿量懸停時 `RATE.YOut` 長期大於 0.1", "TP#step-8-yaw-bias", PA.THRESHOLD_LABEL)
@@ -676,13 +759,14 @@ def test_hero_first_batch_expected_outcome(hero):
     assert _res(m, "ADV:C-08-maneuver").axes == (("roll", "present"), ("pitch", "present"), ("yaw", "present"))
     assert [N[f"ADV:C-08-maneuver|maneuver.{ax}"].text for ax in PT.AXES] == ["7", "14", "17"]
     assert _res(m, "ADV:B-spectrum").missing == ("ISBH", "ISBD")
-    assert "振動大小" in _res(m, "ADV:not-analyzed").judgment
+    assert "振動大小" in _res(m, "ADV:not-analyzed").judgment and _res(m, "ADV:not-analyzed").title == "振動大小、估測品質與其餘各層"
     assert _res(m, "ADV:analyzer-heuristic").kb_refs == () and _res(m, "ADV:analyzer-heuristic").analyzer_refs == ("windows.tail_note",)
     assert _res(m, "ADV:vehicle-gate").amber is True and _res(m, "ADV:disclaimer").amber is True        # 〔工程〕:琥珀標記
     # 分層樹、中止條件格、頁頂
     L = {n.node_id: n for n in m.layers}
     assert L["C"].greyed == (("C.yaw", "ADV:yaw-gain-hold"),) and all(n.blocked_by == () for n in m.layers)
     assert L["A"].rules == ("ADV:R2-excl", "ADV:A-hover-ref") and L["B"].rules == ("ADV:B-spectrum",)
+    assert L["C"].rules == ("ADV:yaw-limit", "ADV:yaw-gain-hold", "ADV:R3-kinematic", "ADV:R1-needs-step", "ADV:C-08-maneuver")
     assert [n.node_id for n in m.layers if n.not_analyzed] == ["E", "F", "H", "G"]
     assert {c.condition: (c.hard, c.needs_user, c.soft, c.cannot, c.clear) for c in m.aborts} == {
         "明顯振盪": ((), ("ADV:ABORT-osc",), (), (), ()), "動力或結構異常": ((), (), (), ("ADV:ABORT-power",), ()),

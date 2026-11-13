@@ -116,14 +116,39 @@
       "user_facts": ["目視或聽覺有振盪"]
     },
     {
+      "id": "ADV:yaw-limit",
+      "layer": "C",
+      "node": "C",
+      "kind": "diagnosis",
+      "level": ["874611a", "官方"],
+      "trigger": {"pred": "seg_in_flight", "args": {"kinds": ["pid_limit"], "pid_axes": ["yaw"], "on_hit": "info"}},
+      "kb_refs": [
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R15. Roll、Pitch、Yaw 分開對待（手冊 §7 第 4 條）"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "10b"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R6. 飽和判讀要知道混控與限制邏輯"}},
+        {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "table_first_cell", "text": "反覆輸出受限"}}
+      ],
+      "external_refs": [
+        {"code": "OV#yaw-tuning"},
+        {"code": "TP#step-8-yaw-bias"}
+      ],
+      "text": {
+        "title": "航向輸出受限",
+        "judgment": "空中有航向軸輸出受限的區段；航向軸由升力馬達的反扭矩差產生、混控時最先讓步，受限期間的航向誤差不是增益造成，要先排除航向偏差與權限，再談航向增益",
+        "check_first": "航向偏差、受限時段的推力裕度、馬達對正與機架抗扭",
+        "do_not": "受限的時段不要拿來評估航向增益，也不要靠加大航向增益解決"
+      },
+      "log_fields": ["PIQY.Flags", "RATE.YOut", "RATE.Y", "RATE.YDes"]
+    },
+    {
       "id": "ADV:yaw-gain-hold",
       "layer": "C",
       "node": "C",
       "kind": "process",
       "level": ["官方", "作者"],
       "trigger": {"pred": "always", "args": {"outcome": "info"}},
-      "after": ["ADV:ABORT-osc"],
-      "when": {"any": [{"rule": "ADV:ABORT-osc", "outcomes": ["flagged"]}]},
+      "after": ["ADV:ABORT-osc", "ADV:yaw-limit"],
+      "when": {"any": [{"rule": "ADV:ABORT-osc", "outcomes": ["flagged"]}, {"rule": "ADV:yaw-limit", "outcomes": ["info"]}]},
       "grey_nodes": ["C.yaw"],
       "kb_refs": [
         {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "R15. Roll、Pitch、Yaw 分開對待（手冊 §7 第 4 條）"}},
@@ -135,7 +160,7 @@
       ],
       "text": {
         "title": "航向增益判讀暫緩",
-        "judgment": "Yaw 旗標成立時，航向軸由升力馬達的反扭矩差產生、混控時最先讓步，要先排除航向偏差、權限與機構，再談航向增益",
+        "judgment": "Yaw 擺動旗標成立或航向輸出受限時，航向軸由升力馬達的反扭矩差產生、混控時最先讓步，要先排除航向偏差、權限與機構，再談航向增益",
         "check_first": "航向偏差、航向輸出是否受限、馬達對正與機架抗扭",
         "do_not": "航向增益判讀暫緩，先排除航向偏差、權限與機構"
       },
@@ -402,7 +427,7 @@
         {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "heading", "text": "H. 轉換"}}
       ],
       "text": {
-        "title": "此工具尚無分析",
+        "title": "振動大小、估測品質與其餘各層",
         "judgment": "振動大小、估測品質、高度軸的輸出受限、垂直、水平、固定翼、轉換各層，以及陀螺頻譜內容，這個工具都還沒有分析；這些層的判讀要另外看記錄",
         "check_first": "照知識庫各層列的記錄欄位另外看圖"
       },

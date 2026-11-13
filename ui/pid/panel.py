@@ -30,7 +30,7 @@
 判讀全文與出處是報告頁開頭的『判讀』一節(``to_markdown``)。判讀失敗只讓判讀頁顯示失敗佔位,摘要卡與 header 不受影響;摘要卡的每一種佔位
 (沒有 log、只有位置、模擬資料、J1 失敗、事件切段不適用或失敗、等事件切段、等追蹤)判讀頁都跟著換成同一個佔位並放掉舊的模型。
 判讀是 GUI 才有的產物(``advice``,同 ``param_vs_log``):``products(advice=True)``(報告與匯出)才含它;它的 JSON 與『判讀』一節的版本另記規則表檔案與
-知識檔的 sha256(``kb_digests``:每份 log 算一次,不在每次重建時讀檔)。沒有判讀時,合併報告與匯出確認的『尚未包含』寫出原因(同摘要卡的佔位)。
+知識檔的 sha256(``kb_digests``:產生報告與匯出時重算——別的 session 中途改了知識庫,記的是當下的檔;讀不到時保留上一份,不拖垮報告與匯出)。沒有判讀時,合併報告與匯出確認的『尚未包含』寫出原因(同摘要卡的佔位)。
 
 **參數頁**(Stage 10,``ui.pid.pages.params``):log 內的調參參數與飛行中變更(背景工作 ``advisor-logparams``,參數頁顯示時才跑)、載入的 .param
 (``advisor-paramfile``;機型還沒偵測完就排隊)與差異,以及引擎 A 的草案(``ProposalGate``:QuadPlane 預設隱藏數值,勾選『我了解這是未查證草案』才顯示;
@@ -244,7 +244,7 @@ class PidPanel(QWidget):
         self._advice_product: tuple[dict, str] | None = None   # GUI 才有的產物 advice:(JSON 往返過的 dict, 報告的『判讀』一節)
         self._advice_error = ""                                # 判讀失敗的訊息(只影響判讀頁,摘要卡與 header 不受影響)
         self._advice_missing = ""                              # 沒有判讀的原因(摘要卡佔位的原因;『尚未包含』用,空的 = 還沒建 → 未執行)
-        self._kb_sha256: dict[str, str] | None = None          # 知識檔的 sha256(版本標記;每換一份 log 重算一次)
+        self._kb_sha256: dict[str, str] | None = None          # 目前判讀產物裡記的知識檔 sha256(版本標記;products(advice=True) 時重算)
         self._tune_t_base = 0.0                                # 引擎 A 報告的顯示零點(set_report 給的)
         # ---- Stage 11:比較與匯出(基準與 export_root 換 log 之後仍在;其餘每換一份 log 重設)
         self._compare: CompareResult | None = None
@@ -585,7 +585,10 @@ class PidPanel(QWidget):
         ``advice=True``(報告頁、合併報告與各分析的匯出)另含 GUI 才有的 ``advice``(知識庫判讀:``AdviceModel`` 的 JSON 與報告的『判讀』一節);
         預設不含——它不是分析器的產物,沿用的呼叫端(摘要卡的輸入、『有沒有產物』)只看分析產物。"""
         out: dict[str, tuple[dict, str]] = {}
-        if advice and self._advice_product is not None:
+        if advice and self._advice is not None:
+            kb = self._kb_digests_now()                          # 知識檔雜湊記『產生這份報告時』的檔(只讀位元組,不解析)
+            if self._advice_product is None or (kb is not None and kb != self._kb_sha256):
+                self._advice_product = self._advice_bundle(self._advice, kb or {})
             out["advice"] = self._advice_product
         if self._inventory is not None:
             out["inventory"] = self._inventory
@@ -1370,12 +1373,7 @@ class PidPanel(QWidget):
         在**自己的** try/except 裡:規則表讀不到、驗證失敗或評估丟例外,只讓判讀頁顯示失敗佔位——摘要卡與 header 已經畫好,不受影響。"""
         try:
             adv = pid_advice.evaluate(pid_advice.load_registry(), products, model, profile, pending=pending, failed=failed, notes=notes)
-            if self._kb_sha256 is None:                          # 版本標記:每份 log 算一次(知識檔只讀位元組,不解析)
-                self._kb_sha256 = pid_advice.kb_digests()
-            reg_sha = pid_advice.registry_file_sha256()          # 與 load_registry 共用快取:不再讀檔
-            data = json.loads(json.dumps(dataclasses.asdict(adv), ensure_ascii=False))
-            data["provenance"] = {"registry_sha256": reg_sha, "kb_sha256": dict(sorted(self._kb_sha256.items()))}
-            product = (data, pid_advice.to_markdown(adv, registry_sha256=reg_sha, kb_sha256=self._kb_sha256))
+            product = self._advice_bundle(adv, self._kb_digests_now() or {})
             self.page_advice.set_model(adv)
         except Exception as e:  # noqa: BLE001 — 計時器槽內:判讀的失敗不能波及摘要卡
             traceback.print_exc()
@@ -1387,6 +1385,25 @@ class PidPanel(QWidget):
                 traceback.print_exc()
             return
         self._advice, self._advice_product, self._advice_error = adv, product, ""
+
+    @staticmethod
+    def _kb_digests_now() -> dict[str, str] | None:
+        """知識檔的 sha256;讀不到(別的程式鎖住檔案、存檔途中被換掉)→ None。版本標記讀失敗不能拖垮判讀、報告頁或任何匯出。"""
+        try:
+            return pid_advice.kb_digests()
+        except OSError:
+            traceback.print_exc()
+            return None
+
+    def _advice_bundle(self, adv: pid_advice.AdviceModel, kb: dict[str, str]) -> tuple[dict, str]:
+        """判讀產物 ``(JSON 往返過的 dict, 報告的『判讀』一節)``,版本記規則表檔案 sha256(與 ``load_registry`` 共用快取,不再讀檔)與給定的知識檔 sha256
+        (空的 = 這次讀不到,報告不印知識檔雜湊;下一次產生報告時再讀)。兩樣都建好才記下 ``_kb_sha256``,不會和產物對不上。"""
+        reg_sha = pid_advice.registry_file_sha256()
+        data = json.loads(json.dumps(dataclasses.asdict(adv), ensure_ascii=False))
+        data["provenance"] = {"registry_sha256": reg_sha, "kb_sha256": dict(sorted(kb.items()))}
+        product = (data, pid_advice.to_markdown(adv, registry_sha256=reg_sha, kb_sha256=kb))
+        self._kb_sha256 = dict(kb)
+        return product
 
     def _on_card_evidence(self, ref) -> None:
         """點摘要卡的檢查列:切到那個分析的頁;有時間範圍就讓證據頁跟著那個視窗並把播放頭移過去(``seekRequested``;不發 ``windowRequested``——那會重跑引擎 A)。"""
