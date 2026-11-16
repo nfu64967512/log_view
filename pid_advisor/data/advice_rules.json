@@ -438,7 +438,7 @@
       "layer": "FLOW",
       "node": "top",
       "kind": "process",
-      "level": ["官方"],
+      "level": ["官方", "工程"],
       "trigger": {"pred": "always", "args": {"outcome": "info"}},
       "kb_refs": [
         {"file": "quadplane_tuning_rules.md", "anchor": {"kind": "list_substring", "text": "任一中止條件成立，就停在目前階段、排查完再往下"}},

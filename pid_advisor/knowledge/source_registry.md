@@ -310,7 +310,7 @@ V7 不算進上面的「合計」（那是 V1–V6 兩輪核對的範圍）；�
 | V4-12 | [04:31](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=271s) | 未涵蓋 | 是 | 在 AltHold／Loiter 急推急收油門、上下幾公尺來激發垂直加速度；官方沒有這個激發動作，只要求在 QHOVER 懸停讓懸停值收斂。 |
 | V4-13 | [05:06](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=306s) | 未涵蓋 | — | 每趟只要短短幾十秒的資料（作者經驗），用「飛 → 看 log → 改 → 再飛」的短循環；官方沒談單趟長度，但懸停學習與 notch 資料各有較長的最低時間要求。 |
 | V4-14 | [05:22](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=322s) | 未涵蓋 | — | Mission Planner 下載 DataFlash log 的操作流程；官方調參頁沒寫。 |
-| V4-16 | [05:59](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=359s) | 部分 | 是 | 8 吋機用預設值時垂直加速度振盪，作者歸因於預設沒有 D；官方把 QHOVER 的振盪歸因於懸停油門低，兩種解釋針對不同機型。 |
+| V4-16 | [05:59](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=359s) | 部分 | 是 | 8 吋機用預設值時垂直加速度振盪，作者歸因於預設沒有 D；官方（Step 4、Step 7）把 QHOVER 的問題與懸停油門非常低連在一起，兩種解釋針對不同機型。 |
 | V4-18 | [06:28](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=388s) | 衝突 | 是 | 作者用降 P、加少量 D 壓住垂直加速度振盪；官方要求 P:I 維持 1:2〔官方原文〕、不要調高；官方流程（Step 7）只設 P、I、沒有調 D（OV 的「不要調高」是否涵蓋 D 待驗證），兩者不可混用。 |
 | V4-19 | [06:45](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=405s) | 未涵蓋 | — | actual 峰值到得了 target、沒有振盪，P:D 就算對；官方沒有垂直加速度迴路的 P:D 判讀準則。 |
 | V4-20 | [07:11](https://www.youtube.com/watch?v=PTUjHXT0M4Q&t=431s) | 未涵蓋 | 是 | 作者認為他那份 log 的 P:D 比例是典型 8 吋機的好起點；官方流程沒有給加速度迴路的 P:D 比例，也沒有調 D，這個比例不可移植。 |
