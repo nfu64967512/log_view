@@ -7,7 +7,7 @@
 * **事件甘特圖**:單擊發出**絕對 log 秒**(Hero 相對 211.2 s ↔ 絕對 273.4 s;log 124 的 ``t_base`` 8.159 s)、雙擊區塊發出 ``windowRequested(t0, t1)``、
   模式名稱取自機型 profile 的表(Copter 絕不出現 Plane 的名稱)、解鎖車道取自 ``LogData.segments``、空車道隱藏、地面異常畫空心;
 * **盤點頁**:12 個能力磚(穩定 id)、速率圖的需求線與引擎 A 的門檻一致;
-* **主視窗整合**:14 個分頁、``tabText(1) == 'PID 調參'``、``p_tune`` 是別名;QuadPlane 出現草案橫幅且 ``.param`` 匯出停用(Hero 永遠不匯出);多旋翼模擬的 ``p_high`` 照舊產生
+* **主視窗整合**:15 個分頁(含光流校準)、``tabText(1) == 'PID 調參'``、``p_tune`` 是別名;QuadPlane 出現草案橫幅且 ``.param`` 匯出停用(Hero 永遠不匯出);多旋翼模擬的 ``p_high`` 照舊產生
   ``ATC_RAT_RLL_P`` 下調建議且 ``.param`` 可匯出;
 * **真實 log(缺檔就略過)**:Hero、log 124(兩次飛行)、地面 log 117(從未解鎖:誠實的不適用頁,不能崩潰)、log 124 上 J1 期間 GUI 執行緒的最長停頓(記錄數字)。
 
@@ -1139,7 +1139,7 @@ def main_window(qapp):
 
 def test_main_window_tab_layout_and_alias(main_window):
     w = main_window
-    assert w.tabs.count() == 14 and w.tabs.tabText(1) == "PID 調參" and w.tabs.tabText(0) == "3D 地圖"
+    assert w.tabs.count() == 15 and w.tabs.tabText(1) == "PID 調參" and w.tabs.tabText(0) == "3D 地圖"
     assert w.p_tune is w.p_pid and isinstance(w.p_pid, PidPanel) and w.tabs.widget(1) is w.p_pid
 
 

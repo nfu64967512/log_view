@@ -169,12 +169,22 @@ def _reader_references(tree: ast.AST) -> set[str]:
     return hits
 
 
+#: 不是 .bin 解析器、卻需要 pymavlink 的檔案:MAVLink 線上協定的編解碼(從飛控下載 log 與它的模擬飛控端)。每個檔案只准這一行(完全比對);
+#: 同一檔案裡出現 DFReader / mavlink_connection 或其他 pymavlink 匯入照樣算違規,登記了卻已不存在也算失敗(過期項目會悄悄放寬)
+_PROTOCOL_CODEC = {"core/mavlog.py": {"from pymavlink.dialects.v20 import ardupilotmega"},
+                   "core/sim_mavlog.py": {"from pymavlink.dialects.v20 import ardupilotmega"}}
+
+
 def test_single_bin_reader():
     """整個專案只有**一個** .bin 解析器:非測試的 .py 中只有 core/dflog.py 可以引用 DFReader / DFReader_binary / mavlink_connection(含 import pymavlink.DFReader);
     pid_advisor 不得自己解碼位元組(沒有 mmap / frombuffer / memmap / as_strided / pymavlink;struct 只有 f32.py 的 float32 取整用)。
-    tests/ 全部豁免:tests/legacy/pid_dflog_v0.py 是凍結的舊讀取器(只給對拍),test_dflog 等拿 pymavlink 當對照。"""
-    offenders = {rel: sorted(hits) for p in _project_sources() if (rel := p.relative_to(ROOT).as_posix()) != "core/dflog.py" and (hits := _reader_references(_tree(p)))}
+    tests/ 全部豁免:tests/legacy/pid_dflog_v0.py 是凍結的舊讀取器(只給對拍),test_dflog 等拿 pymavlink 當對照。
+    ``_PROTOCOL_CODEC`` 的檔案(從飛控下載 log)只准匯入 MAVLink 協定的 dialect,不是 .bin 解析器。"""
+    refs = {rel: hits for p in _project_sources() if (rel := p.relative_to(ROOT).as_posix()) != "core/dflog.py" and (hits := _reader_references(_tree(p)))}
+    offenders = {rel: sorted(hits - _PROTOCOL_CODEC.get(rel, set())) for rel, hits in refs.items() if hits - _PROTOCOL_CODEC.get(rel, set())}
     assert not offenders, offenders
+    stale = {rel: sorted(allowed - refs.get(rel, set())) for rel, allowed in _PROTOCOL_CODEC.items() if allowed - refs.get(rel, set())}
+    assert not stale, stale
     assert _reader_references(_tree(ROOT / "core" / "dflog.py")), "core/dflog.py 應是唯一的 .bin 解析器(引用 DFReader)"
     decode_names = {"mmap", "frombuffer", "memmap", "as_strided", "pymavlink", "mavutil"}
     for p in (ROOT / "pid_advisor").rglob("*.py"):

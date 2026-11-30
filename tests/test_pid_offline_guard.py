@@ -279,8 +279,9 @@ def test_import_closure_scan_matches_the_registered_sites():
 
 
 def test_repo_wide_scan_matches_the_registered_sites():
-    """全倉(``core/``、``ui/``、``cli.py``、``main.py``、``pid_advisor/``)用同一份規則:除了登記的處所一個都沒有——『離線』是整個倉庫的性質,
-    以後 core 新增的程式碼不會悄悄溜過去。``_legacy_*``(含 mavutil)已搬出 core/logio.py,所以 ``core/logio.py`` 沒有命中。"""
+    """全倉(``core/``、``ui/``、``cli.py``、``main.py``、``pid_advisor/``)用同一份規則:除了登記的處所一個都沒有——『離線』是整個倉庫的性質
+    (唯一的例外是登記過的「從飛控下載 log」,見下一個測試),以後 core 新增的程式碼不會悄悄溜過去。``_legacy_*``(含 mavutil)已搬出 core/logio.py,
+    所以 ``core/logio.py`` 沒有命中。"""
     found = ps.repo_sites()
     unregistered, stale = ps.compare(found, ps.REPO_SITES)
     assert unregistered == {}, unregistered
@@ -294,6 +295,18 @@ def test_crash_plugin_loader_importlib_is_unreachable_from_the_pid_path():
     closure = ps.import_closure(ps.PID_ENTRIES + ps.GUI_ENTRIES)
     assert not [m for m in closure if m.startswith("core.crash")]
     assert ("core/crash/engine.py", "") in ps.REPO_SITES and ("core/crash/engine.py", "") not in ps.PID_SITES
+
+
+#: 「從飛控下載 log」的登記處所(全倉清單才有;它的用途就是開 COM 口 / TCP)
+MAVLOG_SITES = {("core/mavlog.py", ""), ("core/mavlog.py", "SerialLink.__init__"), ("core/mavlog.py", "list_ports"), ("cli.py", "main")}
+
+
+def test_mavlog_download_sites_are_unreachable_from_the_pid_path():
+    """``core/mavlog.py`` 的 serial / socket 與 ``cli.py`` 的 ``__import__`` 只登記在全倉清單;證明下載 log 的模組(含模擬飛控端與對話框)都不在任何 PID 進入點的閉包內。"""
+    closure = ps.import_closure(ps.PID_ENTRIES + ps.GUI_ENTRIES)
+    assert not [m for m in closure if m in ("core.mavlog", "core.sim_mavlog", "core.flowcal", "ui.mavlog", "ui.flowcal", "cli", "main")], sorted(closure)
+    assert MAVLOG_SITES <= set(ps.REPO_SITES) and not MAVLOG_SITES & set(ps.PID_SITES)
+    assert {k for k in ps.REPO_SITES if k[0] in ("core/mavlog.py", "cli.py")} == MAVLOG_SITES
 
 
 def _tree(root: Path, files: dict[str, str]) -> Path:

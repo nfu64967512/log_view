@@ -9,7 +9,8 @@
 2. **函式限定的禁用入口**:套用既有的禁用模組 / 名稱規則(serial、socket、subprocess、ctypes、urllib、http、importlib、multiprocessing、asyncio …;
    ``mavutil``、``mavlink_connection``),但命中位置帶著「類別.方法」的限定名稱;**只有登記在 ``PID_SITES`` / ``REPO_SITES`` 的處所**
    才允許出現,新增一處就失敗;**登記了卻已不存在的項目也算失敗**(過期項目會悄悄放寬守衛)。
-3. 全倉掃描(``core/``、``ui/``、``cli.py``、``main.py``、``pid_advisor/``)用同一份規則與清單,另登記不在閉包內的 ``core/crash/engine.py`` 的 ``importlib``(外掛載入)。
+3. 全倉掃描(``core/``、``ui/``、``cli.py``、``main.py``、``pid_advisor/``)用同一份規則與清單,另登記不在閉包內的 ``core/crash/engine.py`` 的 ``importlib``(外掛載入)
+   與「從飛控下載 log」(``core/mavlog.py`` 的 serial / socket、``cli.py`` 取預設值的 ``__import__``;它的用途就是連線,不是 PID 路徑)。
 
 限制(誠實說明):只看專案內的 Python 原始碼;第三方套件(numpy / scipy / pymavlink)與 Qt WebEngine(3D 地圖載入 CesiumJS 需要網路)不在掃描範圍,
 所以這是輔助;真正的守門是執行期的 ``tests/pid_guard.py``(換掉入口)與 ``tests/pid_audit.py``(``sys.addaudithook``)。
@@ -61,11 +62,18 @@ PID_SITES: dict[tuple[str, str], frozenset[str]] = {
     # 且先 is_dataflash_bin 預檢),所以不可達(tests/test_pid_shared_reader_safety.py 以 hardware_blocked 證明)。
     ("core/dflog.py", "LogIndex.open"): frozenset({"mavutil", "mavlink_connection"}),
 }
-#: 全倉掃描的登記:PID 閉包的那幾處 + 不在閉包內的外掛載入。
+#: 全倉掃描的登記:PID 閉包的那幾處 + 不在閉包內的外掛載入 + 從飛控下載 log。
 REPO_SITES: dict[tuple[str, str], frozenset[str]] = {
     **PID_SITES,
     # 失事分析的偵測器外掛載入(importlib.import_module(f"core.crash.{m}"));不在 PID 閉包內(test_pid_offline_guard 證明不可達)
     ("core/crash/engine.py", ""): frozenset({"importlib"}),
+    # 從飛控下載 log(``ui/mavlog.py`` 對話框與 ``--cli mavlog``):這個功能的用途就是開 COM 口 / TCP,與離線的 PID 顧問無關(docs/pid_advisor.md §2.1 管的是顧問)。
+    # 不在 PID 閉包內(test_pid_offline_guard 證明不可達);只登記在全倉清單,PID_SITES 不變
+    ("core/mavlog.py", ""): frozenset({"socket"}),                       # 模組層 import socket:TcpLink(tcp: = SITL)
+    ("core/mavlog.py", "SerialLink.__init__"): frozenset({"serial"}),    # serial.Serial(port):開 COM 口
+    ("core/mavlog.py", "list_ports"): frozenset({"serial"}),             # serial.tools.list_ports:只列舉 COM 口,不開埠
+    # 命令列建 argparse 時以 __import__ 取 core.flowcal.REF_CHOICES / core.mavlog.DEFAULT_BAUD 當預設值(只讀常數,不連線)
+    ("cli.py", "main"): frozenset({"__import__"}),
 }
 
 
