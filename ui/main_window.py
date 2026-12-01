@@ -84,7 +84,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("VIO / GPS ATE Studio — 飛行 log 檢視與絕對軌跡誤差分析")
+        self.setWindowTitle("AESIL Log Viewer — 飛行 log 檢視與絕對軌跡誤差分析")
         self.resize(1560, 1000)
         self.logdata = None
         self.result = None
@@ -1404,7 +1404,7 @@ class MainWindow(QMainWindow):
         ev.accept()
 
 
-HELP_TEXT = """VIO / GPS ATE Studio — 操作方式仿 plot.ardupilot.org(UAV Log Viewer)
+HELP_TEXT = """AESIL Log Viewer — 操作方式仿 plot.ardupilot.org(UAV Log Viewer)
 
 版面
 • 左側分頁:ATE 分析(兩條軌跡比較)/ 欄位(任意 log 欄位繪圖)/ 參數 / 訊息。
@@ -1465,6 +1465,8 @@ def run():
     import sys
     app = QApplication(sys.argv)
     app.setStyleSheet(theme.QSS)
+    from .rename_migration import migrate_default
+    migrate_default()
     w = MainWindow()
     w.show()
     if len(sys.argv) > 1 and os.path.isfile(sys.argv[1]):

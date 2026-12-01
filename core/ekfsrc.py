@@ -288,7 +288,7 @@ def judge(info: EkfSourceInfo, sg: Segment) -> str:
 
 def format_report(logdata: LogData, info: EkfSourceInfo, res: LeakResult | None) -> str:
     tb = logdata.t_base
-    L = ["EKF 來源檢查 — vio_ate_studio", f"資料來源:{logdata.path or '(模擬)'}", "",
+    L = ["EKF 來源檢查 — aesil_log_viewer", f"資料來源:{logdata.path or '(模擬)'}", "",
          "來源組設定(EK3_SRCn_*):"]
     head = f"  {'':<10}" + "".join(f"{'來源組 ' + str(n):<22}" for n in (1, 2, 3))
     L.append(head)

@@ -1,4 +1,4 @@
-# vio_ate_studio PID 調參建議 — 僅供參考:一次只改一項、小幅修改、在安全環境試飛
+# aesil_log_viewer PID 調參建議 — 僅供參考:一次只改一項、小幅修改、在安全環境試飛
 INS_HNTCH_ENABLE,1
 INS_HNTCH_MODE,1
 INS_HNTCH_REF,0.155

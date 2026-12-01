@@ -1,4 +1,4 @@
-"""VIO / GPS ATE Studio 進入點。
+"""AESIL Log Viewer 進入點。
 
   python main.py                     # 開 GUI
   python main.py <log.bin>           # 開 GUI 並直接載入該 log

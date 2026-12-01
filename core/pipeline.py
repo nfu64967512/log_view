@@ -145,7 +145,7 @@ def format_report(res: AteResult, logdata: LogData) -> str:
     s = res.stats
     tb = logdata.t_base
     lines = [
-        "VIO / GPS ATE 分析報告 — vio_ate_studio",
+        "VIO / GPS ATE 分析報告 — aesil_log_viewer",
         f"產生時間:{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
         f"資料來源:{logdata.path}",
         *_clock_lines(logdata),
@@ -228,7 +228,7 @@ def _fmt_origin(res: AteResult) -> str:
 def save_csv(res: AteResult, logdata: LogData, path: str) -> None:
     tb = logdata.t_base
     header = (
-        f"# vio_ate_studio ATE 匯出|參考={res.ref_name} 估測={res.est_name} "
+        f"# aesil_log_viewer ATE 匯出|參考={res.ref_name} 估測={res.est_name} "
         f"對齊={res.align_info['method']} 偏移={res.cfg['offset_s'] * 1000:.0f}ms "
         f"移動距離 {res.ref_name}={res.path_len_ref:.2f}m {res.est_name}={res.path_len_est:.2f}m\n"
         f"# ENU 原點:{_fmt_origin(res)}\n"

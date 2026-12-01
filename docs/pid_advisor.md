@@ -48,7 +48,7 @@ ArduPlane QuadPlane、一般 4+1 VTOL（四顆固定升力馬達、一顆前推�
 
 ## 2. 硬性規則
 
-vio_ate_studio 目前**沒有** `CLAUDE.md`；這個專案適用的規則就是本節 §2.1–§2.5 與交接文件 `docs/HANDOFF_pid_advisor_zh.md` §6（來源專案 vtol-hil-studio 的 `CLAUDE#1–#15` 只是出處，本檔其他地方出現的 `CLAUDE#n` 同理）。來源專案對 HIL 板的規則——開任何埠要當次取得明確同意且不沿用先前同意、寫參數前全表備份並逐項讀回、重開機／刷機／MAVFTP／`LOG_ERASE` 要先問、永不刪除 SD 卡日誌——本模組用不到（它不連線）；**若使用者日後要求顧問連線飛控或寫參數，先停下來徵求明確批准，並比照這些規則。**
+aesil_log_viewer 目前**沒有** `CLAUDE.md`；這個專案適用的規則就是本節 §2.1–§2.5 與交接文件 `docs/HANDOFF_pid_advisor_zh.md` §6（來源專案 vtol-hil-studio 的 `CLAUDE#1–#15` 只是出處，本檔其他地方出現的 `CLAUDE#n` 同理）。來源專案對 HIL 板的規則——開任何埠要當次取得明確同意且不沿用先前同意、寫參數前全表備份並逐項讀回、重開機／刷機／MAVFTP／`LOG_ERASE` 要先問、永不刪除 SD 卡日誌——本模組用不到（它不連線）；**若使用者日後要求顧問連線飛控或寫參數，先停下來徵求明確批准，並比照這些規則。**
 
 ### 2.1 未經使用者在對話中明確批准，不得
 
@@ -93,11 +93,11 @@ GUI「判讀」頁的中止條件格列出這六個條件，其中四個由分�
 
 ## 3. 目錄對照
 
-使用者規格建議的路徑放在本專案時做了歸併（來源專案 repo 根目錄已有用途不同的 `tools/`、`tests/`；vio_ate_studio 有 `core/`、`ui/`、`cli.py`、`main.py`、`tests/`，沒有 `tools/`。知識庫與程式集中放 `pid_advisor/` 比較不會混）：
+使用者規格建議的路徑放在本專案時做了歸併（來源專案 repo 根目錄已有用途不同的 `tools/`、`tests/`；aesil_log_viewer 有 `core/`、`ui/`、`cli.py`、`main.py`、`tests/`，沒有 `tools/`。知識庫與程式集中放 `pid_advisor/` 比較不會混）：
 
 | 規格中的路徑 | 本專案位置 | 用途 |
 |---|---|---|
-| `CLAUDE.md` | **vio_ate_studio 還沒有**（草案在 `docs/HANDOFF_pid_advisor_zh.md` §6，使用者同意才建立；§12 說的「只加一小段指標」是來源專案的做法） | 硬性規則與指標 |
+| `CLAUDE.md` | **aesil_log_viewer 還沒有**（草案在 `docs/HANDOFF_pid_advisor_zh.md` §6，使用者同意才建立；§12 說的「只加一小段指標」是來源專案的做法） | 硬性規則與指標 |
 | `docs/pid_advisor.md` | 本檔 | 工作手冊 |
 | `knowledge/source_registry.md` | `pid_advisor/knowledge/source_registry.md` | 來源登錄 |
 | `knowledge/video_notes.md` | `pid_advisor/knowledge/video_notes.md` | 影片經驗（轉述＋時間戳） |

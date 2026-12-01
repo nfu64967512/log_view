@@ -194,11 +194,11 @@ def format_report(rep) -> str:
     tb = rep.t_base
     failure = rep.end_type != "not_armed" and rep.verdict != "no_failure" and not _undetermined(rep)
     if rep.end_type == "not_armed":
-        L.append("失事原因分析 — vio_ate_studio")
+        L.append("失事原因分析 — aesil_log_viewer")
     elif failure:
-        L.append("失事原因分析 — vio_ate_studio")
+        L.append("失事原因分析 — aesil_log_viewer")
     else:
-        L.append("飛行結束分析 — vio_ate_studio")
+        L.append("飛行結束分析 — aesil_log_viewer")
     L.append(f"資料來源:{rep.path or '(模擬)'}")
     L.append(f"時間基準:報告時間為相對 log 起點的秒數;log 絕對秒 = 相對秒 + t_base({tb:.4f} s)")
     if failure:

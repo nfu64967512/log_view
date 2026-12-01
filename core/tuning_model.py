@@ -138,7 +138,7 @@ class TuningReport:
 
     def param_file(self) -> str:
         """只含「有建議值」的參數,Mission Planner 相容的 .param 內容。"""
-        lines = ["# vio_ate_studio PID 調參建議 — 僅供參考:一次只改一項、小幅修改、在安全環境試飛"]
+        lines = ["# aesil_log_viewer PID 調參建議 — 僅供參考:一次只改一項、小幅修改、在安全環境試飛"]
         for s in self.suggestions():
             if s.direction in (DIR_UP, DIR_DOWN, DIR_SET) and s.proposed is not None:
                 lines.append(f"{s.param},{s.proposed:g}")
