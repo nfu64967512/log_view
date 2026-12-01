@@ -355,7 +355,7 @@ def test_log_params_grouped_with_inflight_changes(make_panel, synth):
     assert [pg.tree.headerItem().text(c) for c in range(5)] == list(params_page.TREE_HEADERS)
     assert pg.state == PT.STATUS_WARN and pg.state_tip == "飛行中改過 1 個參數" and p._glyphs[pg].state == PT.STATUS_WARN
     assert pg.cmb_fw.currentData() is None and pg.cmb_fw.itemText(0) == params_page.FW_NONE_TEXT          # D7:預設不檢查名單
-    assert [pg.cmb_fw.itemData(i) for i in range(pg.cmb_fw.count())] == [None, "874611a", "copter-4.6.1"]
+    assert [pg.cmb_fw.itemData(i) for i in range(pg.cmb_fw.count())] == [None, "874611a", "plane-4.6.3", "copter-4.6.1"]
     assert p.job_logparams.started == 1
     p.tabs.setCurrentWidget(p.page_events)
     p.tabs.setCurrentWidget(pg)
@@ -596,6 +596,7 @@ def test_worker_keeps_markdown(synth):
         ev = worker.run_evidence(k, info, st[STAGE_SEGMENTS].value, FakeCtx())
         assert ev.md == prod.md, k
     assert worker.firmware_choices() == (("874611a", "ArduPlane V4.8.0-dev (874611aa) A8 SITL 全表"),
+                                         ("plane-4.6.3", "ArduPlane V4.6.3 (3fc7011a)，取自 Hero 2026-10-26 log 的 PARM（非原始碼；被 ENABLE 關掉的參數群不在表內）"),
                                          ("copter-4.6.1", "ArduCopter V4.6.1 (57591cb8) 全表，取自 log 00000124.BIN 的 PARM（非原始碼）"))
     sim = worker.log_params(ProfileInfo(info.profile, simulated=True))
     assert sim == LogParams((), note=worker.NOTE_SIMULATED)

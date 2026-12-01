@@ -232,7 +232,7 @@ def check_synthetic(case: str, factory: Callable[[Any], Any] | None = None, *, m
         if got != want:
             step_diffs[k] = {"got": got, "want": want}
     return {"case": case, "ok": bin_ok and ev["ok"] and not step_diffs, "bin_ok": bin_ok, "bad": ev["bad"], "missing_declared": ev["missing_declared"],
-            "step_diffs": step_diffs, "n_files": cmp["n_files"], "n_diffs": len(cmp["diffs"]), "mode": mode}
+            "step_diffs": step_diffs, "n_files": cmp["n_files"], "n_diffs": len(cmp["diffs"]) - ev["noise"], "ulp_noise": ev["noise"], "mode": mode}
 
 
 # ----------------------------------------------------------------------------- 讀取層:逐欄位比對

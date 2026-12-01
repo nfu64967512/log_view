@@ -6,7 +6,10 @@
 三種比對模式(``--mode`` 或環境變數 ``PID_GOLDEN_MODE``;預設 ``manifest``)
   exact     Markdown 位元相同;JSON 逐葉相等(浮點必須完全相等,NaN 視為相等;鍵的順序、型別也算數)
   ulp4      Markdown 位元相同;JSON 只允許浮點葉節點差 <= 4 ulp,其餘都要相等
-  manifest  任何差異都允許,但**差異集合必須恰等於** ``tests/golden/EXPECTED_DIFFS.json`` 裡被啟用(``active_ids``)的條目——多一條或少一條都失敗
+  manifest  任何差異都允許,但**差異集合必須恰等於** ``tests/golden/EXPECTED_DIFFS.json`` 裡被啟用(``active_ids``)的條目——多一條或少一條都失敗;
+            例外:沒宣告的 JSON 浮點葉節點差 <= 4 ulp 視為數值雜訊(2026-11-30 起:同一份程式碼在這台機器上 ``estimate_lag`` 的 np.dot 結果差 1~4 ulp,
+            原因未查明;使用者同意容許,不重錄母帶)。母帶要在 ``OPENBLAS_CORETYPE=Haswell`` 下才重現(閘門 ``run_gate.child_env`` 會設;
+            直接跑 pytest 要自己設,否則 OpenBLAS 自動選的 AVX-512 核心讓 yaw 等結果差上千 ulp)
             (Stage 2 起啟用 E-TRUNC-N / E-SCALE-124,Stage 4 起再啟用 E-ARM-FIRST,所以預設是 manifest;沒有宣告過差異的 case 就等於 exact。
             要證明『完全沒有差異』時明確用 ``--mode exact``)。Stage 4 起還有 ``superseded``(``active_superseded``):整個檔案被『機型感知』刻意改寫的 Copter
             產品(舊程式把 Copter 當 Plane 分析,母帶的 inventory / segments / rate / balance / yaw 全是錯的模式名與地面視窗),宣告該檔新輸出的 sha256——
@@ -512,6 +515,10 @@ def apply_superseded(case: str, cmp: dict[str, Any], new_dir: Path) -> tuple[dic
     return {**cmp, "files": files, "diffs": diffs, "superseded_files": sorted(drop)}, missing
 
 
+def _ulp_noise(d: dict[str, Any]) -> bool:
+    return d["kind"] == "json" and d["op"] == "change" and d.get("ulp") is not None and d["ulp"] <= ULP_LIMIT
+
+
 def evaluate(case: str, diffs: list[dict[str, Any]], mode: str) -> dict[str, Any]:
     """依模式判定。回傳 {'ok', 'bad': [...], 'allowed_added': n, 'missing_declared': [...], 'mode'}。"""
     if mode not in MODES:
@@ -524,17 +531,20 @@ def evaluate(case: str, diffs: list[dict[str, Any]], mode: str) -> dict[str, Any
         else:
             rest.append(d)
     missing: list[dict[str, Any]] = []
+    noise = 0
     if mode == "exact":
         bad = rest
     elif mode == "ulp4":
-        bad = [d for d in rest if not (d["kind"] == "json" and d["op"] == "change" and d.get("ulp") is not None and d["ulp"] <= ULP_LIMIT)]
+        bad = [d for d in rest if not _ulp_noise(d)]
     else:
         declared, _ = load_declared(case)
         want = {ident(e): e for e in declared}
         got = {ident(d): d for d in rest}
-        bad = [d for k, d in got.items() if k not in want]
+        extra = [d for k, d in got.items() if k not in want]
+        bad = [d for d in extra if not _ulp_noise(d)]
+        noise = len(extra) - len(bad)
         missing = [e for k, e in want.items() if k not in got]
-    return {"ok": not bad and not missing, "bad": bad, "missing_declared": missing, "allowed_added": allowed_added, "mode": mode}
+    return {"ok": not bad and not missing, "bad": bad, "missing_declared": missing, "allowed_added": allowed_added, "mode": mode, "noise": noise}
 
 
 def check_case(name: str, *, mode: str | None = None, work_dir: Path | None = None, corpus: dict[str, Any] | None = None, reader: str = "path",
@@ -573,7 +583,7 @@ def check_case(name: str, *, mode: str | None = None, work_dir: Path | None = No
     n_sup = sum(1 for f in cmp["files"] if f["status"] == "superseded")
     ok = ev["ok"] and not sup_missing and not res["errors"]
     return {"case": name, "status": "ok" if ok else "FAIL", "mode": mode, "reader": reader, "entry": entry, "n_files": cmp["n_files"], "identical": n_ident, "superseded": n_sup,
-            "errors": res["errors"], "wall_s": res["wall_s"], "n_diffs": len(cmp["diffs"]), "bad": ev["bad"],
+            "errors": res["errors"], "wall_s": res["wall_s"], "n_diffs": len(cmp["diffs"]) - ev["noise"], "ulp_noise": ev["noise"], "bad": ev["bad"],
             "missing_declared": ev["missing_declared"], "allowed_added": ev["allowed_added"], "files": cmp["files"]}
 
 

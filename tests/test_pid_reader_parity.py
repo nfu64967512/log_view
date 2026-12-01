@@ -83,7 +83,7 @@ def _same(a: np.ndarray, b: np.ndarray) -> bool:
 def test_synthetic_pipeline_matches_the_old_reader_masters(case):
     """12 個合成 / 竄改 log × 七個子命令(JSON + Markdown + rc + 錯誤 + stderr + stdout)和舊讀取器錄的母帶相同;
     差異只有:syn_trunc_tail / syn_trunc_mid 的 E-TRUNC-N、Stage 4 起 inventory / segments、Stage 7 起 rate / rate_lag3 / balance、Stage 8 起 yaw / compare_self 多的 ``vehicle`` 鍵(允許新增的鍵;FMT 損毀的 log 沒有產品檔,所以沒有——syn_fmt_len_bad 只有 yaw 的『無法分析』結果,也帶 vehicle 鍵)、
-    syn_yaw 的 E-GEOM-SRC(balance.json 的 geometry_source:log 沒有框架資訊就不聲稱 Quad X 的出處)
+    syn_yaw 的 E-GEOM-SRC(balance.json 的 geometry_source:log 沒有框架資訊就不聲稱 Quad X 的出處)與 E-FW-463(這份合成 log 標成 4.6.3:模式名與單位註記 13 條)
     (manifest 模式:差異集合必須恰等於宣告)。"""
     r = rp.check_synthetic(case, mode="manifest")
     msg = f"{case}: bin_ok={r['bin_ok']} 未宣告={[(d['file'], d['where']) for d in r['bad'][:5]]} 宣告了卻沒出現={r['missing_declared'][:3]} 步驟差異={list(r['step_diffs'])}"
@@ -95,7 +95,7 @@ def test_synthetic_pipeline_matches_the_old_reader_masters(case):
     elif case in ("syn_trunc_tail", "syn_trunc_mid"):
         assert r["n_diffs"] == 4 + 7                                    # n 改變、raw_count / truncated_tail 新增、inventory.md 一列 + 七個 vehicle 鍵
     elif case == "syn_yaw":
-        assert r["n_diffs"] == 7 + 1, msg                               # 七個 vehicle 鍵 + E-GEOM-SRC(balance.json 的 geometry_source → null)
+        assert r["n_diffs"] == 7 + 1 + 13, msg                          # 七個 vehicle 鍵 + E-GEOM-SRC(balance.json 的 geometry_source → null)+ E-FW-463 的 13 條
     else:
         assert r["n_diffs"] == 7, msg                                   # 只有 inventory / segments / rate / rate_lag3 / balance / yaw / compare_self 的 vehicle 鍵;其餘位元相同(含時間倒退、t=0、缺 FMTU)
 
@@ -473,18 +473,18 @@ def test_fieldwise_comparison_also_catches_the_mutants(name, case, tmp_path):
     assert r["problems"], f"{name} 在 {case} 逐欄位比對沒被抓到"
 
 
-# ================================================================ 5. Hero 黃金:三種讀取器模式的輸出相同(9 個檔位元相同,其餘是宣告的差異)
+# ================================================================ 5. Hero 黃金:三種讀取器模式的輸出相同(8 個檔位元相同,其餘是宣告的差異)
 
 @pytest.mark.parametrize("reader", ["path", "index", "gui"])
 def test_hero_golden_is_bit_identical_in_every_reader_mode(reader, tmp_path):
     """DataFlashLog(path) / from_index(open_dataflash 的索引) / from_index(core.logio.load_bin(...).index)(GUI 路徑):三種讀取器的輸出相同——
-    20 個檔裡 9 個和母帶位元相同(Markdown 除了 segments.md),其餘 11 個恰是宣告的差異(十個 ``vehicle`` 鍵、E-ARM-FIRST 的 armed 列;manifest 模式)。"""
+    20 個檔裡 8 個和母帶位元相同(Markdown 除了 segments.md、inventory.md),其餘 12 個恰是宣告的差異(十個 ``vehicle`` 鍵、E-ARM-FIRST 的 armed 列、E-FW-463 的 4.6.3 模式名與單位註記;manifest 模式)。"""
     real_logs.require("hero", full=True)
     r = pg.check_case("hero", mode="manifest", work_dir=tmp_path / "w", reader=reader)
-    assert r["status"] == "ok" and r["n_files"] == 20 and r["identical"] == 9 and r["errors"] == {}, r
+    assert r["status"] == "ok" and r["n_files"] == 20 and r["identical"] == 8 and r["errors"] == {}, r
     assert sorted(f["file"] for f in r["files"] if f["status"] != "identical") == [
-        "balance/balance.json", "compare_self/compare.json", "inventory/inventory.json", "params_874611a/params.json", "params_vs_vendor/params.json", "rate/rate.json",
-        "rate_lag3/rate.json", "segments/segments.json", "segments/segments.md", "yaw/yaw.json", "yaw_ge3m/yaw.json"]
+        "balance/balance.json", "compare_self/compare.json", "inventory/inventory.json", "inventory/inventory.md", "params_874611a/params.json", "params_vs_vendor/params.json",
+        "rate/rate.json", "rate_lag3/rate.json", "segments/segments.json", "segments/segments.md", "yaw/yaw.json", "yaw_ge3m/yaw.json"]
 
 
 def test_gui_loaded_index_gives_the_pid_adapter_the_same_bytes_as_a_fresh_open():

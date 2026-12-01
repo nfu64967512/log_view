@@ -173,7 +173,8 @@ def check_version(pf: ParamFile, firmware: str, profile: VehicleProfile | None =
 
     名單是某個**機型家族**的參數表（``firmware.PARAM_LIST_FAMILY``）：.param 的機型（``profile``，不給就由參數名判定）家族不同 → ``checked=False``，
     不逐名比對（把 Copter 的檔拿去對 Plane 的名單，幾乎所有名稱都會被標成『未知』，那是假訊息）；機型無法判定時不擋（舊行為）。
-    改名表（``param_renames.json``）是 ArduPlane 4.6.3 → 874611a 的搬遷，只套用在 Plane 家族的名單。
+    改名表（``param_renames.json``）是 ArduPlane 4.6.3 → 874611a 的搬遷，只在對照 874611a 名單（``firmware.RENAMES_TARGET_LIST``）時套用：
+    以 4.6.3 名單為目標時舊名本來就是對的名字，不存在的名字一律算「未知」。名單不是由原始碼建置（``verified_source`` 為 False）時附 ``list_source``。
     """
     try:
         names = fwmod.load_param_names(firmware)
@@ -189,7 +190,9 @@ def check_version(pf: ParamFile, firmware: str, profile: VehicleProfile | None =
                           f"兩種機型的參數名不同，逐名比對沒有意義（幾乎所有名稱都會被標成『未知』）；要檢查請改用該機型的名單或用 --vehicle 改判",
                 "list_family": family, "file_kind": prof.kind}
     plane = family == fwmod.FAMILY_PLANE
-    renames = {r["old"]: r for r in load_renames()} if plane else {}
+    key = fwmod.param_list_key(firmware)
+    use_renames = plane and key == fwmod.RENAMES_TARGET_LIST
+    renames = {r["old"]: r for r in load_renames()} if use_renames else {}
     unknown: list[str] = []
     renamed: list[dict[str, Any]] = []
     for n in sorted(pf.values):
@@ -212,10 +215,12 @@ def check_version(pf: ParamFile, firmware: str, profile: VehicleProfile | None =
         "renamed": renamed,
         # 有任何名字不在目標版本、或檔案有壞行／重複，就不准產生可匯入檔
         "importable_ok": not unknown and not renamed and not pf.bad_lines and not pf.duplicates,
-        "renames_table": (str(_RENAMES_PATH) if _RENAMES_PATH.is_file() else "（尚未建立：舊名無法自動對到新名）") if plane else "（多旋翼名單沒有改名表：改名表只涵蓋 ArduPlane 4.6.3 → 874611a）",
+        "renames_table": ((str(_RENAMES_PATH) if _RENAMES_PATH.is_file() else "（尚未建立：舊名無法自動對到新名）") if use_renames
+                          else "（目標就是 ArduPlane 4.6.3：改名表只用在對照 874611a 時）" if plane
+                          else "（多旋翼名單沒有改名表：改名表只涵蓋 ArduPlane 4.6.3 → 874611a）"),
     }
-    if not plane:       # 名單不是由原始碼建置：要明說(Plane 的 874611a 名單維持現行輸出，黃金不變)
-        out["list_source"] = dict(fwmod.PARAM_LIST_SOURCE[fwmod.param_list_key(firmware)])
+    if not fwmod.PARAM_LIST_SOURCE[key]["verified_source"]:       # 名單不是由原始碼建置：要明說(874611a 名單維持現行輸出，黃金不變)
+        out["list_source"] = dict(fwmod.PARAM_LIST_SOURCE[key])
     return out
 
 

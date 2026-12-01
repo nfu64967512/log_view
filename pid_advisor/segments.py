@@ -96,7 +96,7 @@ def segment(log: DataFlashLog, cfg: SegmentConfig | None = None, prof: VehiclePr
         for (t0, t1, num), rsn in zip(_intervals_from_events(d["t"], d["ModeNum"], t_end), d["Rsn"], strict=True):
             modes.append((t0, t1, int(num)))
             segs.append(Segment("mode", t0, t1, {"num": int(num), "name": fwmod.mode_name(int(num), fw, prof), "reason": int(rsn),
-                                                  "names_source": fwmod.mode_names_source(prof)}, ("MODE.ModeNum", "MODE.Rsn")))
+                                                  "names_source": fwmod.mode_names_source(prof, fw)}, ("MODE.ModeNum", "MODE.Rsn")))
         # 轉換：Q 模式 ↔ 非 Q 模式（只標時刻；轉換過程的細節看 QTUN.Trn）。多旋翼沒有 VTOL／固定翼轉換
         if not cop:
             for (_a0, _a1, an), (b0, _b1, bn) in zip(modes, modes[1:], strict=False):

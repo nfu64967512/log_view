@@ -184,7 +184,7 @@ Log 62–340 s，兩次飛行（模式依序 QSTABILIZE → QHOVER → QLOITER�
 4. **EKF 風估測全程 0.00 m/s 時不要算「yaw 誤差對風向」的相關**——風向被固定、機頭又大多朝南，相關是幾何假象（這次差點採用）。
 5. **切段：`isFlying` 在解鎖後很快就為 1**，地面怠速會被當成飛行。懸停區段另外要求 `QTUN.ThO ≥ 0.7×ThH`；`yaw` 還會再退 4 s／2 s 避開起飛與降落暫態。
 6. **高度要分飛行看**：飛行 1 在約 0.5–2 m（可能有地面效應）；飛行 2 爬升到約 10.5 m，**不是定高懸停**。**第一份 Hero 報告曾把兩次飛行都寫成約 1 m**——這個錯在移植後才被審查抓到，是「只看了一部分資料就對全部下結論」的例子：每個結論都要標它用的是哪個區段、哪個高度。`yaw` 現在每個區段都印離地高度與「不是定高」旗標、每次桿脈衝標高度；`rate` 的條件欄位有 `alt_median_m`／`alt_max_m`／`alt_range_m`，`compare` 的提示欄位用其中的 `alt_median_m`（任一方向差 > 2 倍）與 `alt_range_m`（差 > 2 m）。`Q_M_THST_HOVER` 0.344 是在飛行中學到的（`Q_M_HOVER_LEARN 2`），不要當自由懸停基準；`QTUN.ThO` 低於 `ThH` 在約 10 m 處也有（約 6%，近地 7–13%），**不要歸給地面效應**。
-7. **不要把 `874611a` 的結論直接套到 4.6.3 實機**：模式編號、欄位單位（例如 `RATE.ADes/A` 的 FMTU 倍率與實際單位不符）、參數名都可能不同；弱證據標【推論】、未讀 4.6.3 原始碼的地方要明講（例：風標已排除是依 `874611a`，4.6.3 的 `AC_WeatherVane` 沒讀）。
+7. **不要把 `874611a` 的結論直接套到 4.6.3 實機**：模式編號、欄位單位（例如 `RATE.ADes/A`：874611a 寫 m/s²、FMTU 倍率不符；4.6.3 寫 cm/s²、FMTU 換算正確）、參數名都可能不同（2026-11-13 已用本機 4.6.3 原始碼逐項查證模式編號、PID 旗標、PIQx／RATE 寫入條件與這幾個單位，見 `pid_advisor/firmware.py` 的 `PARTIAL_CHECKS`；其餘仍未查證）；弱證據標【推論】、未讀 4.6.3 原始碼的地方要明講（例：風標已排除是依 `874611a`，4.6.3 的 `AC_WeatherVane` 沒讀）。
 8. **隔離模式（`python -I`）會忽略 `PYTHONIOENCODING`**；`__main__` 自己把 stdout 改 UTF-8，在 Git Bash 或 PowerShell 5.1 的 cp950 主控台顯示仍可能亂碼，但寫到檔案的內容是對的。**用 PowerShell 讀輸出檔、報告時加 `-Encoding UTF8`**（`Get-Content -Encoding UTF8 …`，或直接用 Read 工具）；顯示亂碼時先 `chcp 65001` 或 `[Console]::OutputEncoding = [Text.UTF8Encoding]::new()`。
 
 ---
@@ -253,7 +253,7 @@ Log 62–340 s，兩次飛行（模式依序 QSTABILIZE → QHOVER → QLOITER�
 
 - 知識庫與報告裡的 `vtol_hil.*`、`CLAUDE#n`、`HANDOFF_zh.md`、aeroplan 路徑、SITL／HIL 敘述是**來源專案的脈絡**，這裡不存在，**不要去找或去跑**；每個 `.md` 標題下有橫幅提醒。
 - `874611a` 原始碼行號指使用者 WSL 內的唯讀樹（`~/ardupilot-airframe`），**不在這個專案裡**；**那棵樹和同機的 `~/ardupilot` 都不要動**（`~/ardupilot` 是別的 session 的活樹）。
-- 4.6.3 原始碼只下載過 25 個指定檔，沒有完整樹。
+- 4.6.3 原始碼：研究時只下載過 25 個指定檔（SRC-GH-463）；2026-11-13 起另有使用者本機的完整 clone `C:\Users\joy46\Downloads\ardupilot`（HEAD `3fc7011a7d`，SRC-463-LOCAL），**只讀、不建置、不執行樹內任何腳本**。
 - 來源專案的 `tests/conftest.py`（全域攔截）沒搬；改成 `tests/pid_guard.py` 的 autouse fixture，每個 PID 測試檔匯入（PORTING §2）。
 - `pid_advisor/knowledge/nlm/pid_advisor_round9/tools/*.py.txt` 是 NotebookLM 歷史工具，**已封存成 `.py.txt` 並在第一行加 `raise SystemExit(1)`（仿來源專案 `legacy/` 的做法）：它們會用 `nlm` CLI 呼叫使用者的 NotebookLM 帳號、筆記本 ID 寫死在裡面，不要執行、不要改回 `.py`**。
 - 要重建改名表：`& $py pid_advisor/scripts/build_renames.py [--check]`（測試會檢查它與 `knowledge/data/renames.json` 同步）。

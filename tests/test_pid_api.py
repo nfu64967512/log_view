@@ -111,14 +111,14 @@ def test_run_products_are_byte_identical_to_the_cli_files(logs, tmp_path, capsys
 @pytest.mark.parametrize("entry, reader", [("cli", "path"), ("api", "path"), ("api", "gui")])
 def test_hero_ten_products_match_the_golden_via_cli_and_via_api(entry, reader, tmp_path):
     """Hero 的十個產品(20 個檔)經命令列、經 ``api.run_*`` + ``write_files``(自己開檔)、經 API 加上 GUI 載入的共用索引,都對上黃金母帶:
-    9 個檔位元相同(全部 md 除了 E-ARM-FIRST 的 segments.md),其餘 11 個恰是宣告的差異(十個 JSON 的 ``vehicle`` 鍵:inventory / params ×2 / segments / rate / rate_lag3 / balance / yaw ×2 / compare,
-    與 E-ARM-FIRST 的 armed 列;manifest 模式)。
+    8 個檔位元相同(全部 md 除了 E-ARM-FIRST 的 segments.md 與 E-FW-463 的 inventory.md),其餘 12 個恰是宣告的差異(十個 JSON 的 ``vehicle`` 鍵:inventory / params ×2 / segments / rate / rate_lag3 / balance / yaw ×2 / compare,
+    E-ARM-FIRST 的 armed 列,與 E-FW-463 的 4.6.3 模式名稱、出處與欄位單位註記;manifest 模式)。
     (命令列 × 共用索引兩種讀取器另在 test_pid_reader_parity 驗證。)"""
     real_logs.require("hero", full=True)
     r = pg.check_case("hero", mode="manifest", work_dir=tmp_path / "w", reader=reader, entry=entry)
-    assert r["status"] == "ok" and r["n_files"] == 20 and r["identical"] == 9 and r["errors"] == {}, r
+    assert r["status"] == "ok" and r["n_files"] == 20 and r["identical"] == 8 and r["errors"] == {}, r
     assert sorted(f["file"] for f in r["files"] if f["status"] != "identical") == [
-        "balance/balance.json", "compare_self/compare.json", "inventory/inventory.json", "params_874611a/params.json", "params_vs_vendor/params.json", "rate/rate.json",
+        "balance/balance.json", "compare_self/compare.json", "inventory/inventory.json", "inventory/inventory.md", "params_874611a/params.json", "params_vs_vendor/params.json", "rate/rate.json",
         "rate_lag3/rate.json", "segments/segments.json", "segments/segments.md", "yaw/yaw.json", "yaw_ge3m/yaw.json"]
 
 

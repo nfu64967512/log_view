@@ -84,7 +84,7 @@
 | copter124 | output/00000124.BIN | 340~600 | 22 | 269109 | 63.6 |
 
 已宣告的差異(`tests/golden/EXPECTED_DIFFS.json`,Stage 2b 起啟用):**E-TRUNC-N**(census `n` = 可讀筆數:8 個 SD 卡 Copter log 的某個訊息 n 少 1,並新增 `raw_count` / `truncated_tail`)與 **E-SCALE-124**(log 124 `segments.json` 一個葉節點 1.1300000000000001 → 1.13)。其餘任何差異都是缺陷。
-Stage 4 起另有 Copter 的機型感知改寫(`superseded` 的 S4-COPTER-VEHICLE:inventory / segments / yaw 等整檔釘住 sha256)、E-ARM-FIRST(Hero segments 多一列 armed);Stage 7 起 rate / balance / compare 的 Copter 輸出又被機型感知改寫(S7-COPTER-RATE-BALANCE,從 S4 的釘住移過去)、E-GEOM-SRC(syn_yaw 的 balance `geometry_source` → null),Hero 的 rate / rate_lag3 / balance 只多頂層 `vehicle` 鍵;Stage 8 起 yaw / compare 的 Copter 輸出再次被改寫(S8-COPTER-YAW-COMPARE,從 S4 / S7 的釘住移過去),Hero 的 yaw、yaw_ge3m、compare_self 與兩個 params 也只多頂層 `vehicle` 鍵(Hero 現在是 9/20 個檔位元相同:9 個 Markdown;其餘 11 個檔是宣告的差異)。細節與審閱依據見 `tests/golden/README.md`。
+Stage 4 起另有 Copter 的機型感知改寫(`superseded` 的 S4-COPTER-VEHICLE:inventory / segments / yaw 等整檔釘住 sha256)、E-ARM-FIRST(Hero segments 多一列 armed);Stage 7 起 rate / balance / compare 的 Copter 輸出又被機型感知改寫(S7-COPTER-RATE-BALANCE,從 S4 的釘住移過去)、E-GEOM-SRC(syn_yaw 的 balance `geometry_source` → null),Hero 的 rate / rate_lag3 / balance 只多頂層 `vehicle` 鍵;Stage 8 起 yaw / compare 的 Copter 輸出再次被改寫(S8-COPTER-YAW-COMPARE,從 S4 / S7 的釘住移過去),Hero 的 yaw、yaw_ge3m、compare_self 與兩個 params 也只多頂層 `vehicle` 鍵(PID 規劃 S0(2026-11-13)起再有 E-FW-463:Hero 的韌體 4.6.3 模式表與欄位單位逐項查證後,模式名稱不再加『未驗證』、單位註記換成 4.6.3 的說明;Hero 現在是 8/20 個檔位元相同:8 個 Markdown;其餘 12 個檔是宣告的差異)。細節與審閱依據見 `tests/golden/README.md`。
 合成 / 竄改 log 的母帶(12 個 case × 七個子命令,1.3 MB,進版控)在 `tests/golden/synthetic/`:.BIN 由 `tests/pid_dfsynth.py` 確定性產生(不存檔,sha256 在該目錄的 `MANIFEST.json`)。
 
 ## 4. 驗證指令(從專案根;`PYTHONDONTWRITEBYTECODE=1`)

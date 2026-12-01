@@ -28,6 +28,7 @@ from scipy import optimize  # noqa: E402
 from pid_advisor import api, compare, yawloop  # noqa: E402
 from pid_advisor.__main__ import main  # noqa: E402
 from pid_advisor.dflog import DataFlashLog  # noqa: E402
+from tests import pid_golden as pg  # noqa: E402
 from tests import real_logs  # noqa: E402
 from tests.pid_audit import audit_module  # noqa: F401,E402
 from tests.pid_guard import block_hardware, block_hardware_module  # noqa: F401,E402
@@ -286,7 +287,8 @@ def test_reviewed_masters_of_124_are_exactly_the_pinned_outputs():
 
 
 def test_reviewed_masters_are_reproduced_from_the_real_log(tmp_path):
-    """用真實 log 重跑(相對輸入路徑、絕對 --out,與黃金工具同一組指令):5 個產品 10 個檔逐位元等於進版控的審閱副本。"""
+    """用真實 log 重跑(相對輸入路徑、絕對 --out,與黃金工具同一組指令):5 個產品 10 個檔等於進版控的審閱副本——
+    Markdown 逐位元;JSON 逐葉相等,只容許浮點差 <= 4 ulp 的數值雜訊(見 tests/pid_golden.py 的 manifest 說明)。"""
     real_logs.require("124", full=True)
     corpus = json.loads((ROOT / "tests" / "tools" / "corpus.json").read_text(encoding="utf-8"))["cases"]["copter124"]
     a, b = (str(x) for x in corpus["window"])
@@ -300,5 +302,9 @@ def test_reviewed_masters_are_reproduced_from_the_real_log(tmp_path):
     finally:
         os.chdir(cwd)
     for step, (stem,) in REVIEWED_STEPS.items():
-        for ext in ("json", "md"):
-            assert (tmp_path / step / f"{stem}.{ext}").read_bytes() == (REVIEWED / step / f"{stem}.{ext}").read_bytes(), f"{step}/{stem}.{ext}"
+        new, old = tmp_path / step / f"{stem}.json", REVIEWED / step / f"{stem}.json"
+        if new.read_bytes() != old.read_bytes():
+            diffs: list = []
+            pg._json_diffs(json.loads(old.read_text(encoding="utf-8")), json.loads(new.read_text(encoding="utf-8")), "$", ("copter124", f"{step}/{stem}.json"), diffs)
+            assert diffs and all(pg._ulp_noise(d) for d in diffs), (f"{step}/{stem}.json", diffs[:5])
+        assert (tmp_path / step / f"{stem}.md").read_bytes() == (REVIEWED / step / f"{stem}.md").read_bytes(), f"{step}/{stem}.md"

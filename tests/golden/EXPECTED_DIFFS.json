@@ -5,7 +5,8 @@
   "E-TRUNC-N",
   "E-SCALE-124",
   "E-ARM-FIRST",
-  "E-GEOM-SRC"
+  "E-GEOM-SRC",
+  "E-FW-463"
  ],
  "diffs": {
   "E-TRUNC-N": {
@@ -447,6 +448,390 @@
      "new": null
     }
    ]
+  },
+  "E-FW-463": {
+   "stage": "pid-S0",
+   "summary": "Hero 的韌體是 ArduPlane 4.6.3（3fc7011a）。PID 規劃 S0（2026-11-13）用本機 4.6.3 原始碼逐項查證了模式表與幾個欄位的單位（pid_advisor/firmware.py 的 PARTIAL_CHECKS、PLANE_MODE_TABLES、FIELD_UNIT_NOTES 的 3fc7011a 條目；整個版本仍是未查證，verified 不變）。影響：inventory 與 segments 的模式名稱不再加『（編號依 874611a，未驗證）』、segments 的 names_source 改成 4.6.3 的出處；inventory 的 field_unit_notes（RATE.ADes／A／ROut、PIQR.Tar）與 rate／rate_lag3 每個視窗 roll 的 output.note 由『依版本而定、874611a 的說明』換成 4.6.3 的說明（RATE.ADes／A 在 4.6.3 寫的是 cm/s²，與 874611a 不同）。數值、視窗、旗標都不變。條目：Hero 29 條、syn_yaw 13 條（合成的 make_yaw_flight 也標成 4.6.3／3fc7011a）。",
+   "entries": [
+    {
+     "case": "hero",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].modes[0].name",
+     "old": "QSTABILIZE（編號依 874611a，未驗證）",
+     "new": "QSTABILIZE"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].modes[1].name",
+     "old": "QHOVER（編號依 874611a，未驗證）",
+     "new": "QHOVER"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].modes[2].name",
+     "old": "QLOITER（編號依 874611a，未驗證）",
+     "new": "QLOITER"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].field_unit_notes[0].note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝−accel_target_ned_mss.z），但 LogStructure.h:202 的 FMTU mult 是 'B'（×0.01）⇒ 依 FMTU 換算會錯 100 倍；本工具不套 FMTU mult。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "實際寫入 cm/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝accel_target.z，AC_PosControl.h:324 get_accel_target_cmss），LogStructure.h:202 的 FMTU mult 'B'（×0.01）換算後是 m/s²——與 874611a 不同（874611a 寫的是 m/s²）；本工具不套 FMTU mult。"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].field_unit_notes[1].note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)），FMTU mult 同樣是 'B'。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "實際寫入 cm/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)×100），FMTU mult 'B' 換算後是 m/s²（與 874611a 不同）。"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].field_unit_notes[2].note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].field_unit_notes[3].note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：rate PID 的輸入是 rad/s（AC_AttitudeControl_Multi.cpp:473 update_all(ang_vel_body.x, gyro_rads.x, …)）；FMTU 沒標單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "rate PID 的輸入是 rad/s（AC_AttitudeControl_Multi.cpp:458 update_all(ang_vel_body.x, gyro.x, …)，與 874611a 相同）；FMTU 沒標單位。"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 13,
+     "old": "- 模式序列：62.9s QSTABILIZE（編號依 874611a，未驗證）、104.0s QHOVER（編號依 874611a，未驗證）、130.8s QLOITER（編號依 874611a，未驗證）\r",
+     "new": "- 模式序列：62.9s QSTABILIZE、104.0s QHOVER、130.8s QLOITER\r"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 31,
+     "old": "- `RATE.ADes`：此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝−accel_target_ned_mss.z），但 LogStructure.h:202 的 FMTU mult 是 'B'（×0.01）⇒ 依 FMTU 換算會錯 100 倍；本工具不套 FMTU mult。）；本 Log 的版本未查證，單位未驗證。\r",
+     "new": "- `RATE.ADes`：實際寫入 cm/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝accel_target.z，AC_PosControl.h:324 get_accel_target_cmss），LogStructure.h:202 的 FMTU mult 'B'（×0.01）換算後是 m/s²——與 874611a 不同（874611a 寫的是 m/s²）；本工具不套 FMTU mult。\r"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 32,
+     "old": "- `RATE.A`：此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)），FMTU mult 同樣是 'B'。）；本 Log 的版本未查證，單位未驗證。\r",
+     "new": "- `RATE.A`：實際寫入 cm/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)×100），FMTU mult 'B' 換算後是 m/s²（與 874611a 不同）。\r"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 33,
+     "old": "- `RATE.ROut`：此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。\r",
+     "new": "- `RATE.ROut`：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。\r"
+    },
+    {
+     "case": "hero",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 34,
+     "old": "- `PIQR.Tar`：此欄位的單位依韌體版本而定（874611a 的說明：rate PID 的輸入是 rad/s（AC_AttitudeControl_Multi.cpp:473 update_all(ang_vel_body.x, gyro_rads.x, …)）；FMTU 沒標單位。）；本 Log 的版本未查證，單位未驗證。\r",
+     "new": "- `PIQR.Tar`：rate PID 的輸入是 rad/s（AC_AttitudeControl_Multi.cpp:458 update_all(ang_vel_body.x, gyro.x, …)，與 874611a 相同）；FMTU 沒標單位。\r"
+    },
+    {
+     "case": "hero",
+     "file": "rate/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[0].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "rate/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[1].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "rate/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[2].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "rate/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[3].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "rate_lag3/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[0].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "rate_lag3/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[1].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "rate_lag3/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[2].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "rate_lag3/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[3].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[4].detail.name",
+     "old": "QSTABILIZE（編號依 874611a，未驗證）",
+     "new": "QSTABILIZE"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[4].detail.names_source",
+     "old": "874611a ArduPlane/mode.h:38-73",
+     "new": "3fc7011a ArduPlane/mode.h:33-65"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[20].detail.name",
+     "old": "QHOVER（編號依 874611a，未驗證）",
+     "new": "QHOVER"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[20].detail.names_source",
+     "old": "874611a ArduPlane/mode.h:38-73",
+     "new": "3fc7011a ArduPlane/mode.h:33-65"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[31].detail.name",
+     "old": "QLOITER（編號依 874611a，未驗證）",
+     "new": "QLOITER"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[31].detail.names_source",
+     "old": "874611a ArduPlane/mode.h:38-73",
+     "new": "3fc7011a ArduPlane/mode.h:33-65"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.md",
+     "kind": "md",
+     "op": "change",
+     "where": 12,
+     "old": "| mode | 62.89 | 104.01 | 41.12 | {'num': 17, 'name': 'QSTABILIZE（編號依 874611a，未驗證）', 'reason': 1, 'names_source': '874611a ArduPlane/mode.h:38-73'} | MODE.ModeNum, MODE.Rsn |\r",
+     "new": "| mode | 62.89 | 104.01 | 41.12 | {'num': 17, 'name': 'QSTABILIZE', 'reason': 1, 'names_source': '3fc7011a ArduPlane/mode.h:33-65'} | MODE.ModeNum, MODE.Rsn |\r"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.md",
+     "kind": "md",
+     "op": "change",
+     "where": 28,
+     "old": "| mode | 104.01 | 130.75 | 26.74 | {'num': 18, 'name': 'QHOVER（編號依 874611a，未驗證）', 'reason': 1, 'names_source': '874611a ArduPlane/mode.h:38-73'} | MODE.ModeNum, MODE.Rsn |\r",
+     "new": "| mode | 104.01 | 130.75 | 26.74 | {'num': 18, 'name': 'QHOVER', 'reason': 1, 'names_source': '3fc7011a ArduPlane/mode.h:33-65'} | MODE.ModeNum, MODE.Rsn |\r"
+    },
+    {
+     "case": "hero",
+     "file": "segments/segments.md",
+     "kind": "md",
+     "op": "change",
+     "where": 39,
+     "old": "| mode | 130.75 | 339.93 | 209.18 | {'num': 19, 'name': 'QLOITER（編號依 874611a，未驗證）', 'reason': 1, 'names_source': '874611a ArduPlane/mode.h:38-73'} | MODE.ModeNum, MODE.Rsn |\r",
+     "new": "| mode | 130.75 | 339.93 | 209.18 | {'num': 19, 'name': 'QLOITER', 'reason': 1, 'names_source': '3fc7011a ArduPlane/mode.h:33-65'} | MODE.ModeNum, MODE.Rsn |\r"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].modes[0].name",
+     "old": "QHOVER（編號依 874611a，未驗證）",
+     "new": "QHOVER"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].field_unit_notes[0].note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝−accel_target_ned_mss.z），但 LogStructure.h:202 的 FMTU mult 是 'B'（×0.01）⇒ 依 FMTU 換算會錯 100 倍；本工具不套 FMTU mult。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "實際寫入 cm/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝accel_target.z，AC_PosControl.h:324 get_accel_target_cmss），LogStructure.h:202 的 FMTU mult 'B'（×0.01）換算後是 m/s²——與 874611a 不同（874611a 寫的是 m/s²）；本工具不套 FMTU mult。"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].field_unit_notes[1].note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)），FMTU mult 同樣是 'B'。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "實際寫入 cm/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)×100），FMTU mult 'B' 換算後是 m/s²（與 874611a 不同）。"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "inventory/inventory.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.files[0].field_unit_notes[2].note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 12,
+     "old": "- 模式序列：10.0s QHOVER（編號依 874611a，未驗證）\r",
+     "new": "- 模式序列：10.0s QHOVER\r"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 30,
+     "old": "- `RATE.ADes`：此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝−accel_target_ned_mss.z），但 LogStructure.h:202 的 FMTU mult 是 'B'（×0.01）⇒ 依 FMTU 換算會錯 100 倍；本工具不套 FMTU mult。）；本 Log 的版本未查證，單位未驗證。\r",
+     "new": "- `RATE.ADes`：實際寫入 cm/s²（AC_AttitudeControl_Logging.cpp:48 control_accel＝accel_target.z，AC_PosControl.h:324 get_accel_target_cmss），LogStructure.h:202 的 FMTU mult 'B'（×0.01）換算後是 m/s²——與 874611a 不同（874611a 寫的是 m/s²）；本工具不套 FMTU mult。\r"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 31,
+     "old": "- `RATE.A`：此欄位的單位依韌體版本而定（874611a 的說明：實際寫入 m/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)），FMTU mult 同樣是 'B'。）；本 Log 的版本未查證，單位未驗證。\r",
+     "new": "- `RATE.A`：實際寫入 cm/s²（AC_AttitudeControl_Logging.cpp:49 accel＝−(accel_ef.z＋GRAVITY_MSS)×100），FMTU mult 'B' 換算後是 m/s²（與 874611a 不同）。\r"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "inventory/inventory.md",
+     "kind": "md",
+     "op": "change",
+     "where": 32,
+     "old": "- `RATE.ROut`：此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。\r",
+     "new": "- `RATE.ROut`：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。\r"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "rate/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[0].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "rate_lag3/rate.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.windows[0].axes.roll.output.note",
+     "old": "此欄位的單位依韌體版本而定（874611a 的說明：＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41），馬達混控前的正規化 roll 輸入，無單位。）；本 Log 的版本未查證，單位未驗證。",
+     "new": "＝_motors.get_roll()＋get_roll_ff()（AC_AttitudeControl_Logging.cpp:41，與 874611a 相同），馬達混控前的正規化 roll 輸入，無單位。"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[1].detail.name",
+     "old": "QHOVER（編號依 874611a，未驗證）",
+     "new": "QHOVER"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "segments/segments.json",
+     "kind": "json",
+     "op": "change",
+     "where": "$.segments[1].detail.names_source",
+     "old": "874611a ArduPlane/mode.h:38-73",
+     "new": "3fc7011a ArduPlane/mode.h:33-65"
+    },
+    {
+     "case": "syn_yaw",
+     "file": "segments/segments.md",
+     "kind": "md",
+     "op": "change",
+     "where": 10,
+     "old": "| mode | 10.00 | 90.00 | 80.00 | {'num': 18, 'name': 'QHOVER（編號依 874611a，未驗證）', 'reason': 1, 'names_source': '874611a ArduPlane/mode.h:38-73'} | MODE.ModeNum, MODE.Rsn |\r",
+     "new": "| mode | 10.00 | 90.00 | 80.00 | {'num': 18, 'name': 'QHOVER', 'reason': 1, 'names_source': '3fc7011a ArduPlane/mode.h:33-65'} | MODE.ModeNum, MODE.Rsn |\r"
+    }
+   ]
   }
  },
  "superseded": {
@@ -535,7 +920,8 @@
     "log 121(另一天的第二個架次):視窗 LOITER 251.1–490.8、LAND 490.8–493.0、ALT_HOLD 493.0–514.0、LOITER #2 514.0–630.3 止於空中區間結束(630.3 s,不是舊程式的 3585 s);6 顆馬達,steady_hover 5 段(156 s)加權 前−後 +51、右−左 +2、CCW−CW −15 µs,與 124 同方向(M3 最高、M4 最低),pitch I +0.044 與 124 的 +0.042 一致——機體不對稱在兩個架次重現。",
     "地面 log 117/118/119/120/122/123(從未解鎖):rate 與 balance 的預設視窗都是零個,rate 寫『沒有解鎖且在空中的非特殊模式區段』並保留『沒有解鎖/起飛證據,請用 --t0/--t1 指定』的限制句,exit 0;corpus 的明確區間(--t0/--t1)照算,視窗來源標『手動區間(未驗證在空中)』。這些數字只是機械地算出來(馬達沒轉,目標有值、實際為 0),不當結論用。",
     "字句掃描:8 個 case 的 rate / rate_lag3 / rate_window / balance / balance_window / compare_self / compare_self_rate 檔案都不再出現『VTOL』『Q_A_/Q_M_/Q_FRAME』『PIQ』『qtun』『不是 Quad／X』『Q 模式』(review_s7.py 掃描 = none)。",
-    "未驗證與限制:沒有真實的多旋翼階躍 / doublet 測試,所以 api.CAPS 的 Copter rate 標 prelim(balance 標 full);只有 hexa X 一種機體有真實資料(quad X / hexa + / Octa 只有合成資料);落地尾巴只警告不裁切;多旋翼 MOT_PWM_MIN/MAX 沒設時退到 SERVOn_MIN/MAX 的語意未驗證(124 與 121 的 MOT_PWM_MIN=1100 都有設,後備路徑只有單元測試)。"
+    "未驗證與限制:沒有真實的多旋翼階躍 / doublet 測試,所以 api.CAPS 的 Copter rate 標 prelim(balance 標 full);只有 hexa X 一種機體有真實資料(quad X / hexa + / Octa 只有合成資料);落地尾巴只警告不裁切;多旋翼 MOT_PWM_MIN/MAX 沒設時退到 SERVOn_MIN/MAX 的語意未驗證(124 與 121 的 MOT_PWM_MIN=1100 都有設,後備路徑只有單元測試)。",
+    "2026-11-30 重釘 copter120 rate_window/rate.json:程式碼沒變,這台機器(OPENBLAS_CORETYPE=Haswell)的 estimate_lag 讓三個 corr_at_lag 差 2~3 ulp;把這三個值換回母帶值後 sha256 恰等於舊釘選 20783ca2…,證明沒有其他差異"
    ],
    "cases": {
     "copter117": {
@@ -583,7 +969,7 @@
      "rate/rate.md": "83f05e8aa0208d8f1dc05ef0cff81376ad5158b56612f2d574f9da69975749d9",
      "rate_lag3/rate.json": "66dc6f851455d6e45b3dc4ff4cdcd94f4c15bdc1de5ef7f1daf8a7f942e67d76",
      "rate_lag3/rate.md": "83f05e8aa0208d8f1dc05ef0cff81376ad5158b56612f2d574f9da69975749d9",
-     "rate_window/rate.json": "20783ca2634a2dd0a36f16ab7b49d9aab511583e8fb479e55005429d4acc4d8a",
+     "rate_window/rate.json": "92abc426370be93efa7763c9b8e3e6ccaf6ea42f646537735364986de63d2477",
      "rate_window/rate.md": "e22424c15e67297c0755ed2c55b3bd62824ef32e0cbb436b4676978fee19cc37"
     },
     "copter121": {

@@ -2,7 +2,7 @@
 
 子指令：
   inventory <檔或目錄…> [--firmware 874611a]     盤點：sha256、message／欄位／單位／速率、韌體、模式、可做與不可做的分析
-  params <.param> [--firmware 874611a|copter-4.6.1] [--against <另一份>] [--vehicle copter|quadplane]   參數檔：格式、壞行與重複、目標版本名稱檢查、調參相關參數、差異
+  params <.param> [--firmware 874611a|plane-4.6.3|copter-4.6.1] [--against <另一份>] [--vehicle copter|quadplane]   參數檔：格式、壞行與重複、目標版本名稱檢查、調參相關參數、差異
   segments <.BIN>                                  事件切段：解鎖、離地、模式、懸停、各軸操作、輸出受限、壓降、EKF、clipping
   rate <.BIN> [--modes QHOVER,QSTABILIZE] [--t0 S --t1 S] [--max-lag S]     rate 目標／實際比較＋PID 各項活動＋頻帶能量
   balance <.BIN> [--t0 S --t1 S]                   懸停的持續補償：各升力馬達輸出分配、I 項平均、yaw 偏置（只量不對稱，不判定原因）
@@ -63,13 +63,13 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("inventory")
     p.add_argument("paths", nargs="+")
-    p.add_argument("--firmware", default=None, help="檢查 .param 名稱用的目標韌體（目前只有 874611a 有參數名清單）")
+    p.add_argument("--firmware", default=None, help="檢查 .param 名稱用的目標韌體名單：874611a、plane-4.6.3 或 copter-4.6.1（後兩份取自 log 的 PARM，非原始碼）")
     p.add_argument("--vehicle", choices=VEHICLE_CHOICES, default=None, help="手動改判機型（預設自動偵測）")
     p.add_argument("--out")
 
     p = sub.add_parser("params")
     p.add_argument("file")
-    p.add_argument("--firmware", default=None, help="檢查參數名用的目標韌體名單：874611a（ArduPlane／QuadPlane）或 copter-4.6.1（多旋翼，取自 log 124 的 PARM，非原始碼）；"
+    p.add_argument("--firmware", default=None, help="檢查參數名用的目標韌體名單：874611a（ArduPlane／QuadPlane）、plane-4.6.3（ArduPlane 4.6.3，取自 Hero log 的 PARM，非原始碼）或 copter-4.6.1（多旋翼，取自 log 124 的 PARM，非原始碼）；"
                                                   "名單的機型與這份參數的機型不同時不檢查")
     p.add_argument("--against", default=None)
     p.add_argument("--vehicle", choices=VEHICLE_CHOICES, default=None, help="手動改判機型（預設由參數名判定）")

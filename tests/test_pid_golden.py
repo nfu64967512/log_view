@@ -77,13 +77,13 @@ def test_corpus_windows_are_inside_the_data_span():
 def test_declaration_files_have_the_contract_shape():
     """宣告檔的形狀:Stage 2 起 E-TRUNC-N / E-SCALE-124 啟用(共用讀取器的兩個已宣告差異)、Stage 4 起 E-ARM-FIRST(逐項)與 S4-COPTER-VEHICLE(整檔 sha256 釘住)啟用、
     Stage 7 起 E-GEOM-SRC(balance 的 geometry_source:沒有框架資訊就不聲稱 Quad X 的出處)與 S7-COPTER-RATE-BALANCE(rate / balance / compare 的整檔釘住)啟用;
-    Stage 8 起 S8-COPTER-YAW-COMPARE(yaw / compare 的整檔釘住)啟用;
+    Stage 8 起 S8-COPTER-YAW-COMPARE(yaw / compare 的整檔釘住)啟用;PID 規劃 S0 起 E-FW-463(Hero 與 syn_yaw 的 4.6.3 模式名／單位註記,逐項)啟用;
     允許新增的鍵只有 ``vehicle``(segments / rate / rate_lag3 / balance / yaw / yaw_ge3m / compare_self / params 頂層、inventory 每個 .bin 項目);讀取層的差異只有兩條規則。"""
     exp = json.loads((GOLDEN / "EXPECTED_DIFFS.json").read_text(encoding="utf-8"))
-    assert exp["schema"] == 1 and set(exp["diffs"]) == {"E-TRUNC-N", "E-SCALE-124", "E-ARM-FIRST", "E-GEOM-SRC"}
-    assert exp["active_ids"] == ["E-TRUNC-N", "E-SCALE-124", "E-ARM-FIRST", "E-GEOM-SRC"]
+    assert exp["schema"] == 1 and set(exp["diffs"]) == {"E-TRUNC-N", "E-SCALE-124", "E-ARM-FIRST", "E-GEOM-SRC", "E-FW-463"}
+    assert exp["active_ids"] == ["E-TRUNC-N", "E-SCALE-124", "E-ARM-FIRST", "E-GEOM-SRC", "E-FW-463"]
     syn_cases = {f"syn_{k}" for k in ("trunc_tail", "trunc_mid", "yaw")}
-    stages = {"E-ARM-FIRST": "4f", "E-GEOM-SRC": "7"}
+    stages = {"E-ARM-FIRST": "4f", "E-GEOM-SRC": "7", "E-FW-463": "pid-S0"}
     for did, spec in exp["diffs"].items():
         assert spec["stage"] == stages.get(did, "2b") and spec["summary"] and spec["entries"], did
         for e in spec["entries"]:
@@ -144,9 +144,12 @@ def test_declared_catalogue_entries_point_at_pinned_masters():
     """E-TRUNC-N / E-SCALE-124 的每一條『舊值』必須真的在對應的母帶檔裡(目錄不會悄悄過期);op=add 的鍵在母帶裡必須**不存在**。
     合成 log 的母帶進版控(一定檢查);Copter 母帶不在(乾淨 clone)就略過那一條。"""
     exp = json.loads((GOLDEN / "EXPECTED_DIFFS.json").read_text(encoding="utf-8"))
+    every = [e for spec in exp["diffs"].values() for e in spec["entries"]]
     checked = checked_real = 0
     for did, spec in exp["diffs"].items():
         for e in spec["entries"]:
+            if e["kind"] == "json" and e["op"] == "change":
+                e = {**e, "where": _master_where(e, every)}
             p = pg.declared_master_dir(e["case"]) / e["file"]
             if not p.exists():
                 assert not e["case"].startswith("syn_"), e                                   # 合成母帶進版控,不該不見
@@ -266,11 +269,12 @@ def test_modes_exact_ulp4_manifest_and_additive(tmp_path, monkeypatch):
     decl = [{k: v for k, v in d.items() if k != "ulp"} for d in d5]
     monkeypatch.setattr(pg, "load_declared", lambda case: (decl if case == "syn" else [], ["T"]))
     assert pg.evaluate("syn", d5, "manifest")["ok"]
-    assert not pg.evaluate("syn", d1, "manifest")["ok"]                  # 多一條(沒宣告)
+    assert not pg.evaluate("syn", [*d5, *md], "manifest")["ok"]           # 多一條(沒宣告)
     r = pg.evaluate("syn", [], "manifest")
     assert not r["ok"] and len(r["missing_declared"]) == 1               # 少一條(宣告了卻沒發生)
     monkeypatch.setattr(pg, "load_declared", lambda case: ([], []))
     assert pg.evaluate("syn", [], "manifest")["ok"]
+    assert pg.evaluate("syn", d1, "manifest")["ok"] and not pg.evaluate("syn", d5, "manifest")["ok"]       # 沒宣告的浮點差 <= 4 ulp 是數值雜訊;5 ulp 就不是
     # additive:只有『新增的鍵』且符合模式才被允許
     added = copy.deepcopy(BASE)
     added["vehicle"] = {"kind": "x"}
@@ -287,6 +291,23 @@ def test_modes_exact_ulp4_manifest_and_additive(tmp_path, monkeypatch):
 
 def _tokens(where: str) -> list[tuple[str, str]]:
     return re.findall(r"\.([^.\[\]]+)|\[(\d+)\]", where[1:] if where.startswith("$") else where)
+
+
+def _master_where(e: dict, every: list[dict]) -> str:
+    """差異引擎的 JSON 路徑用**新輸出**的索引:同一個陣列前面被插入元素(op=add)時,換回母帶的索引。"""
+    where = e["where"]
+    for a in every:
+        if (a["case"], a["file"], a["kind"], a["op"]) != (e["case"], e["file"], "json", "add") or not str(a["where"]).endswith("]"):
+            continue
+        prefix, _, k = a["where"][:-1].rpartition("[")
+        m = re.match(re.escape(prefix) + r"\[(\d+)\]", where)
+        if m and int(m.group(1)) > int(k):
+            where = f"{prefix}[{int(m.group(1)) - 1}]" + where[m.end():]
+    return where
+
+
+# 套用順序:JSON 新增先做(改動的路徑用新索引)、Markdown 改動先做(改動用母帶行號,新增用新行號)
+_APPLY_ORDER = {("json", "add"): 0, ("json", "change"): 1, ("md", "change"): 2, ("md", "add"): 3}
 
 
 def _apply_entry(root: Path, e: dict) -> None:
@@ -332,7 +353,7 @@ def test_declared_catalogue_applies_to_the_master_and_manifest_mode_accepts_exac
         pytest.skip("Copter 母帶不在這台機器上(var/ 不進版控)")
     new = tmp_path / "new"
     shutil.copytree(md, new)
-    for e in entries:
+    for e in sorted(entries, key=lambda x: _APPLY_ORDER[(x["kind"], x["op"])]):
         _apply_entry(new, e)
     diffs = pg.compare_trees(case, md, new)["diffs"]
     assert len(diffs) == len(entries) and entries
@@ -347,9 +368,9 @@ def test_declared_catalogue_applies_to_the_master_and_manifest_mode_accepts_exac
 
 def test_real_expected_diffs_file_enforces_exactly_the_declared_entries():
     """沒有 monkeypatch 時,真實 EXPECTED_DIFFS.json 的 id 是啟用的:manifest 模式要求差異集合恰等於宣告(沒發生宣告的差異也失敗)。
-    Hero 的宣告只有 E-ARM-FIRST 那兩條;沒有宣告過的 case,任何差異都不被允許。"""
+    Hero 的宣告是 E-ARM-FIRST 那兩條加 E-FW-463 的 29 條;沒有宣告過的 case,任何差異都不被允許。"""
     entries, active = pg.load_declared("copter124")
-    assert active == ["E-TRUNC-N", "E-SCALE-124", "E-ARM-FIRST", "E-GEOM-SRC"] and len(entries) == 6                      # 4 條 E-TRUNC-N(n、raw_count、truncated_tail、md 列)+ 2 條 E-SCALE-124
+    assert active == ["E-TRUNC-N", "E-SCALE-124", "E-ARM-FIRST", "E-GEOM-SRC", "E-FW-463"] and len(entries) == 6                     # 4 條 E-TRUNC-N(n、raw_count、truncated_tail、md 列)+ 2 條 E-SCALE-124
     assert {(e["file"], e["op"]) for e in entries} == {("inventory/inventory.json", "change"), ("inventory/inventory.json", "add"), ("inventory/inventory.md", "change"),
                                                        ("segments/segments.json", "change"), ("segments/segments.md", "change")}
     undeclared = [{"case": "copter124", "file": "x/x.json", "kind": "json", "op": "change", "where": "$.a", "old": 1, "new": 2}]
@@ -357,7 +378,9 @@ def test_real_expected_diffs_file_enforces_exactly_the_declared_entries():
     assert not pg.evaluate("copter124", [*[dict(e) for e in entries], *undeclared], "manifest")["ok"]       # 多出一條沒宣告的:失敗
     assert pg.evaluate("copter124", [dict(e) for e in entries], "manifest")["ok"]
     hero_entries, _ = pg.load_declared("hero")
-    assert [(e["file"], e["op"]) for e in hero_entries] == [("segments/segments.json", "add"), ("segments/segments.md", "add")]
+    assert [(e["file"], e["op"]) for e in hero_entries[:2]] == [("segments/segments.json", "add"), ("segments/segments.md", "add")]            # E-ARM-FIRST
+    assert len(hero_entries) == 2 + 29 and {e["op"] for e in hero_entries[2:]} == {"change"}                                                  # E-FW-463:模式名／單位註記的改寫
+    assert {e["file"] for e in hero_entries[2:]} == {"inventory/inventory.json", "inventory/inventory.md", "rate/rate.json", "rate_lag3/rate.json", "segments/segments.json", "segments/segments.md"}
     assert pg.evaluate("hero", [dict(e) for e in hero_entries], "manifest")["ok"] and not pg.evaluate("hero", [], "manifest")["ok"]       # 少一條(宣告了卻沒發生)也失敗
     hero_undeclared = [{**undeclared[0], "case": "hero"}]
     assert not pg.evaluate("hero", [*[dict(e) for e in hero_entries], *hero_undeclared], "manifest")["ok"]
@@ -380,31 +403,33 @@ def hero_run(tmp_path_factory):
 
 
 def test_hero_golden_reproduces_exactly_the_declared_changes(hero_run):
-    """Hero 重跑 20 個檔:9 個位元相同(全部 Markdown,除了 segments.md);11 個檔不同,而且差異恰等於宣告——
-    十個 json 的 ``vehicle`` 鍵(允許新增的鍵;Stage 7 起 rate、rate_lag3、balance,Stage 8 起 yaw、yaw_ge3m、compare_self、兩個 params 也有)、segments 多一列 armed(E-ARM-FIRST)。
-    每個 json 除了頂層 ``vehicle`` 一個鍵都沒變;Hero 的 Markdown(含 yaw、compare、params)一個位元都不能變。"""
+    """Hero 重跑 20 個檔:8 個位元相同(全部 Markdown);12 個檔不同,而且差異恰等於宣告——
+    十個 json 的 ``vehicle`` 鍵(允許新增的鍵;Stage 7 起 rate、rate_lag3、balance,Stage 8 起 yaw、yaw_ge3m、compare_self、兩個 params 也有)、segments 多一列 armed(E-ARM-FIRST)、
+    4.6.3 的模式名與單位註記(E-FW-463:inventory、segments、rate／rate_lag3 的 ROut 註記)。其餘 json 與 Markdown(含 yaw、compare、params)一個位元都不能變。"""
     out, res = hero_run
     assert res["errors"] == {}
     cmp = pg.compare_trees("hero", pg.master_dir(pg.load_corpus()["cases"]["hero"]), out)
     changed = sorted(f["file"] for f in cmp["files"] if f["status"] != "identical")
-    assert cmp["n_files"] == 20 and changed == ["balance/balance.json", "compare_self/compare.json", "inventory/inventory.json", "params_874611a/params.json", "params_vs_vendor/params.json",
+    assert cmp["n_files"] == 20 and changed == ["balance/balance.json", "compare_self/compare.json", "inventory/inventory.json", "inventory/inventory.md", "params_874611a/params.json", "params_vs_vendor/params.json",
                                                 "rate/rate.json", "rate_lag3/rate.json", "segments/segments.json", "segments/segments.md", "yaw/yaw.json", "yaw_ge3m/yaw.json"], changed
     ev = pg.evaluate("hero", cmp["diffs"], pg.default_mode())
     assert ev["ok"] and ev["allowed_added"] == 10 and not ev["missing_declared"], _fmt({"case": "hero", **ev})
     veh_only = ("rate/rate.json", "rate_lag3/rate.json", "balance/balance.json", "yaw/yaw.json", "yaw_ge3m/yaw.json", "compare_self/compare.json", "params_874611a/params.json", "params_vs_vendor/params.json")
-    adds = [d for d in cmp["diffs"] if d["file"] in veh_only]
-    assert sorted((d["file"], d["where"], d["op"]) for d in adds) == sorted((f, "$.vehicle", "add") for f in veh_only)             # 這八個 json 除了頂層 vehicle 一個鍵都沒變
+    adds = [d for d in cmp["diffs"] if d["file"] in veh_only and d["op"] == "add"]
+    assert sorted((d["file"], d["where"], d["op"]) for d in adds) == sorted((f, "$.vehicle", "add") for f in veh_only)             # 這八個 json 新增的只有頂層 vehicle 一個鍵
+    other = {(d["file"], d["where"]) for d in cmp["diffs"] if d["file"] in veh_only and d["op"] != "add" and not pg._ulp_noise(d)}   # 數值雜訊(<= 4 ulp)不算
+    assert other == {(f, f"$.windows[{i}].axes.roll.output.note") for f in ("rate/rate.json", "rate_lag3/rate.json") for i in range(4)}   # 其餘只有 E-FW-463 的 ROut 註記
     assert not pg.evaluate("hero", cmp["diffs"], "exact")["ok"]
-    # inventory.md 沒變(Hero 的 Markdown 一個位元都不能動);segments.md 只多一行
-    assert [d["op"] for d in cmp["diffs"] if d["file"].endswith(".md")] == ["add"]
+    # Markdown:segments.md 多一行(E-ARM-FIRST),其餘只有 E-FW-463 宣告的改行
+    assert sorted((d["file"], d["op"]) for d in cmp["diffs"] if d["file"].endswith(".md") and d["op"] == "add") == [("segments/segments.md", "add")]
 
 
 def test_hero_check_case_api(hero_run, tmp_path, monkeypatch):
-    """check_case(公開入口,CLI / 閘門用的那條)在『重跑』結果等於母帶加宣告差異時回 ok(9/20 位元相同);重跑本身用上面已產生的輸出代替,不再跑第二次。"""
+    """check_case(公開入口,CLI / 閘門用的那條)在『重跑』結果等於母帶加宣告差異時回 ok(8/20 位元相同);重跑本身用上面已產生的輸出代替,不再跑第二次。"""
     out, res = hero_run
     monkeypatch.setattr(pg, "run_case", lambda name, dst, corpus=None, reader="path": (shutil.copytree(out, dst, dirs_exist_ok=True), res)[1])
     r = pg.check_case("hero", mode="manifest", work_dir=tmp_path / "w")
-    assert r["status"] == "ok" and r["n_files"] == 20 and r["identical"] == 9 and r["superseded"] == 0 and r["n_diffs"] == 12 and r["allowed_added"] == 10, _fmt(r)
+    assert r["status"] == "ok" and r["n_files"] == 20 and r["identical"] == 8 and r["superseded"] == 0 and r["n_diffs"] == 12 + 29 and r["allowed_added"] == 10, _fmt(r)
     assert pg.check_case("hero", mode="exact", work_dir=tmp_path / "w2")["status"] == "FAIL"
 
 
@@ -434,8 +459,9 @@ def test_tampered_hero_master_is_caught(hero_run, tmp_path):
         cur = cur[k]
     cur[floats[0][-1]] = math.nextafter(cur[floats[0][-1]], math.inf)
     rj.write_text(json.dumps(obj, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    before = {d["where"] for d in pg.compare_trees("hero", GOLDEN / "hero" / "v1", out)["diffs"] if d["file"] == "rate/rate.json"}
     cmp = pg.compare_trees("hero", fake, out)
-    rate_diffs = [d for d in cmp["diffs"] if d["file"] == "rate/rate.json" and d["op"] == "change"]          # (其他檔與 vehicle 鍵的宣告差異另外比;這裡只看被竄改的那個浮點)
+    rate_diffs = [d for d in cmp["diffs"] if d["file"] == "rate/rate.json" and d["where"] not in before]          # (宣告差異、vehicle 鍵與數值雜訊竄改前就有;這裡只看被竄改的那個浮點)
     assert len(rate_diffs) == 1 and rate_diffs[0]["ulp"] == 1.0
     assert not pg.evaluate("hero", rate_diffs, "exact")["ok"]
     assert pg.evaluate("hero", rate_diffs, "ulp4")["ok"]

@@ -541,8 +541,9 @@ def test_plane_mode_table_is_the_old_firmware_table():
     assert V._QP_ATTITUDE_MODES == firmware.Q_MODES
     qp = V.detect(F(ver_fws=FW_PLANE, params={"Q_ENABLE": 1.0}))
     assert qp.modes == firmware.PLANE_MODES_874611A and qp.attitude_modes == firmware.Q_MODES
-    # 舊的 firmware.mode_name 在『未驗證韌體』時加註記、已驗證時就是裸名稱;裸名稱必須與 profile 的完全相同
-    unverified = firmware.FirmwareId("ArduPlane", "4.6.3", "3fc7011a", None, "VER", {})
+    # 舊的 firmware.mode_name 在『模式表沒查證過的韌體』時加註記、已驗證時就是裸名稱;裸名稱必須與 profile 的完全相同
+    # (4.6.3 的 3fc7011a 模式表已逐項查證,不再當『未驗證』的例子,見 test_pid_firmware_463.py;這裡改用 4.7.1)
+    unverified = firmware.FirmwareId("ArduPlane", "4.7.1", "dbe79216", None, "VER", {})
     verified = firmware.FirmwareId("ArduPlane", "4.8.0-dev", "874611aa", None, "VER", {})
     assert verified.verified and not unverified.verified
     for n in list(firmware.PLANE_MODES_874611A) + [9, 27, 99]:
@@ -557,7 +558,7 @@ def test_hero_mode_texts_equal_the_old_firmware_mode_name(hero):
     nums = sorted({int(x) for x in log.read("MODE", ("ModeNum",))["ModeNum"]})
     assert nums == [17, 18, 19]
     for n in nums:
-        assert firmware.mode_name(n, fw) == log.profile.mode_name(n) + "（編號依 874611a，未驗證）"
+        assert firmware.mode_name(n, fw) == log.profile.mode_name(n)          # Hero 是 4.6.3(3fc7011a):模式表已逐項查證,不再加『未驗證』
     assert [log.profile.mode_name(n) for n in nums] == ["QSTABILIZE", "QHOVER", "QLOITER"]
 
 

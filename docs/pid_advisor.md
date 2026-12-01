@@ -43,6 +43,7 @@ ArduPlane QuadPlane、一般 4+1 VTOL（四顆固定升力馬達、一顆前推�
 
 韌體版本有三個候選，**分析前一定要問清楚實機跑哪一個**：原廠參數檔 4.6.3、Pioneer 那顆 Cube Orange+ 出廠 4.7.1（`dbe79216`）、
 本專案 HIL／SITL 的 4.8.0-dev `874611aa`（自訂分支，不是任何 stable）。三者的位置控制器參數名不同（見 §8）。
+**2026-11-13 查到：Hero 實機 log（`20261026_hero_01`）的 `VER` 是 ArduPlane 4.6.3（`3fc7011a`，CubeOrangePlus）**；使用者同意之後以 4.6.3 為 Hero 的調參版本（PID 規劃 `docs/PLAN_pid_tracking_zh.md` S0）。Pioneer 的版本仍未確認。
 
 ---
 
@@ -198,8 +199,12 @@ GUI「判讀」頁的中止條件格列出這六個條件，其中四個由分�
   `Q_P_ACCZ_FF/D_FF/PDMX/SMAX` 的韌體轉換表只改名不乘倍率，與物理等效倍率不一致（兩機原廠值都是 0，目前不受影響）。
   工具用的精簡表 `pid_advisor/data/param_renames.json` 由 `pid_advisor/scripts/build_renames.py` 產生（測試會檢查兩者同步）。
 - `python -m pid_advisor params <檔> --firmware 874611a` 會逐名對照目標版本的參數名清單；名稱不在清單內、或屬於已知改名的舊名，
-  報告會標出來並寫「可產生可匯入檔：否」（工具本身不產生任何可匯入檔；這個旗標是給變更提案用的閘門）。目前只有 874611a 有完整參數名清單；
+  報告會標出來並寫「可產生可匯入檔：否」（工具本身不產生任何可匯入檔；這個旗標是給變更提案用的閘門）。由原始碼建置的完整清單只有 874611a；
   其他版本的檢查要先補該版本的清單（從同版本 `.BIN` 的 `PARM` 或官方版本化參數頁取得），沒補之前一律「未驗證」。
+- **ArduPlane 4.6.3（Hero 實機，2026-11-13，PID 規劃 S0）**：
+  - 參數名清單 `--firmware plane-4.6.3`（別名 `3fc7011`）取自 Hero log 的 PARM（1,264 個，**非原始碼**；被 `*_ENABLE` 關掉的參數群不在表內，來源登錄 SRC-463-NAMES）。對照它時**不套改名表**（4.6.3 的舊名本來就是對的名字；874611a 的新名在這份名單裡算「未知」）。GUI 參數頁的名單下拉多一個選項，預設仍不檢查任何名單。
+  - 用本機 4.6.3 原始碼（SRC-463-LOCAL）逐項查證：模式編號（與 874611a 相同，沒有 26 AUTOLAND）、PID 旗標位元、PIQx／RATE 的寫入條件，以及 `RATE.ADes`／`RATE.A`（**4.6.3 寫 cm/s²，FMTU 的 ×0.01 換算後就是 m/s²；874611a 寫的是 m/s²**）、`RATE.ROut`、`PIQR.Tar`（rad/s）的單位。Hero 的模式名稱因此不再加「未驗證」，單位註記換成 4.6.3 的說明（`pid_advisor/firmware.py` 的 `PARTIAL_CHECKS`、`PLANE_MODE_TABLES`；黃金差異 E-FW-463）。
+  - **整個版本仍是「未查證」**（`FirmwareId.verified` 為 False，不在 `KNOWN_FIRMWARE`）：知識庫與判讀規則大多引用 874611a 的行號，沒有逐條對照到 4.6.3；GUI 的 .param 匯出閘門（`core.pid_types.proposal_gate`）要求韌體已查證，所以 Hero 仍不匯出 .param。要不要把整個 4.6.3 標成已查證，要使用者另外決定。
 
 ---
 

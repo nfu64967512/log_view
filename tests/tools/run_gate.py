@@ -100,6 +100,8 @@ GATES["all"] = [*GATES["fast"], *GATES["engine"], *GATES["gui"], *GATES["crash"]
 def child_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     env = dict(os.environ)
     env.update({"PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1", "QT_QPA_PLATFORM": "offscreen"})
+    # 黃金母帶是逐位元比對:OpenBLAS 在這台 Ryzen 9900X 自動選的 AVX-512 核心會讓 yaw 的結果差上千 ulp;固定 Haswell 核心才重現母帶(2026-11-30)
+    env.setdefault("OPENBLAS_CORETYPE", "Haswell")
     env.pop("TUNING_MATRIX", None)
     env.update(extra or {})
     return env

@@ -30,8 +30,8 @@ from .session import (CORE_STAGES, EVIDENCE_KINDS, STAGE_INVENTORY, STAGE_PROFIL
 NOTE_SIMULATED = "模擬資料沒有 .bin 位元組(記憶體表格)：只有『調參』頁可用"
 NOTE_NO_PARM = "這份 log 沒有 PARM(參數紀錄)"
 LOG_PARAMS_LABEL = "log 內參數"          # ``paramfile.from_params`` 的顯示名(差異的 b 端)
-#: 參數頁的名單選項(``--firmware`` 的值);``57591cb`` 是 ``copter-4.6.1`` 的別名(同一份檔),不重複列
-FIRMWARE_KEYS = ("874611a", "copter-4.6.1")
+#: 參數頁的名單選項(``--firmware`` 的值);``57591cb`` 是 ``copter-4.6.1``、``3fc7011`` 是 ``plane-4.6.3`` 的別名(同一份檔),不重複列
+FIRMWARE_KEYS = ("874611a", "plane-4.6.3", "copter-4.6.1")
 #: 單位晶片優先列出的欄位(依這個機型的訊息名展開;log 沒有的略過)
 _KEY_FIELDS = (("RATE", "R"), ("RATE", "ROut"), ("ATT", "Roll"), ("{thr}", "CRt"), ("{thr}", "ThO"), ("{pid}", "P"), ("RCOU", "C1"), ("BAT", "Volt"))
 
