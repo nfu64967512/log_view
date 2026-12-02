@@ -56,3 +56,62 @@ def test_qss_has_shell_selectors():
 def test_status_chips_never_use_good_green():
     chip_rules = [line for line in theme.QSS.splitlines() if "StatusChip" in line]
     assert chip_rules and not any(theme.S_GOOD.lower() in line.lower() for line in chip_rules)
+
+
+# ---------------------------------------------------------------- 導覽與 log 卡
+
+GROUPS = [("回放", [("map", "3D 地圖", "M2 4l4-1.5"), ("play", "軌跡播放", "M4 3l9 5-9 5z")]),
+          ("飛控", [("pid", "PID 調參", "M2 11c2 0 2-6 4-6")])]
+
+
+def test_nav_click_emits_and_checks(qapp):
+    from ui.shell import NavRail
+    nav = NavRail(GROUPS)
+    got = []
+    nav.pageRequested.connect(got.append)
+    nav.button("pid").click()
+    assert got == ["pid"] and nav.current() == "pid"
+    assert nav.button("pid").isChecked() and not nav.button("map").isChecked()
+
+
+def test_set_current_is_silent(qapp):
+    from ui.shell import NavRail
+    nav = NavRail(GROUPS)
+    got = []
+    nav.pageRequested.connect(got.append)
+    nav.set_current("play")
+    assert got == [] and nav.current() == "play"
+
+
+def test_nav_groups_and_order(qapp):
+    from ui.shell import NavRail
+    nav = NavRail(GROUPS)
+    assert nav.keys() == ["map", "play", "pid"]
+    assert [lab.text() for lab in nav.findChildren(QLabel, "NavGroup")] == ["回放", "飛控"]
+
+
+def test_nav_buttons_do_not_take_focus(qapp):
+    from ui.shell import NavRail
+    nav = NavRail(GROUPS)
+    assert all(nav.button(k).focusPolicy() == Qt.FocusPolicy.NoFocus for k in nav.keys())
+
+
+def test_svg_icon_renders(qapp):
+    from ui.shell import svg_icon
+    assert not svg_icon("M4 3l9 5-9 5z", "#CBD5E1").isNull()
+
+
+def test_log_card_states(qapp):
+    from ui.shell import LogCard
+    c = LogCard()
+    assert (c.lbl_name.text(), c.lbl_window.text()) == ("尚未載入", "")
+    c.set_log("00000124.BIN", "Hero · QuadPlane · 飛行 03:05")
+    c.set_window("12.0 – 184.5 s")
+    assert c.lbl_name.text() == "00000124.BIN" and "12.0" in c.lbl_window.text()
+    hits = []
+    c.openRequested.connect(lambda: hits.append("o"))
+    c.simRequested.connect(lambda: hits.append("s"))
+    c.btn_open.click()
+    c.btn_sim.click()
+    assert hits == ["o", "s"]
+    assert c.btn_open.focusPolicy() == Qt.FocusPolicy.NoFocus and c.btn_sim.focusPolicy() == Qt.FocusPolicy.NoFocus
