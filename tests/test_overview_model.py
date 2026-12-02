@@ -6,8 +6,9 @@ from types import SimpleNamespace as NS
 from ui.overview_model import overview_summary
 
 
-def ld(sources, duration, segs):
-    return NS(sources={k: NS(n=n) for k, n in sources.items()}, duration=duration,
+def ld(sources, last, segs):
+    """log 長 = t_last − t_base(含事件 / 訊息,和時間軸一致;不是只算位置資料的 duration)。"""
+    return NS(sources={k: NS(n=n) for k, n in sources.items()}, t_base=100.0, t_last=100.0 + last, duration=last - 30,
               segments=[NS(t0=a, t1=b) for a, b in segs])
 
 

@@ -1,4 +1,7 @@
-"""改版計畫 6:通用的看板頁 ``ui/page_board.py``(資料總覽、軌跡播放、報告)與工具型頁面的外框。"""
+"""改版計畫 6:單卡頁 ``ui/page_board.py``(資料總覽、軌跡播放、報告、欄位瀏覽、參數、訊息)。
+
+只有一張卡的頁面不用小工具板(編排只會把唯一的卡收掉),改成撐滿整頁的卡片外框;資料總覽另有一句結論。
+"""
 from __future__ import annotations
 
 import os
@@ -8,12 +11,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest  # noqa: E402
-from PyQt6.QtCore import QSettings  # noqa: E402
 from PyQt6.QtGui import QRegion  # noqa: E402
 from PyQt6.QtWidgets import QApplication, QLabel, QTextEdit  # noqa: E402
 
 from ui import plots, theme  # noqa: E402
-from ui.page_board import BoardPage, framed  # noqa: E402
+from ui.page_board import framed  # noqa: E402
 
 
 @pytest.fixture
@@ -23,31 +25,41 @@ def qapp():
     return app
 
 
-def make(tmp_path, verdict=True):
-    plot = plots.OverviewPlot()
-    p = BoardPage("t", [("sources", "資料來源", plot, 12, False)], verdict=verdict,
-                  settings=QSettings(str(tmp_path / "p.ini"), QSettings.Format.IniFormat))
-    p.resize(1200, 900)
-    p.show()
+def show(w, size=(1200, 800)):
+    w.resize(*size)
+    w.show()
     QApplication.processEvents()
-    return p, plot
+    return w
 
 
-def test_verdict_and_edit(qapp, tmp_path):
-    p, _ = make(tmp_path)
-    assert p.board.visible_keys() == ["sources"] and p.btn_edit.toolTip()
-    assert not p.lbl_verdict.isVisibleTo(p)
+def test_card_fills_the_page(qapp):
+    """報告框 / 圖要跟著頁面長高,不能停在元件預設高度(QTextEdit 192 px、圖 500 px 左右)。"""
+    txt = QTextEdit("報告")
+    w = show(framed("ATE 文字報告", txt))
+    assert txt.height() > 0.8 * w.height(), (txt.height(), w.height())
+    plot = plots.OverviewPlot()
+    p = show(framed("位置來源", plot, verdict=True), (1200, 1000))
     p.set_verdict("2 個位置來源。")
-    assert p.lbl_verdict.text() == "2 個位置來源。" and p.lbl_verdict.isVisibleTo(p)
-    p.btn_edit.click()
-    assert p.board.is_edit()
-    q, _ = make(tmp_path, verdict=False)
-    q.set_verdict("x")
-    assert not q.lbl_verdict.isVisibleTo(q)
+    QApplication.processEvents()
+    assert plot.height() > 0.75 * p.height(), (plot.height(), p.height())
 
 
-def test_set_time_only_on_screen(qapp, tmp_path, monkeypatch):
-    p, plot = make(tmp_path)
+def test_verdict_and_tool_frame(qapp):
+    body = QLabel("欄位")
+    w = show(framed("欄位瀏覽", body))
+    assert w.card.lbl_title.text() == "欄位瀏覽" and w.card.body is body
+    assert not w.card.btn_hide.isVisibleTo(w) and not hasattr(w, "btn_edit")
+    w.set_verdict("x")
+    assert not w.lbl_verdict.isVisibleTo(w)                 # 工具型頁面沒有結論句
+    v = show(framed("位置來源", QLabel("p"), verdict=True))
+    assert not v.lbl_verdict.isVisibleTo(v)
+    v.set_verdict("2 個位置來源。")
+    assert v.lbl_verdict.text() == "2 個位置來源。" and v.lbl_verdict.isVisibleTo(v)
+
+
+def test_set_time_only_on_screen(qapp, monkeypatch):
+    plot = plots.OverviewPlot()
+    p = show(framed("位置來源", plot))
     calls = []
     monkeypatch.setattr(plot, "set_time", calls.append)
     p.set_time(1.0)
@@ -55,33 +67,15 @@ def test_set_time_only_on_screen(qapp, tmp_path, monkeypatch):
     monkeypatch.setattr(plot.canvas, "visibleRegion", lambda: QRegion())
     p.set_time(2.0)
     assert calls == [1.0]
-    monkeypatch.undo()
-    monkeypatch.setattr(plot, "set_time", calls.append)
-    p.board.set_hidden("sources", True)
-    p.board.set_hidden("sources", False)
-    for _ in range(3):
-        QApplication.processEvents()
-    assert calls[-1] == 2.0
+    m = show(framed("訊息", QLabel("m")))
+    m.set_time(3.0)                                            # 沒有圖的工具頁:不出錯
 
 
-def test_export_png_uses_the_plot(qapp, tmp_path, monkeypatch):
-    p, plot = make(tmp_path)
+def test_export_png_only_for_plots(qapp, monkeypatch):
+    plot = plots.OverviewPlot()
+    p = show(framed("位置來源", plot))
     got = []
     monkeypatch.setattr(plot, "save_png", lambda path, dpi=160: got.append(path))
     assert p.export_png("a.png") and got == ["a.png"]
-    t = BoardPage("r", [("report", "文字報告", QTextEdit("x"), 12, False)],
-                  settings=QSettings(str(tmp_path / "r.ini"), QSettings.Format.IniFormat))
-    t.resize(600, 400)
-    t.show()
-    QApplication.processEvents()
-    out = str(tmp_path / "r.png")
-    assert t.export_png(out) and os.path.getsize(out) > 0
-
-
-def test_framed_tool_page(qapp):
-    body = QLabel("欄位")
-    w = framed("欄位瀏覽", body)
-    w.show()
-    QApplication.processEvents()
-    assert w.card.lbl_title.text() == "欄位瀏覽" and w.card.body is body and body.isVisibleTo(w)
-    assert not w.card.btn_hide.isVisibleTo(w)
+    r = show(framed("ATE 文字報告", QTextEdit("x")))
+    assert not callable(getattr(r, "export_png", None))     # 報告頁不是圖:主視窗照舊回「目前分頁不是圖表」

@@ -13,7 +13,8 @@ def overview_summary(logdata) -> str:
     names = sorted(k for k, s in logdata.sources.items() if s.n)
     if not names:
         return "log 裡沒有位置來源。"
-    head = f"{len(names)} 個位置來源（{'、'.join(names)}），log 長 {_mmss(logdata.duration)}，"
+    # log 長 = t_last − t_base:含事件 / 訊息,和時間軸、解鎖段的截止點一致(duration 只算位置資料)
+    head = f"{len(names)} 個位置來源（{'、'.join(names)}），log 長 {_mmss(logdata.t_last - logdata.t_base)}，"
     segs = logdata.segments
     if not segs:
         return head + "log 裡沒有解鎖飛行段。"

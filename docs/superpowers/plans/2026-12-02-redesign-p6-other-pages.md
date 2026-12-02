@@ -5,7 +5,7 @@
 **Goal:** 規格「沒有草稿的 7 頁」的最後 6 頁：資料總覽、軌跡播放、報告改成小工具板（寫得出結論才寫：只有資料總覽有）；欄位瀏覽、參數、訊息是工具型頁面，只加卡片外框，不加結論句。
 
 **Architecture:**
-- `ui/page_board.py`：`BoardPage(key, cards, *, verdict=False, settings=None)` = 頁頂（「編排版面」＋可選的一句結論）＋ `WidgetBoard(key)`；`set_verdict(text)`、`set_time(t)`（只轉給 `board.on_screen` 的卡，捲動 / 版面變動後補上）、`export_png(path)`（第一張看得到的 PlotWidget 存圖，沒有就整頁 grab）。`framed(title, body)` = 只有外框的單張卡（工具型頁面用）。
+- `ui/page_board.py`：`framed(title, body, *, verdict=False)` → `CardPage`：撐滿整頁的單張卡（審查後：單卡頁不用小工具板，編排只會把唯一的卡收掉、縮窄；報告框也不會停在 192 px）；可選一句結論、`set_time` 只給看得到的畫布、只有圖才有 `export_png`。
 - `ui/overview_model.py`：`overview_summary(logdata) -> str`，只讀 `sources` / `duration` / `segments`。
 - `MainWindow`：導覽改指向 `pg_overview` / `pg_play` / `pg_report` / `pg_fields` / `pg_params` / `pg_msgs`；原本的 `p_overview` / `p_play` / `txt_report` / `browser` / `params` / `messages` 屬性不變（放進卡片）。`tabs.currentWidget() is self.p_overview` 這類判斷改成頁物件。
 

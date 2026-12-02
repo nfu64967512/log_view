@@ -28,7 +28,7 @@ from . import plots, theme
 from .attitude import AttitudeIndicator
 from .crash import CrashPanel
 from .overview_model import overview_summary
-from .page_board import BoardPage, framed
+from .page_board import framed
 from .ekfsource import EkfSourcePanel
 from .fieldplot import FieldPlot
 from .flowcal import FlowCalPanel
@@ -518,9 +518,9 @@ class MainWindow(QMainWindow):
         self.p_crash.analyzeRequested.connect(lambda: self._run_crash(force=True))
         self.p_crash.set_report(None, message="載入 log 後,切到這個分頁分析失事 / 失效原因")
         self.tabs.addTab(self.p_crash, "失事分析")
-        # 資料總覽 / 軌跡播放(計畫 6):圖放進看板卡;只有總覽寫得出一句結論
-        self.pg_overview = BoardPage("overview", [("sources", "位置來源與時間涵蓋", self.p_overview, 12, False)], verdict=True)
-        self.pg_play = BoardPage("play", [("play", "參考 vs 估測 軌跡播放", self.p_play, 12, False)])
+        # 資料總覽 / 軌跡播放(計畫 6):一張卡撐滿整頁;只有總覽寫得出一句結論
+        self.pg_overview = framed("位置來源與時間涵蓋", self.p_overview, verdict=True)
+        self.pg_play = framed("參考 vs 估測 軌跡播放", self.p_play)
         self.tabs.addTab(self.pg_overview, "資料總覽")
         self.tabs.addTab(self.pg_play, "軌跡播放")
         self.p_map.seeked.connect(self._seek)
@@ -558,7 +558,7 @@ class MainWindow(QMainWindow):
         self.txt_report = QTextEdit()
         self.txt_report.setReadOnly(True)
         self.txt_report.setPlainText("計算後在此顯示完整文字報告。")
-        self.pg_report = BoardPage("report", [("report", "ATE 文字報告", self.txt_report, 12, False)])
+        self.pg_report = framed("ATE 文字報告", self.txt_report)
         self.tabs.addTab(self.pg_report, "報告")
         self.tabs.currentChanged.connect(self._on_tab_changed)
 
