@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PyQt6.QtCore import QEventLoop, QPoint, QPointF, Qt, QTimer  # noqa: E402
 from PyQt6.QtGui import QWheelEvent  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QComboBox, QFileDialog, QLabel, QMessageBox  # noqa: E402
 
 from core import align as align_mod  # noqa: E402
 from core import fakebin, sim  # noqa: E402
@@ -454,6 +454,37 @@ def main() -> int:
         check("空白鍵切換播放(不會觸發左側按鈕)", pb.is_playing() != was
               and len(w.logdata.segments) == len(segs))
         pb.pause()
+
+        print("\n[左側導覽不搶播放快捷鍵]")
+        QTest.mouseClick(w.nav.button("pid"), Qt.MouseButton.LeftButton)
+        _pump(80)
+        fw = QApplication.focusWidget()
+        check("點導覽後焦點在右側", fw is not None and (fw is right or right.isAncestorOf(fw)),
+              f"({type(fw).__name__ if fw else None})")
+        was = pb.is_playing()
+        QTest.keyClick(fw or right, Qt.Key.Key_Space)
+        _pump(80)
+        check("點導覽後空白鍵仍切換播放", pb.is_playing() != was)
+        pb.pause()
+        unguarded = [c for c in right.findChildren(QComboBox) if not c.view().property("_popupKeyGuard")]
+        check("右側每個下拉清單都裝了按鍵保護(含搬進來的 ATE 設定 / 欄位等頁)", not unguarded, f"({len(unguarded)} 個沒有)")
+
+        print("\n[ATE 設定頁的存圖鈕存最後看過的圖表]")
+        w.tabs.setCurrentWidget(w.p_err)
+        _pump(150)
+        w.show_page("ate")
+        _pump(50)
+        png_last = os.path.join(d, "last_chart.png")
+        orig_dlg, orig_info = QFileDialog.getSaveFileName, QMessageBox.information
+        QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (png_last, ""))
+        QMessageBox.information = staticmethod(lambda *a, **k: QMessageBox.StandardButton.Ok)   # 「目前分頁不是圖表」不能卡住測試
+        try:
+            w.on_export_png()
+            _pump(100)
+        finally:
+            QFileDialog.getSaveFileName, QMessageBox.information = orig_dlg, orig_info
+        check("在 ATE 設定頁按存圖 → 存出最後看過的圖表", os.path.isfile(png_last) and os.path.getsize(png_last) > 20000,
+              f"({os.path.getsize(png_last) if os.path.isfile(png_last) else 0} B)")
 
         print("\n[匯出檔名]")
         name = MainWindow._default_name(w.result, w.logdata, ".csv")

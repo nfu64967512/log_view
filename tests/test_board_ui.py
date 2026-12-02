@@ -90,6 +90,12 @@ def test_restore_tolerates_stale_and_corrupt(board, qapp):
     b3 = make_board(s)
     b3.restore()
     assert b3.visible_keys() == ["a", "b", "c", "d"]
+    for bad in ({"v": 1, "order": 5}, {"v": 1, "order": [["a"]], "span": {}, "hidden": []}, {"v": 1, "order": ["a"], "hidden": [{}]},
+                {"v": 1, "order": ["a", "b"], "span": {"a": 4.0, "b": True}, "hidden": []}, {"v": 1, "order": None, "span": [], "hidden": "a"}):
+        s.setValue("board/t", json.dumps(bad))
+        b4 = make_board(s)
+        b4.restore()                                    # 型別不對也不當機,不合法的部分用預設
+        assert set(b4.visible_keys()) == {"a", "b", "c", "d"} and all(type(b4.span(k)) is int for k in b4.visible_keys()), bad
 
 
 def test_narrow_board_stacks_full_width(board):

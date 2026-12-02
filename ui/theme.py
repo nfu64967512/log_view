@@ -153,13 +153,13 @@ QComboBox, QLineEdit, QDoubleSpinBox, QSpinBox {{
     border-radius: 6px;
     padding: 5px 8px;
     color: {INK};
-    selection-background-color: {C_REF};
+    selection-background-color: {PRIMARY};
 }}
 QComboBox:hover, QDoubleSpinBox:hover {{ border-color: #475569; }}
 QComboBox::drop-down {{ border: none; width: 20px; }}
 QComboBox QAbstractItemView {{
     background: #141C2E; border: 1px solid {BORDER};
-    selection-background-color: {C_REF}; color: {INK}; outline: none;
+    selection-background-color: {PRIMARY}; color: {INK}; outline: none;
 }}
 QDoubleSpinBox::up-button, QDoubleSpinBox::down-button,
 QSpinBox::up-button, QSpinBox::down-button {{ width: 16px; background: #273248; border: none; }}
@@ -221,7 +221,7 @@ QSplitter::handle {{ background: {BORDER}; }}
 QMenuBar {{ background: {PANEL}; color: {INK_2}; }}
 QMenuBar::item:selected {{ background: #273248; }}
 QMenu {{ background: #141C2E; border: 1px solid {BORDER}; color: {INK_2}; }}
-QMenu::item:selected {{ background: {C_REF}; color: #ffffff; }}
+QMenu::item:selected {{ background: {PRIMARY}; color: #ffffff; }}
 """
 
 # --- 播放面板(ui/timeline.py);全部限定在 #Playback 內,不影響 matplotlib 工具列 ---

@@ -110,6 +110,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("AESIL Log Viewer — 飛行 log 檢視與絕對軌跡誤差分析")
         self.resize(1560, 1000)
         self.logdata = None
+        self._last_chart_page = None             # 最後看過的圖表分頁(ATE 設定頁的「存圖 PNG」存它)
         self.result = None
         self._play_res = None        # 與目前設定一致的結果(計算失敗時為 None,播放不沿用舊結果)
         self._err_track = None
@@ -273,6 +274,8 @@ class MainWindow(QMainWindow):
         right = self._build_right()
         for page, label in ((self._ate_page, "ATE 設定"), (self.browser, "欄位瀏覽"), (self.params, "參數"), (self.messages, "訊息")):
             self.tabs.addTab(page, label)
+        guard_popup_keys(self.tabs)                     # 搬進右側的頁(ATE 設定 / 欄位…)的下拉清單:開著時方向鍵等交給清單
+        self._right = right
         self.tabs.tabBar().hide()                       # 改由左側導覽切換(計畫 1);分頁本身與 currentChanged 的行為不變
         self._nav_pages = {key: getattr(self, attr) for _g, items in self.NAV for key, attr, _l, _i in items}
         self.tabs.currentChanged.connect(self._on_tab_for_nav)
@@ -309,13 +312,17 @@ class MainWindow(QMainWindow):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)    # 點導覽時焦點不能停在這裡:空白鍵 / 方向鍵是右側的播放快捷鍵
         scroll.setWidget(self.nav)
         v.addWidget(scroll, 1)
         return col
 
     def show_page(self, key: str) -> None:
-        """導覽 key → 切到對應分頁(``NAV``)。"""
+        """導覽 key → 切到對應分頁(``NAV``);焦點交給右側(播放快捷鍵只在右側生效,同以前點分頁列)。"""
         self.tabs.setCurrentWidget(self._nav_pages[key])
+        fw = QApplication.focusWidget()
+        if fw is None or not (fw is self._right or self._right.isAncestorOf(fw)):
+            self._right.setFocus()
 
     def page_key(self, w: QWidget) -> str | None:
         return next((k for k, page in self._nav_pages.items() if page is w), None)
@@ -948,6 +955,8 @@ class MainWindow(QMainWindow):
 
     def _on_tab_changed(self, _i: int = -1):
         w = self.tabs.currentWidget()
+        if self._exportable(w):
+            self._last_chart_page = w
         if w is self.p_map and self._map_pending is not None:
             self._refresh_map(self._map_pending[0])
         if w is self.p_tune:
@@ -1406,14 +1415,20 @@ class MainWindow(QMainWindow):
             return
         self.statusBar().showMessage(f"已匯出 {path}")
 
+    @staticmethod
+    def _exportable(w) -> bool:
+        return (isinstance(w, (plots.PlotWidget, Map3DWidget)) or callable(getattr(w, "export_png", None))
+                or callable(getattr(w, "save_card_png", None)))
+
     def on_export_png(self):
         w = self.tabs.currentWidget()
-        if (not isinstance(w, (plots.PlotWidget, Map3DWidget)) and not callable(getattr(w, "export_png", None))
-                and not callable(getattr(w, "save_card_png", None))):
+        if w is self._ate_page and self._last_chart_page is not None:
+            w = self._last_chart_page                   # 「存圖 PNG」鈕在 ATE 設定頁上:存最後看過的那張圖
+        if not self._exportable(w):
             QMessageBox.information(self, "無法存圖", "目前分頁不是圖表,請切到任一張圖再存。")
             return
         res, ld = self.result, self.logdata
-        tab = re.sub(r"\s+", "", self.tabs.tabText(self.tabs.currentIndex()))
+        tab = re.sub(r"\s+", "", self.tabs.tabText(self.tabs.indexOf(w)))
         default = self._default_name(res, ld, f"_{tab}.png") if res is not None else f"{tab}.png"
         path, _ = QFileDialog.getSaveFileName(self, "儲存圖表", default, "PNG 影像 (*.png)")
         if not path:

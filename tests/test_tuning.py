@@ -1450,10 +1450,6 @@ def main():
     return 1 if failed else 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
-
 def test_param_file_keeps_only_names_this_log_has():
     """.param 只放有目前值(取自這份 log 的 PARM)的建議:名字不在這塊飛控上,寫進檔案也載不進去。"""
     from core.tuning_model import DIR_DOWN, DIR_UP, Finding, Suggestion, TuningReport
@@ -1474,3 +1470,7 @@ def test_param_file_keeps_group_params_the_same_file_enables():
            Suggestion("INS_HNTC2_FREQ", DIR_SET, "", current=None, proposed=80.0)]
     rep = TuningReport(0.0, 1.0, 1.0, "copter", "quad X", "ATC_", {}, {}, [Finding("x", "warn", None, "", "", sug)], {})
     assert rep.param_file().splitlines()[1:] == ["INS_HNTCH_ENABLE,1", "INS_HNTCH_FREQ,112", "INS_HNTCH_BW,55.9"]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

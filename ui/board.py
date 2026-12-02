@@ -177,13 +177,16 @@ class WidgetBoard(QWidget):
             st = None
         if not isinstance(st, dict) or st.get("v") != 1:
             return
-        saved = [k for k in dict.fromkeys(st.get("order") or []) if k in self._cards]
+        # 登錄檔的值可能被手改或來自別的版本:每一項都驗型別,不合法的部分用預設(bool 是 int 的子類別,寬度要排除它)
+        order = st.get("order") if isinstance(st.get("order"), list) else []
+        saved = [k for k in dict.fromkeys(k for k in order if isinstance(k, str)) if k in self._cards]
         new = [k for k in self._default if k not in saved]
         self._order = saved + new
         spans = st.get("span") if isinstance(st.get("span"), dict) else {}
-        self._span = {k: (spans.get(k) if spans.get(k) in SPANS else self._cards[k].default_span) for k in self._cards}
+        self._span = {k: (v if type(v) is int and v in SPANS else self._cards[k].default_span)
+                      for k in self._cards for v in (spans.get(k),)}
         hidden = st.get("hidden") if isinstance(st.get("hidden"), list) else []
-        self._hidden = {k for k in hidden if k in self._cards} | {k for k in new if self._cards[k].default_hidden}
+        self._hidden = {k for k in hidden if isinstance(k, str) and k in self._cards} | {k for k in new if self._cards[k].default_hidden}
         self._relayout()
         self.layoutChanged.emit()
 

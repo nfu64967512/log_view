@@ -53,6 +53,12 @@ def test_qss_has_shell_selectors():
         assert sel in theme.QSS
 
 
+def test_selection_highlights_keep_text_readable():
+    rules = [line for line in theme.QSS.splitlines() if "selection-background-color" in line or "::item:selected" in line]
+    assert rules and not any(theme.C_REF in line for line in rules)       # 亮藍底配白字只有 2.5:1
+    assert contrast("#FFFFFF", theme.PRIMARY) >= 4.5
+
+
 def test_status_chips_never_use_good_green():
     chip_rules = [line for line in theme.QSS.splitlines() if "StatusChip" in line]
     assert chip_rules and not any(theme.S_GOOD.lower() in line.lower() for line in chip_rules)
