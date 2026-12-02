@@ -1,6 +1,6 @@
 """主視窗:仿 plot.ardupilot.org(UAV Log Viewer)的版面。
 
-左側導覽(log 卡 + 回放 / 飛控 / VIO 精度 / 感測器 / 資料五組)、右側上方欄位圖 + 下方 3D 地圖與各分析頁、
+左側導覽(log 卡 + 回放 / 飛控 / VIO 精度 / 感測器 / 資料五組)、右側上方欄位圖 + 下方 3D 地圖與各分析頁(VIO 的圖合在「誤差分析」)、
 底部時間軸播放列 —— 地圖、欄位圖、各分析圖與訊息表都跟著同一個播放頭。
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from PyQt6.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QKeySequence
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBox,
                              QFileDialog, QGridLayout, QHBoxLayout, QLabel,
-                             QDockWidget, QMainWindow, QMessageBox, QProgressBar, QPushButton,
+                             QDockWidget, QMainWindow, QMessageBox, QPushButton,
                              QScrollArea, QSplitter, QTabWidget, QTextEdit, QVBoxLayout,
                              QWidget)
 
@@ -34,6 +34,8 @@ from .flowcal import FlowCalPanel
 from .map3d import Map3DWidget, build_scene
 from .pid.panel import PidPanel
 from .shell import LogCard, NavRail
+from .vio_model import vio_summary
+from .vio_page import VioPage
 from .sidebar import FieldBrowser, MessagesPanel, ParamsPanel
 from .timeline import PlaybackPanel, guard_popup_keys
 from .widgets import Card, LegendChip, StatsTable, StatTile
@@ -80,21 +82,14 @@ class _WheelGuard(QObject):
 
 
 class MainWindow(QMainWindow):
-    #: 左側導覽(改版計畫 1):群組 → [(key, 分頁屬性名, 標籤, 16×16 SVG path)]。VIO 的 7 項與臨時的「ATE 設定」在計畫 3 合併成「誤差分析」
+    #: 左側導覽(改版計畫 1;計畫 3 把 VIO 的 7 頁與「ATE 設定」合併成「誤差分析」):群組 → [(key, 分頁屬性名, 標籤, 16×16 SVG path)]
     NAV = [
         ("回放", [("map", "p_map", "3D 地圖", "M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5z M6 2.5v9.5 M10 4v9.5"),
                   ("overview", "p_overview", "資料總覽", "M2.5 2.5h4.5v4.5h-4.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5h-4.5z M9 9h4.5v4.5H9z"),
                   ("play", "p_play", "軌跡播放", "M4 3l9 5-9 5z")]),
         ("飛控", [("pid", "p_pid", "PID 調參", "M2 11c2 0 2-6 4-6s2 6 4 6 2-6 4-6"),
                   ("crash", "p_crash", "失事分析", "M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5")]),
-        ("VIO 精度", [("ate", "_ate_page", "ATE 設定", "M3 4h10 M3 8h10 M3 12h10 M5 2.5v3 M10 6.5v3 M7 10.5v3"),
-                      ("top", "p_top", "平面軌跡", "M2 13l4-5 3 3 5-7"),
-                      ("heat", "p_heat", "誤差熱點", "M3 3h10v10H3z M3 8h10 M8 3v10"),
-                      ("p3d", "p_3d", "3D 軌跡", "M8 2l5.5 3v6L8 14l-5.5-3V5z M8 8v6 M8 8l5.5-3 M8 8L2.5 5"),
-                      ("err", "p_err", "誤差時序", "M2 12l3-4 3 2 3-6 3 3"),
-                      ("axis", "p_axis", "軸向誤差", "M3 4h7 M3 8h10 M3 12h5"),
-                      ("dist", "p_dist", "誤差分佈", "M3 13V9 M6 13V5 M9 13V3 M12 13V8"),
-                      ("stats", "_stats_page", "統計表", "M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13"),
+        ("VIO 精度", [("vio", "p_vio", "誤差分析", "M2 13l4-5 3 3 5-7"),
                       ("ekf", "p_ekf", "EKF 來源", "M3 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M8 3v10 M3 8h10")]),
         ("感測器", [("flow", "p_flow", "光流校準", "M2 5h9 M9 2.5l2.5 2.5L9 7.5 M14 11H5 M7 8.5L4.5 11 7 13.5")]),
         ("資料", [("fields", "browser", "欄位瀏覽", "M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13"),
@@ -110,7 +105,6 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("AESIL Log Viewer — 飛行 log 檢視與絕對軌跡誤差分析")
         self.resize(1560, 1000)
         self.logdata = None
-        self._last_chart_page = None             # 最後看過的圖表分頁(ATE 設定頁的「存圖 PNG」存它)
         self.result = None
         self._play_res = None        # 與目前設定一致的結果(計算失敗時為 None,播放不沿用舊結果)
         self._err_track = None
@@ -264,15 +258,15 @@ class MainWindow(QMainWindow):
         a.triggered.connect(self.p_map.view_all)
         m.addAction(a)
         for text, key in (("切到「欄位瀏覽」", "fields"), ("切到「參數」", "params"),
-                          ("切到「訊息」", "msgs"), ("切到「ATE 設定」", "ate")):
+                          ("切到「訊息」", "msgs"), ("切到「ATE 設定」", "vio")):
             a = QAction(text, self)
-            a.triggered.connect(lambda _=False, k=key: self.show_page(k))
+            a.triggered.connect(lambda _=False, k=key: self._view_page(k))
             m.addAction(a)
 
     def _build_ui(self):
         left = self._build_left()
         right = self._build_right()
-        for page, label in ((self._ate_page, "ATE 設定"), (self.browser, "欄位瀏覽"), (self.params, "參數"), (self.messages, "訊息")):
+        for page, label in ((self.browser, "欄位瀏覽"), (self.params, "參數"), (self.messages, "訊息")):
             self.tabs.addTab(page, label)
         guard_popup_keys(self.tabs)                     # 搬進右側的頁(ATE 設定 / 欄位…)的下拉清單:開著時方向鍵等交給清單
         self._right = right
@@ -291,6 +285,10 @@ class MainWindow(QMainWindow):
 
     def _build_left(self) -> QWidget:
         """左側導覽欄:log 卡 + 分組導覽(``NAV``)。原本左側的 ATE 分析 / 欄位 / 參數 / 訊息四頁搬進 ``self.tabs``(見 ``_build_ui``)。"""
+        self.log_card = LogCard()
+        self.log_card.openRequested.connect(self.on_open)
+        self.log_card.simRequested.connect(self.on_load_sim)
+        self.progress = self.log_card.progress              # 解析 .bin 的進度條在 log 卡上(計畫 3)
         self._ate_page = self._build_ate_panel()
         self.browser = FieldBrowser()
         self.params = ParamsPanel()
@@ -303,9 +301,6 @@ class MainWindow(QMainWindow):
         v = QVBoxLayout(col)
         v.setContentsMargins(12, 14, 12, 14)
         v.setSpacing(8)
-        self.log_card = LogCard()
-        self.log_card.openRequested.connect(self.on_open)
-        self.log_card.simRequested.connect(self.on_load_sim)
         v.addWidget(self.log_card)
         self.nav = NavRail([(g, [(k, label, icon) for k, _attr, label, icon in items]) for g, items in self.NAV])
         self.nav.pageRequested.connect(self.show_page)
@@ -316,6 +311,11 @@ class MainWindow(QMainWindow):
         scroll.setWidget(self.nav)
         v.addWidget(scroll, 1)
         return col
+
+    def _view_page(self, key: str) -> None:
+        self.show_page(key)
+        if key == "vio":
+            self.p_vio.show_settings(True)                 # 「切到 ATE 設定」= 誤差分析頁 + 打開右側抽屜
 
     def show_page(self, key: str) -> None:
         """導覽 key → 切到對應分頁(``NAV``);焦點交給右側(播放快捷鍵只在右側生效,同以前點分頁列)。"""
@@ -339,25 +339,11 @@ class MainWindow(QMainWindow):
         v.setSpacing(9)
 
         # --- 資料 ---
-        c = Card("1. 資料來源")
-        row = QHBoxLayout()
-        b1 = QPushButton("開啟 .bin…")
-        b1.clicked.connect(self.on_open)
-        b2 = QPushButton("模擬資料")
-        b2.setToolTip("產生一段含已知 VIO 誤差(偏航 1.5°、尺度 1.004、漂移)的方形任務,用來試跑流程。\n"
-                      "「檔案」選單另有「開機到關機一份 log、兩次 ARM」的多航段模擬資料")
-        b2.clicked.connect(self.on_load_sim)
-        for b in (b1, b2):
-            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)   # 不搶焦點:空白鍵是播放鍵,不該重新載入
-        row.addWidget(b1); row.addWidget(b2)
-        c.add_layout(row)
+        c = Card("1. 資料來源")                          # 開檔 / 模擬資料 / 進度條在左上的 log 卡(計畫 3)
         self.lbl_file = QLabel("尚未載入")
         self.lbl_file.setObjectName("Hint")
         self.lbl_file.setWordWrap(True)
         c.add(self.lbl_file)
-        self.progress = QProgressBar()
-        self.progress.setVisible(False)
-        c.add(self.progress)
         v.addWidget(c)
 
         # --- 軌跡選擇 ---
@@ -447,25 +433,26 @@ class MainWindow(QMainWindow):
         v.addWidget(self.btn_run)
 
         # --- 結果磚 ---
-        c = Card("結果")
+        self._kpi_body = QWidget()                        # 「誤差分析」頁的重點數字卡(計畫 3;原左側「結果」卡)
+        kv = QVBoxLayout(self._kpi_body)
+        kv.setContentsMargins(0, 0, 0, 0)
         g = QGridLayout()
         g.setSpacing(8)
         self.tile_3d = StatTile("ATE RMSE(3D)")
         self.tile_2d = StatTile("ATE RMSE(水平)")
         self.tile_p95 = StatTile("3D P95")
         self.tile_max = StatTile("3D 最大")
-        g.addWidget(self.tile_3d, 0, 0); g.addWidget(self.tile_2d, 0, 1)
-        g.addWidget(self.tile_p95, 1, 0); g.addWidget(self.tile_max, 1, 1)
+        g.addWidget(self.tile_3d, 0, 0); g.addWidget(self.tile_2d, 0, 1); g.addWidget(self.tile_p95, 0, 2)
+        g.addWidget(self.tile_max, 1, 0)
         # 移動距離:標籤隨所選來源改名(GPS / VISP …),見 _show_result
         self.tile_dist_ref = StatTile(self._DIST_LABEL_REF, decimals=1)
         self.tile_dist_est = StatTile(self._DIST_LABEL_EST, decimals=1)
-        g.addWidget(self.tile_dist_ref, 2, 0); g.addWidget(self.tile_dist_est, 2, 1)
-        c.add_layout(g)
+        g.addWidget(self.tile_dist_ref, 1, 1); g.addWidget(self.tile_dist_est, 1, 2)
+        kv.addLayout(g)
         self.lbl_align_info = QLabel("")
         self.lbl_align_info.setObjectName("Hint")
         self.lbl_align_info.setWordWrap(True)
-        c.add(self.lbl_align_info)
-        v.addWidget(c)
+        kv.addWidget(self.lbl_align_info)
 
         row = QHBoxLayout()
         for text, slot in (("匯出 CSV", self.on_export_csv),
@@ -523,12 +510,6 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.p_crash, "失事分析")
         self.tabs.addTab(self.p_overview, "資料總覽")
         self.tabs.addTab(self.p_play, "軌跡播放")
-        self.tabs.addTab(self.p_top, "平面軌跡")
-        self.tabs.addTab(self.p_heat, "誤差熱點")
-        self.tabs.addTab(self.p_3d, "3D 軌跡")
-        self.tabs.addTab(self.p_err, "誤差時序")
-        self.tabs.addTab(self.p_axis, "軸向誤差")
-        self.tabs.addTab(self.p_dist, "誤差分佈")
         self.p_map.seeked.connect(self._seek)
 
         tbl = self._stats_page = QWidget()
@@ -545,7 +526,15 @@ class MainWindow(QMainWindow):
         hint.setWordWrap(True)
         tv.addWidget(hint)
         tv.addStretch(1)
-        self.tabs.addTab(tbl, "統計表")
+        #: 「誤差分析」頁(計畫 3):原本 7 個 VIO 分頁的圖與統計表放進小工具板;右側抽屜是 ATE 設定(原左側面板)
+        cards = [("kpi", "重點數字", self._kpi_body, 12, False), ("top", "平面軌跡", self.p_top, 6, False),
+                 ("err", "偏差隨時間", self.p_err, 6, False), ("axis", "哪個方向偏最多", self.p_axis, 4, False),
+                 ("dist", "偏差分佈", self.p_dist, 4, False), ("heat", "哪裡偏差大", self.p_heat, 4, False),
+                 ("stats", "統計表", tbl, 6, True), ("p3d", "3D 軌跡", self.p_3d, 6, True)]
+        for _k, _title, w, _span, _hidden in cards[1:]:
+            w.setMinimumHeight(280)
+        self.p_vio = VioPage(cards, self._ate_page)
+        self.tabs.addTab(self.p_vio, "誤差分析")
         self.p_ekf = EkfSourcePanel()
         self.tabs.addTab(self.p_ekf, "EKF 來源")
         self.p_flow = FlowCalPanel()
@@ -936,7 +925,7 @@ class MainWindow(QMainWindow):
                 self._flow_timer.start()
 
     def _on_window_requested(self, t0: float, t1: float):
-        """時間軸 / 飛行段選單要求改分析區間(log 絕對秒)→ 寫回「ATE 設定」頁的起訖欄位。"""
+        """時間軸 / 飛行段選單要求改分析區間(log 絕對秒)→ 寫回 ATE 設定(誤差分析頁右側)的起訖欄位。"""
         if self.logdata is None:
             return
         tb = self.logdata.t_base
@@ -955,8 +944,6 @@ class MainWindow(QMainWindow):
 
     def _on_tab_changed(self, _i: int = -1):
         w = self.tabs.currentWidget()
-        if self._exportable(w):
-            self._last_chart_page = w
         if w is self.p_map and self._map_pending is not None:
             self._refresh_map(self._map_pending[0])
         if w is self.p_tune:
@@ -1252,6 +1239,7 @@ class MainWindow(QMainWindow):
             t.set(None)
         self.tile_dist_ref.set_label(self._DIST_LABEL_REF)
         self.tile_dist_est.set_label(self._DIST_LABEL_EST)
+        self.p_vio.set_summary(None)
 
     def _update_ekf_source(self, res):
         """EKF 來源分頁的洩漏係數:參考 = GPS(經緯度)、估測 = VIO(局部 NED)才算得出來。"""
@@ -1264,7 +1252,7 @@ class MainWindow(QMainWindow):
         if (est.kind != KIND_NED or is_ekf(res.est_name)
                 or ref.kind != KIND_GLOBAL or is_ekf(res.ref_name)):
             self.p_ekf.set_leak(None, "洩漏係數需要:參考 = GPS(經緯度)、估測 = VIO(局部 NED,例如 VISP)。"
-                                      "請在「ATE 設定」頁的「選擇比較的兩條軌跡」選好。")
+                                      "請在「誤差分析」頁右側 ATE 設定的「選擇比較的兩條軌跡」選好。")
             return
         try:
             lr = ekfsrc.leak_analysis(ld, res.est_name, res.ref_name, ekfsrc.pick_ekf_source(ld),
@@ -1330,6 +1318,7 @@ class MainWindow(QMainWindow):
         self.lbl_origin.setText(f"ENU 原點:{res.origin_desc}" if res.origin_desc else "")
 
         self.table.set_stats(s)
+        self.p_vio.set_summary(vio_summary(res, self.logdata.t_base))
         self._update_ekf_source(res)
         self.txt_report.setPlainText(pipeline.format_report(res, self.logdata))
         for p in self._result_plots():
@@ -1338,7 +1327,7 @@ class MainWindow(QMainWindow):
         self._refresh_map(res)
         self._set_play_result(res)
         if self.tabs.currentWidget() is self.p_overview:
-            self.tabs.setCurrentWidget(self.p_top)
+            self.tabs.setCurrentWidget(self.p_vio)
         self._on_tab_changed()
         self.statusBar().showMessage(
             f"{res.est_name} 相對 {res.ref_name}:3D RMSE {s['3d']['rmse']:.3f} m,"
@@ -1421,9 +1410,7 @@ class MainWindow(QMainWindow):
                 or callable(getattr(w, "save_card_png", None)))
 
     def on_export_png(self):
-        w = self.tabs.currentWidget()
-        if w is self._ate_page and self._last_chart_page is not None:
-            w = self._last_chart_page                   # 「存圖 PNG」鈕在 ATE 設定頁上:存最後看過的那張圖
+        w = self.tabs.currentWidget()                     # 誤差分析頁:存整頁看板;單張圖用卡片裡的 matplotlib 工具列
         if not self._exportable(w):
             QMessageBox.information(self, "無法存圖", "目前分頁不是圖表,請切到任一張圖再存。")
             return
@@ -1479,7 +1466,8 @@ class MainWindow(QMainWindow):
 HELP_TEXT = """AESIL Log Viewer — 操作方式仿 plot.ardupilot.org(UAV Log Viewer)
 
 版面
-• 左側導覽:上方 log 卡(開啟 .bin / 模擬資料、分析區間),下方分組切換各頁;ATE 設定、欄位瀏覽、參數、訊息也在這裡。
+• 左側導覽:上方 log 卡(開啟 .bin / 模擬資料、解析進度、分析區間),下方分組切換各頁。
+• 誤差分析:平面軌跡、偏差隨時間、方向、分佈、熱點、統計表、3D 軌跡是同一頁的小工具;ATE 設定在右側抽屜。
 • 右側上方:欄位圖(畫了欄位才展開);下方:3D 地圖與各分析分頁。
 • 底部:時間軸。所有圖、地圖、訊息表都跟著同一個播放頭。
 

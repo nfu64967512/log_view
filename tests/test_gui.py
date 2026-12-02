@@ -11,10 +11,10 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from PyQt6.QtCore import QEventLoop, QPoint, QPointF, Qt, QTimer  # noqa: E402
+from PyQt6.QtCore import QEventLoop, QPoint, QPointF, QSettings, Qt, QTimer  # noqa: E402
 from PyQt6.QtGui import QWheelEvent  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QComboBox, QFileDialog, QLabel, QMessageBox  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QComboBox, QFileDialog, QLabel, QMenu, QMessageBox  # noqa: E402
 
 from core import align as align_mod  # noqa: E402
 from core import fakebin, sim  # noqa: E402
@@ -43,6 +43,9 @@ def _visible_cursors(page) -> int:
 
 
 def main() -> int:
+    # 設定(小工具板版面、地圖、下載目錄…)寫到暫存 ini,不碰使用者的登錄:測試會打開 3D 卡等,留在登錄會改到使用者的 app
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, tempfile.mkdtemp(prefix="test_gui_settings_"))
     app = QApplication.instance() or QApplication(sys.argv)
     app.setStyleSheet(theme.QSS)
     w = MainWindow()
@@ -62,7 +65,8 @@ def main() -> int:
     print("[視窗建立]")
     check("主視窗顯示", w.isVisible())
     check("計算鈕在無資料時停用", not w.btn_run.isEnabled())
-    check("分頁數 = 19(VIO 尚未合併;含 ATE 設定、欄位、參數、訊息)", w.tabs.count() == 19, f"(實得 {w.tabs.count()})")
+    check("分頁數 = 12(VIO 7 頁合併成誤差分析)", w.tabs.count() == 12, f"(實得 {w.tabs.count()})")
+    check("VIO 群組只有誤差分析與 EKF 來源", [k for k in w.nav.keys() if k in ("vio", "ekf", "ate", "top")] == ["vio", "ekf"], f"({w.nav.keys()})")
     check("光流校準分頁在 EKF 來源之後", [w.tabs.tabText(i) for i in range(w.tabs.count())].index("光流校準")
           == [w.tabs.tabText(i) for i in range(w.tabs.count())].index("EKF 來源") + 1)
     check("分頁列藏起來", not w.tabs.tabBar().isVisible())
@@ -73,9 +77,9 @@ def main() -> int:
     w.nav.button("pid").click()
     _pump(50)
     check("點導覽切到 PID", w.tabs.currentWidget() is w.p_pid and w.nav.current() == "pid")
-    w.tabs.setCurrentWidget(w.p_top)
+    w.tabs.setCurrentWidget(w.p_vio)
     _pump(50)
-    check("程式切分頁時導覽跟著變", w.nav.current() == "top")
+    check("程式切分頁時導覽跟著變", w.nav.current() == "vio")
     check("log 卡空狀態", w.log_card.lbl_name.text() == "尚未載入")
     check("欄位圖一開始收起", w.vsplit.sizes()[0] == 0)
     check("無資料時播放鈕停用", not w.playback.btn_play.isEnabled())
@@ -94,6 +98,9 @@ def main() -> int:
         check("解析出 GPS / VISP / POS", {"GPS", "VISP", "POS"} <= set(w.logdata.sources),
               f"({sorted(w.logdata.sources)})")
         check("進度條已隱藏", not w.progress.isVisible())
+        check("log 卡有進度條", w.progress is w.log_card.progress)
+        check("誤差分析結論", w.p_vio.lbl_verdict.text().startswith("平均偏差 "), f"({w.p_vio.lbl_verdict.text()[:40]})")
+        check("重點數字卡含統計磚", w.p_vio.board.card("kpi").isAncestorOf(w.tile_3d))
         check("log 卡顯示檔名", w.log_card.lbl_name.text() == "gui_sim.bin", f"({w.log_card.lbl_name.text()})")
         check("log 卡顯示分析區間", w.log_card.lbl_window.text().endswith(" s"), f"({w.log_card.lbl_window.text()})")
         check("計算鈕已啟用", w.btn_run.isEnabled())
@@ -132,7 +139,7 @@ def main() -> int:
         w.dock_att.toggleViewAction().trigger()
         _pump(100)
         check("姿態儀浮動視窗:打開後顯示", w.dock_att.isVisible())
-        w.tabs.setCurrentWidget(w.p_top)          # 停在別的分頁,姿態儀仍要跟著播放頭
+        w.show_page("vio")                         # 停在別的分頁,姿態儀仍要跟著播放頭
         w.playback.seek(float(tr.t[i]))
         _pump(100)
         a1 = dict(w.p_att._state or {})
@@ -161,13 +168,12 @@ def main() -> int:
               f"({[(s.label, round(s.t0 - w.logdata.t_base, 1)) for s in w.logdata.segments]})")
 
         print("\n[每張圖都畫得出來]")
-        for i in range(w.tabs.count()):
-            page = w.tabs.widget(i)
-            if not isinstance(page, plots.PlotWidget):
-                continue
-            w.tabs.setCurrentIndex(i)
+        w.p_vio.board.set_hidden("p3d", False)          # 3D 軌跡預設收起:打開來一起檢查
+        charts = [(w.tabs.widget(i), w.tabs.tabText(i)) for i in range(w.tabs.count()) if isinstance(w.tabs.widget(i), plots.PlotWidget)]
+        charts += [(pl, "誤差分析/" + type(pl).__name__) for pl in w._result_plots()]
+        for page, name in charts:
+            w.tabs.setCurrentWidget(w.p_vio if page in w._result_plots() else page)
             _pump(150)
-            name = w.tabs.tabText(i)
             # 佔位訊息的 axes 只有文字、沒有資料 artist(Axes3D 的 axison 語意
             # 與 2D 不同,不能拿來判斷)
             n_art = sum(len(a.lines) + len(a.collections) + len(a.patches)
@@ -204,7 +210,7 @@ def main() -> int:
         print("\n[時間軸游標]")
         tb = w.logdata.t_base
         pb = w.playback
-        w.tabs.setCurrentWidget(w.p_top)
+        w.show_page("vio")
         _pump(200)
         pb.seek(tb + 60.0)
         _pump(80)
@@ -216,11 +222,9 @@ def main() -> int:
         _pump(80)
         check("播放頭在分析區間外 → 平面軌跡游標隱藏", _visible_cursors(w.p_top) == 0)
         check("讀數標示在分析區間外", "區間外" in pb.lbl_readout.text())
-        w.tabs.setCurrentWidget(w.p_err)
-        _pump(200)
         pb.seek(tb + 45.0)
         _pump(80)
-        check("切分頁後誤差時序也有游標", _visible_cursors(w.p_err) > 0)
+        check("同一頁的誤差時序也有游標", _visible_cursors(w.p_err) > 0 and _visible_cursors(w.p_top) > 0)
         pb.seek(tb - 500.0)
         check("播放頭不會跑出 log 範圍", abs(pb.time() - tb) < 1e-9, f"({pb.time() - tb:+.3f} s)")
 
@@ -313,12 +317,12 @@ def main() -> int:
         pipeline.save_csv(w.result, w.logdata, csv_p)
         with open(rep_p, "w", encoding="utf-8") as f:
             f.write(pipeline.format_report(w.result, w.logdata))
-        w.tabs.setCurrentWidget(w.p_top)
+        w.show_page("vio")
         _pump(150)
         pb.seek(0.5 * (w.result.t[0] + w.result.t[-1]))
         _pump(80)
         n_vis = _visible_cursors(w.p_top)
-        w.tabs.currentWidget().save_png(png_p, dpi=120)
+        w.p_top.save_png(png_p, dpi=120)
         for p, lbl, mn in ((csv_p, "CSV", 10000), (rep_p, "報告", 500), (png_p, "PNG", 20000)):
             sz = os.path.getsize(p)
             check(f"{lbl} 寫出", sz > mn, f"({sz // 1024} KB)")
@@ -440,7 +444,7 @@ def main() -> int:
         _pump(50)
         w.spn_gap.setFocus()
         _pump(50)
-        w.tabs.setCurrentWidget(w.p_top)
+        w.show_page("vio")
         _pump(150)
         QTest.mouseClick(w.p_top.canvas, Qt.MouseButton.LeftButton, pos=QPoint(200, 200))
         _pump(50)
@@ -469,11 +473,9 @@ def main() -> int:
         unguarded = [c for c in right.findChildren(QComboBox) if not c.view().property("_popupKeyGuard")]
         check("右側每個下拉清單都裝了按鍵保護(含搬進來的 ATE 設定 / 欄位等頁)", not unguarded, f"({len(unguarded)} 個沒有)")
 
-        print("\n[ATE 設定頁的存圖鈕存最後看過的圖表]")
-        w.tabs.setCurrentWidget(w.p_err)
+        print("\n[誤差分析頁的存圖鈕存整頁看板]")
+        w.show_page("vio")
         _pump(150)
-        w.show_page("ate")
-        _pump(50)
         png_last = os.path.join(d, "last_chart.png")
         orig_dlg, orig_info = QFileDialog.getSaveFileName, QMessageBox.information
         QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (png_last, ""))
@@ -483,7 +485,7 @@ def main() -> int:
             _pump(100)
         finally:
             QFileDialog.getSaveFileName, QMessageBox.information = orig_dlg, orig_info
-        check("在 ATE 設定頁按存圖 → 存出最後看過的圖表", os.path.isfile(png_last) and os.path.getsize(png_last) > 20000,
+        check("在誤差分析頁按存圖 → 存出整頁看板", os.path.isfile(png_last) and os.path.getsize(png_last) > 20000,
               f"({os.path.getsize(png_last) if os.path.isfile(png_last) else 0} B)")
 
         print("\n[匯出檔名]")
@@ -534,8 +536,12 @@ def main() -> int:
         finally:
             w._show_result = orig_show
         check("連續改 4 次只重算 1 次", len(calls) == 1, f"({len(calls)} 次)")
-        w.show_page("ate")
+        w.p_vio.show_settings(False)
+        _pump(50)
+        act = next(a for m in w.menuBar().findChildren(QMenu) for a in m.actions() if a.text() == "切到「ATE 設定」")
+        act.trigger()
         _pump(100)
+        check("檢視選單叫回 ATE 設定抽屜", w.tabs.currentWidget() is w.p_vio and w.p_vio.drawer.isVisible())
         w.cmb_ref.setFocus()
         _pump(50)
         before = w.spn_offset.value()

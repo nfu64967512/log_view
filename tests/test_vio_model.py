@@ -29,7 +29,7 @@ def test_summary_text_and_worst_axis():
     assert v.verdict == "平均偏差 0.42 m，95% 在 0.88 m 以內。偏差最大的方向：高度。"
     assert v.headlines["err"] == "最大 1.31 m，在 01:58" and v.headlines["axis"] == "高度偏最多（95% 在 0.71 m 內）"
     assert v.headlines["dist"] == "95% 在 0.88 m 以內" and v.headlines["top"] == "" and v.worst_axis == "U"
-    assert v.headlines["kpi"] == v.verdict
+    assert v.headlines["kpi"] == ""                         # 結論已寫在頁頂,重點數字卡不重複
 
 
 def test_summary_degenerate():

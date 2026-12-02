@@ -66,6 +66,9 @@ def test_vio_page_forwards_time_to_visible_cards(qapp, tmp_path):
 
     spec = [("a", "A", Spy("a"), 6, False), ("b", "B", Spy("b"), 6, True)]
     p = VioPage(spec, QLabel("d"), settings=QSettings(str(tmp_path / "w.ini"), QSettings.Format.IniFormat))
+    p.resize(1400, 900)
+    p.show()
+    QApplication.processEvents()
     p.set_time(5.0)
     assert got == [("a", 5.0)]
 
@@ -82,3 +85,24 @@ def test_vio_page_edit_toggle_and_export(qapp, tmp_path):
     p.btn_edit.click()
     assert p.board.is_edit()
     assert p.export_png(str(tmp_path / "v.png")) and (tmp_path / "v.png").stat().st_size > 1000
+
+
+def test_vio_page_skips_cards_scrolled_out_of_view(qapp, tmp_path):
+    """播放頭只轉給畫面上看得到的卡:捲到可視範圍外的圖(例:預設排在最下面的 3D 軌跡)被 blit 會讓 Qt 原生崩潰(PlotWidget.set_time 的契約是只對可見的圖呼叫)。"""
+    got = []
+
+    class Spy(QLabel):
+        def set_time(self, t):
+            got.append(self.text())
+
+    spec = []
+    for k in ("a", "b", "c"):
+        s = Spy(k)
+        s.setMinimumHeight(700)
+        spec.append((k, k.upper(), s, 12, False))
+    p = VioPage(spec, QLabel("d"), settings=QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+    p.resize(1400, 900)
+    p.show()
+    QApplication.processEvents()
+    p.set_time(1.0)
+    assert got and "c" not in got

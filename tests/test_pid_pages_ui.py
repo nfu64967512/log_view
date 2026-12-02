@@ -1053,7 +1053,7 @@ def test_main_window_range_selector_to_pages(synth, qapp):
         pump(300)
         assert w.spn_t0.value() == pytest.approx(items[1][1] - ld.t_base, abs=0.06) and w.spn_t1.value() == pytest.approx(items[1][2] - ld.t_base, abs=0.06)
         assert w.p_pid.header.range_kind() == "advisor" and w.p_pid.page_tracking.window_index() == 1                     # 側欄 → 範圍選擇器 → 頁面視窗都跟著
-        assert w.tabs.count() == 19 and w.tabs.tabText(1) == "PID 調參"
+        assert w.tabs.count() == 12 and w.tabs.tabText(1) == "PID 調參"
         w.p_pid.tabs.setCurrentWidget(w.p_pid.page_tracking)
         t = ld.t_base + 4.0
         w._on_time(t)

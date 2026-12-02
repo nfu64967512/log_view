@@ -15,7 +15,7 @@ from .board import BoardCard, WidgetBoard
 from .vio_model import VioSummary
 
 MSG_NO_RESULT = "選好參考與估測軌跡、按「計算 ATE」後，這裡顯示誤差分析"
-DRAWER_W = 340
+DRAWER_W = 400                     # 原左側面板的寬度;再窄「自動估」「存圖 PNG」會被切掉
 
 
 class VioPage(QWidget):
@@ -66,9 +66,11 @@ class VioPage(QWidget):
         self.btn_settings.setChecked(bool(on))
 
     def set_time(self, t) -> None:
+        """播放頭只轉給畫面上看得到的卡。捲到可視範圍外的圖(例:排在最下面的 3D 軌跡)若被 blit,Qt 會原生崩潰;
+        ``PlotWidget.set_time`` 的契約本來就是只對可見的圖呼叫(捲回來之後下一次播放頭更新就跟上)。"""
         for key in self.board.visible_keys():
             body = self.board.card(key).body
-            if hasattr(body, "set_time"):
+            if hasattr(body, "set_time") and body.isVisible() and not body.visibleRegion().isEmpty():
                 body.set_time(t)
 
     def export_png(self, path: str) -> bool:

@@ -39,7 +39,8 @@ def vio_summary(res, t_base: float) -> VioSummary | None:
     else:
         err = f"最大 {mx:.2f} m"
     axis = f"{AXIS_ZH[worst]}偏最多（95% 在 {s['axes'][worst]['p95']:.2f} m 內）" if worst else "三個方向差不多"
-    heads = {"kpi": verdict, "err": err, "axis": axis, "dist": f"95% 在 {p95:.2f} m 以內", "top": "", "heat": "", "stats": "", "p3d": ""}
+    heads = {"kpi": "", "err": err,                    # kpi:結論已在頁頂,卡片不重複
+              "axis": axis, "dist": f"95% 在 {p95:.2f} m 以內", "top": "", "heat": "", "stats": "", "p3d": ""}
     return VioSummary(verdict, heads, worst)
 
 

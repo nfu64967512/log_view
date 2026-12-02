@@ -1145,7 +1145,7 @@ def main_window(qapp):
 
 def test_main_window_tab_layout_and_alias(main_window):
     w = main_window
-    assert w.tabs.count() == 19 and w.tabs.tabText(1) == "PID 調參" and w.tabs.tabText(0) == "3D 地圖"      # 改版計畫 1:左側四頁搬進 tabs
+    assert w.tabs.count() == 12 and w.tabs.tabText(1) == "PID 調參" and w.tabs.tabText(0) == "3D 地圖"      # 改版計畫 1–3:左側頁搬進 tabs、VIO 7 頁合成誤差分析
     assert w.p_tune is w.p_pid and isinstance(w.p_pid, PidPanel) and w.tabs.widget(1) is w.p_pid
 
 
