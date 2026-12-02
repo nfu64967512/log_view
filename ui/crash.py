@@ -253,7 +253,7 @@ class CrashPanel(QWidget):
         vv = QVBoxLayout(verdict)
         vv.setContentsMargins(0, 0, 0, 0)
         vv.setSpacing(10)
-        self.lbl_head = self._wrap("", theme.MUTED)       # 沒有報告時是說明;有報告時是結論細節(rep.summary_zh)
+        self.lbl_head = self._wrap("", theme.INK)         # 沒有報告時是說明;有報告時是第一句白話結論(全文在 tooltip)
         vv.addWidget(self.lbl_head)
         self.lbl_kpis = QLabel("")
         self.lbl_kpis.setTextFormat(Qt.TextFormat.RichText)
@@ -385,6 +385,7 @@ class CrashPanel(QWidget):
         heads = {}
         if s is None:
             self.lbl_head.setText(message)
+            self.lbl_head.setToolTip("")
             self.lbl_kpis.setText("")
             self.lbl_share.setText("")
             self.lbl_na.setText("")
@@ -397,6 +398,7 @@ class CrashPanel(QWidget):
             heads = {"verdict": s.headline, "evidence": s.chart_head, "causes": s.causes_head,
                      "events": "點一列 → 播放頭跳過去；後果不是原因" if s.events else ""}
             self.lbl_head.setText(s.detail)
+            self.lbl_head.setToolTip(s.detail_full)          # 完整結論(含數字與門檻);全文在「完整報告」
             self.lbl_kpis.setText("　　".join(
                 f"<span style='color:{theme.MUTED}'>{k}</span> <b style='font-size:15pt;color:{theme.INK}'>{v}</b>"
                 for k, v in s.kpis))
@@ -420,7 +422,7 @@ class CrashPanel(QWidget):
         self._hyp_rows = [c.hyp for c in s.causes]
         self.tbl_h.setRowCount(len(s.causes))
         for r, c in enumerate(s.causes):
-            for col, text in enumerate((c.title, c.share, c.status + ("　▲ 缺證據" if c.note else ""))):
+            for col, text in enumerate((c.title, c.share, c.status + ("　▲ 缺證據" if c.note and c.level != "out" else ""))):
                 it = QTableWidgetItem(text)
                 if col == 1:
                     it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)

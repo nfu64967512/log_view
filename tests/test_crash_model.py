@@ -66,6 +66,12 @@ def test_cause_rows_keep_honesty_notes():
     assert "正常" not in text and "良好" not in text
 
 
+def test_detail_is_first_sentence():
+    s = crash_summary(ranked_rep(summary_zh="結論:降落觸地後在地面翻覆(不是空中失控)。最可能原因:落地沒判定(信心:高)。1255.23 s 觸地。"))
+    assert s.detail == "降落觸地後在地面翻覆(不是空中失控)。"
+    assert s.detail_full.startswith("結論:降落") and "1255.23" in s.detail_full
+
+
 def test_limits_and_insufficient_wording():
     s = crash_summary(ranked_rep(failed_modules=["motor"], limitations=["門檻以一次真實失事校準"]))
     assert "部分偵測模組未執行" in s.limits and "門檻以 1 次真實失事校準" in s.limits

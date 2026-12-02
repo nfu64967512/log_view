@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from . import crash_card as cc
@@ -52,6 +53,13 @@ class CrashSummary:
     events: list[EventRow] = field(default_factory=list)
     actions: list[tuple[str, str]] = field(default_factory=list)
     chart_head: str = ""
+    detail_full: str = ""        # rep.summary_zh 全文(滑鼠停留);detail 只取第一句白話結論
+
+
+def _first_sentence(s: str) -> str:
+    s = re.sub(r"^結論[:：]\s*", "", (s or "").strip())
+    i = s.find("。")
+    return s if i < 0 else s[:i + 1]
 
 
 def _clk(t: float) -> str:
@@ -106,9 +114,10 @@ def crash_summary(rep) -> CrashSummary | None:
     na = any(h.status in ("not_applicable", "no_evidence") for h in rep.hypotheses)
     events = [EventRow(float(e.t), _clk(e.t), cc.TAG_ZH.get(e.tag, e.tag), e.label, _TAG_LEVEL.get(e.tag, "none"))
               for e in rep.timeline]
-    return CrashSummary(cc.headline(rep), rep.summary_zh or "", _kpis(rep), causes, _causes_head(rep, causes), SHARE_NOTE,
+    return CrashSummary(cc.headline(rep), _first_sentence(rep.summary_zh), _kpis(rep), causes, _causes_head(rep, causes), SHARE_NOTE,
                         NA_NOTE if na else "", "　·　".join(cc._limit_bits(rep)), events,
-                        [(s, rec) for s, _c, rec in cc.action_items(rep)], _chart_head(rep.anchors))
+                        [(s, rec) for s, _c, rec in cc.action_items(rep)], _chart_head(rep.anchors),
+                        rep.summary_zh or "")
 
 
 __all__ = ["CauseRow", "EventRow", "CrashSummary", "crash_summary", "SHARE_NOTE", "NA_NOTE"]

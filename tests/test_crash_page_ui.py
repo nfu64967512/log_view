@@ -54,6 +54,8 @@ def test_crash_page_placeholder(panel):
     assert panel.tbl_h.rowCount() == 6 and panel.tbl_t.rowCount() == 4 and panel.btn_png.isEnabled()
     assert "缺必要證據" in panel.tbl_h.item(1, 2).toolTip() and "非機率" in panel.lbl_share.text()
     assert panel.tbl_h.item(4, 2).text() == "— 已排除（信心中）" and "不代表沒問題" in panel.lbl_na.text()
+    assert panel.tbl_h.item(1, 2).text().endswith("▲ 缺證據") and "缺證據" not in panel.tbl_h.item(4, 2).text()
+    assert panel.lbl_head.toolTip() == "觸地後飛控沒判定落地。"
     assert "部分偵測模組未執行" in panel.lbl_limits.text()
     assert "後果不是原因" in panel.board.card("events").lbl_headline.text()
     panel.tbl_h.selectRow(4)
