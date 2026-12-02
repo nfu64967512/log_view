@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from PyQt6.QtCore import QEventLoop, QPoint, QPointF, Qt, QTimer  # noqa: E402
 from PyQt6.QtGui import QWheelEvent  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QMessageBox  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox  # noqa: E402
 
 from core import align as align_mod  # noqa: E402
 from core import fakebin, sim  # noqa: E402
@@ -62,13 +62,21 @@ def main() -> int:
     print("[視窗建立]")
     check("主視窗顯示", w.isVisible())
     check("計算鈕在無資料時停用", not w.btn_run.isEnabled())
-    check("分頁數 = 15(含 EKF 來源、失事分析、光流校準)", w.tabs.count() == 15, f"(實得 {w.tabs.count()})")
+    check("分頁數 = 19(VIO 尚未合併;含 ATE 設定、欄位、參數、訊息)", w.tabs.count() == 19, f"(實得 {w.tabs.count()})")
     check("光流校準分頁在 EKF 來源之後", [w.tabs.tabText(i) for i in range(w.tabs.count())].index("光流校準")
           == [w.tabs.tabText(i) for i in range(w.tabs.count())].index("EKF 來源") + 1)
-    check("第二個分頁是 PID 調參", w.tabs.tabText(1) == "PID 調參")
-    check("第一個分頁是 3D 地圖", w.tabs.tabText(0) == "3D 地圖")
-    check("左側四個分頁", [w.side.tabText(i) for i in range(w.side.count())]
-          == ["ATE 分析", "欄位", "參數", "訊息"])
+    check("分頁列藏起來", not w.tabs.tabBar().isVisible())
+    check("第一個分頁是 3D 地圖、第二個是 PID 調參", w.tabs.tabText(0) == "3D 地圖" and w.tabs.tabText(1) == "PID 調參")
+    check("導覽群組", [lab.text() for lab in w.nav.findChildren(QLabel, "NavGroup")] == ["回放", "飛控", "VIO 精度", "感測器", "資料"])
+    check("沒有左側舊分頁", not hasattr(w, "side"))
+    check("導覽項目都對得到分頁", all(w.tabs.indexOf(w._nav_pages[k]) >= 0 for k in w.nav.keys()), f"({w.nav.keys()})")
+    w.nav.button("pid").click()
+    _pump(50)
+    check("點導覽切到 PID", w.tabs.currentWidget() is w.p_pid and w.nav.current() == "pid")
+    w.tabs.setCurrentWidget(w.p_top)
+    _pump(50)
+    check("程式切分頁時導覽跟著變", w.nav.current() == "top")
+    check("log 卡空狀態", w.log_card.lbl_name.text() == "尚未載入")
     check("欄位圖一開始收起", w.vsplit.sizes()[0] == 0)
     check("無資料時播放鈕停用", not w.playback.btn_play.isEnabled())
 
@@ -86,6 +94,8 @@ def main() -> int:
         check("解析出 GPS / VISP / POS", {"GPS", "VISP", "POS"} <= set(w.logdata.sources),
               f"({sorted(w.logdata.sources)})")
         check("進度條已隱藏", not w.progress.isVisible())
+        check("log 卡顯示檔名", w.log_card.lbl_name.text() == "gui_sim.bin", f"({w.log_card.lbl_name.text()})")
+        check("log 卡顯示分析區間", w.log_card.lbl_window.text().endswith(" s"), f"({w.log_card.lbl_window.text()})")
         check("計算鈕已啟用", w.btn_run.isEnabled())
         check("預設參考 = GPS", w.cmb_ref.currentData() == "GPS",
               f"({w.cmb_ref.currentData()})")
@@ -493,7 +503,7 @@ def main() -> int:
         finally:
             w._show_result = orig_show
         check("連續改 4 次只重算 1 次", len(calls) == 1, f"({len(calls)} 次)")
-        w.side.setCurrentWidget(w._ate_page)
+        w.show_page("ate")
         _pump(100)
         w.cmb_ref.setFocus()
         _pump(50)

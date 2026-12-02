@@ -75,6 +75,14 @@ def test_gate_pytest_judgement_uses_the_baseline_counts():
     assert not run_gate.judge_pytest(0, f"....\n{n} passed, 1 skipped in 20.00s\n")["ok"]      # 本機不該有任何略過
 
 
+def test_gate_pytest_judgement_uses_each_suites_own_baseline():
+    """每個 pytest 套件各有自己的基準(改版計畫 1 的 shell_pytest 只有二十幾個測試,不能拿 pid_pytest 的 1000 多個來比)。"""
+    bases = json.loads((ROOT / "tests" / "tools" / "gate_baseline.json").read_text(encoding="utf-8"))
+    assert all(n in bases for n, sp in run_gate.suites().items() if sp["kind"] == "pytest")
+    n = bases["shell_pytest"]["min_passed"]
+    assert run_gate.judge_pytest(0, f"....\n{n} passed in 0.30s\n", "shell_pytest")["ok"]
+    assert not run_gate.judge_pytest(0, f"....\n{n - 1} passed in 0.30s\n", "shell_pytest")["ok"]
+
 def test_gate_definitions_cover_the_plan():
     s = run_gate.suites()
     assert run_gate.GATES["fast"] == ["pid_pytest", "test_dflog", "test_logindex_api", "test_tuning_fast", "test_core", "test_expr", "golden"]

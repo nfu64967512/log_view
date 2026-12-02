@@ -1,6 +1,6 @@
 """主視窗:仿 plot.ardupilot.org(UAV Log Viewer)的版面。
 
-左側分頁(ATE 分析 / 欄位 / 參數 / 訊息)、右側上方欄位圖 + 下方 3D 地圖與各分析分頁、
+左側導覽(log 卡 + 回放 / 飛控 / VIO 精度 / 感測器 / 資料五組)、右側上方欄位圖 + 下方 3D 地圖與各分析頁、
 底部時間軸播放列 —— 地圖、欄位圖、各分析圖與訊息表都跟著同一個播放頭。
 """
 from __future__ import annotations
@@ -33,6 +33,7 @@ from .flowcal import FlowCalPanel
 # QtWebEngine 必須在 QApplication 建立之前載入:run() 與測試都先 import 本模組
 from .map3d import Map3DWidget, build_scene
 from .pid.panel import PidPanel
+from .shell import LogCard, NavRail
 from .sidebar import FieldBrowser, MessagesPanel, ParamsPanel
 from .timeline import PlaybackPanel, guard_popup_keys
 from .widgets import Card, LegendChip, StatsTable, StatTile
@@ -79,6 +80,28 @@ class _WheelGuard(QObject):
 
 
 class MainWindow(QMainWindow):
+    #: 左側導覽(改版計畫 1):群組 → [(key, 分頁屬性名, 標籤, 16×16 SVG path)]。VIO 的 7 項與臨時的「ATE 設定」在計畫 3 合併成「誤差分析」
+    NAV = [
+        ("回放", [("map", "p_map", "3D 地圖", "M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5z M6 2.5v9.5 M10 4v9.5"),
+                  ("overview", "p_overview", "資料總覽", "M2.5 2.5h4.5v4.5h-4.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5h-4.5z M9 9h4.5v4.5H9z"),
+                  ("play", "p_play", "軌跡播放", "M4 3l9 5-9 5z")]),
+        ("飛控", [("pid", "p_pid", "PID 調參", "M2 11c2 0 2-6 4-6s2 6 4 6 2-6 4-6"),
+                  ("crash", "p_crash", "失事分析", "M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5")]),
+        ("VIO 精度", [("ate", "_ate_page", "ATE 設定", "M3 4h10 M3 8h10 M3 12h10 M5 2.5v3 M10 6.5v3 M7 10.5v3"),
+                      ("top", "p_top", "平面軌跡", "M2 13l4-5 3 3 5-7"),
+                      ("heat", "p_heat", "誤差熱點", "M3 3h10v10H3z M3 8h10 M8 3v10"),
+                      ("p3d", "p_3d", "3D 軌跡", "M8 2l5.5 3v6L8 14l-5.5-3V5z M8 8v6 M8 8l5.5-3 M8 8L2.5 5"),
+                      ("err", "p_err", "誤差時序", "M2 12l3-4 3 2 3-6 3 3"),
+                      ("axis", "p_axis", "軸向誤差", "M3 4h7 M3 8h10 M3 12h5"),
+                      ("dist", "p_dist", "誤差分佈", "M3 13V9 M6 13V5 M9 13V3 M12 13V8"),
+                      ("stats", "_stats_page", "統計表", "M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13"),
+                      ("ekf", "p_ekf", "EKF 來源", "M3 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M8 3v10 M3 8h10")]),
+        ("感測器", [("flow", "p_flow", "光流校準", "M2 5h9 M9 2.5l2.5 2.5L9 7.5 M14 11H5 M7 8.5L4.5 11 7 13.5")]),
+        ("資料", [("fields", "browser", "欄位瀏覽", "M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13"),
+                  ("params", "params", "參數", "M3 4h10 M3 8h10 M3 12h10 M5 2.5v3 M10 6.5v3 M7 10.5v3"),
+                  ("msgs", "messages", "訊息", "M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"),
+                  ("report", "txt_report", "報告", "M4 2h6l3 3v9H4z M10 2v3h3 M6 8h5 M6 11h5")]),
+    ]
     _DIST_LABEL_REF = "參考 移動距離"
     _DIST_LABEL_EST = "估測 移動距離"
 
@@ -239,42 +262,68 @@ class MainWindow(QMainWindow):
         a = QAction("3D 地圖:全覽", self)
         a.triggered.connect(self.p_map.view_all)
         m.addAction(a)
-        for text, page in (("切到「欄位」", self.browser), ("切到「參數」", self.params),
-                           ("切到「訊息」", self.messages), ("切到「ATE 分析」", self._ate_page)):
+        for text, key in (("切到「欄位瀏覽」", "fields"), ("切到「參數」", "params"),
+                          ("切到「訊息」", "msgs"), ("切到「ATE 設定」", "ate")):
             a = QAction(text, self)
-            a.triggered.connect(lambda _=False, p=page: self.side.setCurrentWidget(p))
+            a.triggered.connect(lambda _=False, k=key: self.show_page(k))
             m.addAction(a)
 
     def _build_ui(self):
-        split = QSplitter(Qt.Orientation.Horizontal)
-        split.addWidget(self._build_left())
-        split.addWidget(self._build_right())
-        split.setStretchFactor(0, 0)
-        split.setStretchFactor(1, 1)
-        split.setSizes([400, 1160])
+        left = self._build_left()
+        right = self._build_right()
+        for page, label in ((self._ate_page, "ATE 設定"), (self.browser, "欄位瀏覽"), (self.params, "參數"), (self.messages, "訊息")):
+            self.tabs.addTab(page, label)
+        self.tabs.tabBar().hide()                       # 改由左側導覽切換(計畫 1);分頁本身與 currentChanged 的行為不變
+        self._nav_pages = {key: getattr(self, attr) for _g, items in self.NAV for key, attr, _l, _i in items}
+        self.tabs.currentChanged.connect(self._on_tab_for_nav)
+        self._on_tab_for_nav(self.tabs.currentIndex())
         wrap = QWidget()
-        lay = QVBoxLayout(wrap)
-        lay.setContentsMargins(10, 10, 10, 6)
-        lay.addWidget(split)
+        lay = QHBoxLayout(wrap)
+        lay.setContentsMargins(0, 0, 10, 6)
+        lay.setSpacing(10)
+        lay.addWidget(left)
+        lay.addWidget(right, 1)
+        right.layout().setContentsMargins(0, 10, 0, 0)
         self.setCentralWidget(wrap)
 
     def _build_left(self) -> QWidget:
-        """左側分頁:ATE 分析(原控制面板)/ 欄位 / 參數 / 訊息。"""
-        self.side = QTabWidget()
-        self.side.setMinimumWidth(360)
+        """左側導覽欄:log 卡 + 分組導覽(``NAV``)。原本左側的 ATE 分析 / 欄位 / 參數 / 訊息四頁搬進 ``self.tabs``(見 ``_build_ui``)。"""
         self._ate_page = self._build_ate_panel()
         self.browser = FieldBrowser()
         self.params = ParamsPanel()
         self.messages = MessagesPanel()
-        self.side.addTab(self._ate_page, "ATE 分析")
-        self.side.addTab(self.browser, "欄位")
-        self.side.addTab(self.params, "參數")
-        self.side.addTab(self.messages, "訊息")
-        self.side.setTabToolTip(1, "繪製任意 log 欄位、預設組合與運算式(上方欄位圖)")
-        self.side.setTabToolTip(2, "PARM 參數:數值、預設值、飛行中的變更")
-        self.side.setTabToolTip(3, "MSG 文字訊息 / 事件 / 錯誤 / 模式 / ARM;雙擊跳到該時刻")
         self.messages.seekRequested.connect(self._seek)
-        return self.side
+        col = QWidget()
+        col.setObjectName("NavColumn")
+        col.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        col.setFixedWidth(240)
+        v = QVBoxLayout(col)
+        v.setContentsMargins(12, 14, 12, 14)
+        v.setSpacing(8)
+        self.log_card = LogCard()
+        self.log_card.openRequested.connect(self.on_open)
+        self.log_card.simRequested.connect(self.on_load_sim)
+        v.addWidget(self.log_card)
+        self.nav = NavRail([(g, [(k, label, icon) for k, _attr, label, icon in items]) for g, items in self.NAV])
+        self.nav.pageRequested.connect(self.show_page)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(self.nav)
+        v.addWidget(scroll, 1)
+        return col
+
+    def show_page(self, key: str) -> None:
+        """導覽 key → 切到對應分頁(``NAV``)。"""
+        self.tabs.setCurrentWidget(self._nav_pages[key])
+
+    def page_key(self, w: QWidget) -> str | None:
+        return next((k for k, page in self._nav_pages.items() if page is w), None)
+
+    def _on_tab_for_nav(self, _i: int) -> None:
+        key = self.page_key(self.tabs.currentWidget())
+        if key is not None:
+            self.nav.set_current(key)
 
     def _build_ate_panel(self) -> QWidget:
         panel = QWidget()
@@ -475,7 +524,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.p_dist, "誤差分佈")
         self.p_map.seeked.connect(self._seek)
 
-        tbl = QWidget()
+        tbl = self._stats_page = QWidget()
         tv = QVBoxLayout(tbl)
         tv.setContentsMargins(12, 12, 12, 12)
         lab = QLabel("ATE 統計(公尺)— 圖表的表格版")
@@ -580,6 +629,7 @@ class MainWindow(QMainWindow):
         self.progress.setVisible(True)
         self.progress.setValue(0)
         self.lbl_file.setText(f"解析中:{os.path.basename(path)}")
+        self.log_card.set_log(os.path.basename(path), "解析中…")
         self.statusBar().showMessage(f"解析 {os.path.basename(path)} …")
         sig = self._load_sig
 
@@ -628,6 +678,10 @@ class MainWindow(QMainWindow):
                                   % theme.S_WARN)
         else:
             self.lbl_file.setText("載入失敗")
+        if self.logdata is not None:
+            self.log_card.set_log(*self._log_card_text)
+        else:
+            self.log_card.set_log("", "載入失敗")
         self.btn_run.setEnabled(self.logdata is not None)
         self.statusBar().showMessage("載入失敗")
         QMessageBox.critical(self, "無法解析記錄檔", msg[:2000])
@@ -755,6 +809,8 @@ class MainWindow(QMainWindow):
             + (f"<br>原點:{logdata.origin_desc}" if logdata.origin_desc else "")
             + seg_txt)
         self._prev_file_label = self.lbl_file.text()
+        self._log_card_text = (name, " · ".join(x for x in ((veh if veh and veh != "unknown" else ""), f"時長 {dur:.0f} 秒") if x))
+        self.log_card.set_log(*self._log_card_text)
         self.lbl_origin.setText("")
         self.btn_run.setEnabled(True)
 
@@ -865,6 +921,7 @@ class MainWindow(QMainWindow):
         t0, t1 = self._window_abs()
         if t1 > t0:                             # 起訖顛倒時不把它當成有效區間顯示
             self.playback.set_window(t0, t1)
+            self.log_card.set_window(f"分析區間 {self.spn_t0.value():.1f} – {self.spn_t1.value():.1f} s")
             self.p_pid.set_window(t0, t1)
             if self.tabs.currentWidget() is self.p_tune:
                 self._tune_timer.start()        # 分頁開著:區間停手後重新分析
@@ -872,7 +929,7 @@ class MainWindow(QMainWindow):
                 self._flow_timer.start()
 
     def _on_window_requested(self, t0: float, t1: float):
-        """時間軸 / 飛行段選單要求改分析區間(log 絕對秒)→ 寫回左側起訖欄位。"""
+        """時間軸 / 飛行段選單要求改分析區間(log 絕對秒)→ 寫回「ATE 設定」頁的起訖欄位。"""
         if self.logdata is None:
             return
         tb = self.logdata.t_base
@@ -1198,7 +1255,7 @@ class MainWindow(QMainWindow):
         if (est.kind != KIND_NED or is_ekf(res.est_name)
                 or ref.kind != KIND_GLOBAL or is_ekf(res.ref_name)):
             self.p_ekf.set_leak(None, "洩漏係數需要:參考 = GPS(經緯度)、估測 = VIO(局部 NED,例如 VISP)。"
-                                      "請在左側「選擇比較的兩條軌跡」選好。")
+                                      "請在「ATE 設定」頁的「選擇比較的兩條軌跡」選好。")
             return
         try:
             lr = ekfsrc.leak_analysis(ld, res.est_name, res.ref_name, ekfsrc.pick_ekf_source(ld),
@@ -1407,7 +1464,7 @@ class MainWindow(QMainWindow):
 HELP_TEXT = """AESIL Log Viewer — 操作方式仿 plot.ardupilot.org(UAV Log Viewer)
 
 版面
-• 左側分頁:ATE 分析(兩條軌跡比較)/ 欄位(任意 log 欄位繪圖)/ 參數 / 訊息。
+• 左側導覽:上方 log 卡(開啟 .bin / 模擬資料、分析區間),下方分組切換各頁;ATE 設定、欄位瀏覽、參數、訊息也在這裡。
 • 右側上方:欄位圖(畫了欄位才展開);下方:3D 地圖與各分析分頁。
 • 底部:時間軸。所有圖、地圖、訊息表都跟著同一個播放頭。
 

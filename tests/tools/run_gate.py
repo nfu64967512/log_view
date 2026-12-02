@@ -69,7 +69,8 @@ def suites() -> dict[str, dict]:
         "test_sim_tuning": {"kind": "script", "file": "tests/test_sim_tuning.py", "total": 19, "passed": 19},
         "test_tuning_full": {"kind": "script", "file": "tests/test_tuning.py", "total": 39, "passed": 39},
         "test_tuning_ui": {"kind": "script", "file": "tests/test_tuning_ui.py", "checks": 106},
-        "test_gui": {"kind": "script", "file": "tests/test_gui.py", "checks": 122},
+        "test_gui": {"kind": "script", "file": "tests/test_gui.py", "checks": 129},
+        "shell_pytest": {"kind": "pytest", "argv": ["-m", "pytest", "tests/test_shell_ui.py", "tests/test_board_ui.py", "-p", "no:cacheprovider", "-q"]},
         "test_plots_ui": {"kind": "script", "file": "tests/test_plots_ui.py", "checks": 39},
         "test_timeline_ui": {"kind": "script", "file": "tests/test_timeline_ui.py", "checks": 191},
         "test_fieldplot_ui": {"kind": "script", "file": "tests/test_fieldplot_ui.py", "checks": 180},
@@ -88,7 +89,7 @@ def suites() -> dict[str, dict]:
 GATES = {
     "fast": ["pid_pytest", "test_dflog", "test_logindex_api", "test_tuning_fast", "test_core", "test_expr", "golden"],
     "engine": ["test_sim_tuning", "test_tuning_full", "test_tuning_ui"],
-    "gui": ["test_gui", "test_plots_ui", "test_timeline_ui", "test_fieldplot_ui", "test_map3d"],
+    "gui": ["test_gui", "shell_pytest", "test_plots_ui", "test_timeline_ui", "test_fieldplot_ui", "test_map3d"],
     "crash": [*CRASH_TESTS, "test_crash_card"],
     "copter": ["golden_copter"],
     "guard": ["guard_mutants"],
@@ -173,8 +174,8 @@ def judge_script(spec: dict, rc: int, out: str) -> dict:
             "checks_fail": p["checks_fail"], "failed_names": sorted(failed), "known_red_only": bool(failed) and failed == kr, "notes": notes}
 
 
-def judge_pytest(rc: int, out: str) -> dict:
-    base = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))["pid_pytest"]
+def judge_pytest(rc: int, out: str, suite: str = "pid_pytest") -> dict:
+    base = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))[suite]
     line = ""
     for ln in out.splitlines():
         if re.search(r"\b(passed|failed|error|errors|skipped)\b", ln) and re.search(r"\bin [\d.]+s\b", ln):
@@ -260,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
         sp = spec[n]
         if sp["kind"] == "pytest":
             rc, out, secs = run_py(sp["argv"], None, sp.get("timeout", 1200))
-            j = judge_pytest(rc, out)
+            j = judge_pytest(rc, out, n)
         elif sp["kind"] == "golden":
             rc, out, secs = run_py(sp["argv"], None, sp.get("timeout", 900))
             j = judge_golden(rc, out)

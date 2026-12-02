@@ -17,8 +17,8 @@ __all__ = ["SeriesSpec", "Preset", "PRESETS", "GROUPS", "available_presets", "gr
 
 # 角色色(與 ui/theme.py 的 C_REF / C_EST 相同;core 不依賴 ui,這裡複寫一份,
 # tests/test_expr.py 會檢查兩邊一致)。VIO 比較圖:VIO = 估測橘、EKF / GPS = 參考藍。
-C_REF = "#3987e5"
-C_EST = "#d95926"
+C_REF = "#60A5FA"
+C_EST = "#FB923C"
 
 
 @dataclass
