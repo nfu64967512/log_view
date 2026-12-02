@@ -44,7 +44,7 @@
 **重新檢查**不寫在原始 log / 參數檔 / 基準來源旁邊(``check_output_dir``)、列出還沒有結果的分析與會被覆寫的檔案並確認;各分析 JSON／Markdown 經
 ``api.write_files``(與 CLI 逐位元相同);沒有 .param 匯出。**拖放**:.param／.parm → 參數頁、.json → 比較頁的基準(子元件一律不收拖放,事件交給面板)。
 
-QuadPlane → 『調參』頁出現草案橫幅『草案（啟發式，未經證據驗證）』並停用 .param 匯出(``proposal_gate``；Hero 永遠不匯出)；多旋翼與今天完全相同。
+QuadPlane → 『調參』頁出現草案橫幅『草案（啟發式，未經證據驗證）』並在勾選確認前停用 .param 匯出(``proposal_gate``)；多旋翼與今天完全相同。
 heli / 固定翼 / 未知機型只偵測並標示不適用與原因。
 
 **內層分頁標籤的狀態符號**:●『已分析』(中性灰，沒有缺陷旗標)/ ▲『注意』(分析器旗標了發現、這頁有限制、指定區間未驗證在空中)/ —『不適用』/ ✗『失敗』。
@@ -99,7 +99,7 @@ from .session import (CORE_STAGE_TEXT, EVIDENCE_KINDS, EVIDENCE_TEXT, STAGE_INVE
                       LogParams, ParamFileResult, PidSession, ProfileInfo)
 from .style import STATE_COLOR, STATE_GLYPH, STATE_TEXT, STATUS_DONE, gui_text
 
-DRAFT_REASON = "QuadPlane 的調參建議是啟發式草案，沒有經過證據驗證，所以不輸出 .param。請以事件、追蹤、馬達、Yaw 頁的量測為準。"
+DRAFT_REASON = "QuadPlane 的調參建議是啟發式草案，沒有經過證據驗證；到「參數」頁勾選「我了解這是未查證草案」後才能匯出 .param。請以事件、追蹤、馬達、Yaw 頁的量測為準。"
 MSG_NO_LOG = "載入 log 後，切到這個分頁顯示"
 MSG_LAZY = "切到這個分頁時開始分析"
 MSG_WAIT_SEG = "等待事件切段…"              # 使用者已經在證據頁上，但 J1 的事件切段還沒回來(證據工作要用它)；不能再寫『切到這個分頁時開始分析』
@@ -522,7 +522,7 @@ class PidPanel(QWidget):
 
     def set_vehicle_override(self, kind: str | None) -> None:
         """手動改判機型(``core.vehicle.KINDS`` 之一;None = 自動偵測)並重跑 J1。引擎 A 有自己的偵測(之後的階段才改吃 profile)，這裡只影響 chip、盤點與事件。
-        草案的閘門同時看引擎 A 自己的 QuadPlane 判斷(``gate()``),所以把 Hero 改判成多旋翼仍要勾選確認、仍不匯出。"""
+        草案的閘門同時看引擎 A 自己的 QuadPlane 判斷(``gate()``),所以把 Hero 改判成多旋翼仍要勾選確認才匯出。"""
         if kind is not None and kind not in KINDS:
             raise ValueError(f"未知的機型 {kind!r}(可用:{', '.join(KINDS)})")
         self._override = kind
@@ -675,7 +675,7 @@ class PidPanel(QWidget):
 
     def gate(self) -> ProposalGate:
         """草案的政策閘門:機型 profile 的閘門與『引擎 A 自己看出是 QuadPlane(``param_prefix == 'Q_A_'``)』的閘門取**比較嚴的**
-        (依 ``(show_values, allow_param_export)``;平手取需要勾選確認的)——所以把 Hero 改判成多旋翼仍要勾選、仍不匯出 .param。
+        (依 ``(show_values, allow_param_export)``;平手取需要勾選確認的)——所以把 Hero 改判成多旋翼仍要勾選才匯出 .param。
         哪一個比較嚴,用**勾選之後**的閘門比(勾選只會放寬),再回傳那一個在目前勾選狀態下的閘門:勾選不會換掉生效的閘門——
         Hero 改判成固定翼 / 直升機永遠是『不提供』(不出現一勾就消失、永遠不會給數值的勾選框)。機型還沒偵測、引擎 A 已經看出 QuadPlane →
         用 QuadPlane 的閘門(還不知道的機型不算『不提供』)。"""
@@ -705,6 +705,7 @@ class PidPanel(QWidget):
         chk.blockSignals(True)
         chk.setChecked(self._ack)
         chk.blockSignals(False)
+        self._apply_draft(self.tuning.report())             # 勾選會開關「調參」頁的 .param 匯出鍵
         self._refresh_draft()
 
     def load_param_file(self, path: str, slot: str = "a") -> bool:
@@ -986,7 +987,7 @@ class PidPanel(QWidget):
 
     def _apply_draft(self, report) -> None:
         draft = self._draft_wanted(report)
-        self.tuning.set_draft_only(draft, DRAFT_REASON if draft else "")
+        self.tuning.set_draft_only(draft, DRAFT_REASON if draft else "", export_ok=draft and self.gate().allow_param_export)
 
     def _refresh_draft(self) -> None:
         """參數頁的草案區跟著引擎 A 的報告、機型與勾選重畫(『調參』頁維持 Stage 6 的行為,不受影響,D6)。"""

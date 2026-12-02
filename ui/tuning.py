@@ -56,7 +56,7 @@ EMPTY_MSG = "載入 log 後分析"
 
 #: 草案模式(QuadPlane 的引擎 A 建議)的橫幅標題；與 ``core.pid_types.proposal_gate(quadplane).label`` 相同(測試固定)
 DRAFT_TITLE = "草案（啟發式，未經證據驗證）"
-DRAFT_EXPORT_TIP = "草案不輸出 .param：QuadPlane 的調參建議沒有經過證據驗證。請以事件、追蹤、Yaw 頁的量測為準。"
+DRAFT_EXPORT_TIP = "草案先不輸出 .param：QuadPlane 的調參建議沒有經過證據驗證。到「參數」頁勾選「我了解這是未查證草案」後才能匯出。"
 NO_AXIS_MSG = "這一軸沒有可用的資料"
 
 SAFETY_HEAD = ("建議僅供參考:一次只改一個參數、每次 10–25 %,先在低空以 STABILIZE / ALT_HOLD 試飛;"
@@ -1723,6 +1723,7 @@ class TuningPanel(QWidget):
         self._hl: Finding | None = None
         self._embedded = False
         self._draft = False
+        self._draft_export_ok = False
         self._draft_reason = ""
 
         root = QVBoxLayout(self)
@@ -2000,9 +2001,10 @@ class TuningPanel(QWidget):
     def is_embedded(self) -> bool:
         return self._embedded
 
-    def set_draft_only(self, on: bool, reason: str = "") -> None:
-        """草案模式(預設關):顯示橫幅、停用 .param 匯出(tooltip 說明)。建議本身照常顯示——只是不再以可匯入的檔案形式交出去。"""
+    def set_draft_only(self, on: bool, reason: str = "", export_ok: bool = False) -> None:
+        """草案模式(預設關):顯示橫幅;``export_ok``(使用者已勾選確認)之前停用 .param 匯出(tooltip 說明),之後匯出的檔頭註明是草案。"""
         self._draft = bool(on)
+        self._draft_export_ok = self._draft and bool(export_ok)
         self._draft_reason = reason if self._draft else ""
         self.draft_banner.setVisible(self._draft)
         self.lbl_draft.setText(f"<b style='color:{theme.S_WARN}'>{DRAFT_TITLE}</b>"
@@ -2080,19 +2082,21 @@ class TuningPanel(QWidget):
         return text
 
     def export_param(self, path: str) -> int:
-        """寫出 report.param_file();回傳參數筆數。草案模式(QuadPlane)一律不寫檔，回傳 0。"""
+        """寫出 report.param_file();回傳參數筆數。草案模式(QuadPlane)沒有勾選確認時不寫檔，回傳 0。"""
         if self._report is None:
             return 0
-        if self._draft:
+        if self._draft and not self._draft_export_ok:
             self.lbl_status.setText("草案不輸出 .param")
             return 0
         text = self._report.param_file()
+        if self._draft:
+            text = f"# {DRAFT_TITLE}:使用者已勾選「我了解這是未查證草案」;寫入飛控前先備份目前參數\n" + text
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         return sum(1 for ln in text.splitlines() if ln.strip() and not ln.startswith("#"))
 
     def _on_export(self) -> None:
-        if self._report is None or self._draft:
+        if self._report is None or (self._draft and not self._draft_export_ok):
             return
         path, _ = QFileDialog.getSaveFileName(self, "匯出建議參數", "pid_suggestions.param",
                                               "參數檔 (*.param *.parm);;所有檔案 (*)")
@@ -2111,8 +2115,9 @@ class TuningPanel(QWidget):
         self.btn_copy.setEnabled(bool(sugg))
         self.btn_report.setEnabled(r is not None)
         can = any(s.direction in (DIR_UP, DIR_DOWN, DIR_SET) and s.proposed is not None for s in sugg)
-        self.btn_export.setEnabled(can and not self._draft)
-        self.btn_export.setToolTip(DRAFT_EXPORT_TIP if self._draft
+        blocked = self._draft and not self._draft_export_ok
+        self.btn_export.setEnabled(can and not blocked)
+        self.btn_export.setToolTip(DRAFT_EXPORT_TIP if blocked
                                    else "只含有建議值的參數(Mission Planner 相容);載入前請逐項確認")
 
     def _render_axis(self) -> None:

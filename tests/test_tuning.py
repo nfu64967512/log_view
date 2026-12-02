@@ -1452,3 +1452,25 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_param_file_keeps_only_names_this_log_has():
+    """.param 只放有目前值(取自這份 log 的 PARM)的建議:名字不在這塊飛控上,寫進檔案也載不進去。"""
+    from core.tuning_model import DIR_DOWN, DIR_UP, Finding, Suggestion, TuningReport
+    sug = [Suggestion("Q_A_RAT_RLL_P", DIR_DOWN, "", current=0.25, proposed=0.2),
+           Suggestion("Q_A_RAT_RLL_X", DIR_UP, "", current=None, proposed=1.0)]
+    rep = TuningReport(0.0, 1.0, 1.0, "plane", "quad X", "Q_A_", {}, {}, [Finding("x", "warn", "roll", "", "", sug)], {})
+    lines = rep.param_file().splitlines()
+    assert lines[0].startswith("#") and lines[1:] == ["Q_A_RAT_RLL_P,0.2"]
+
+
+def test_param_file_keeps_group_params_the_same_file_enables():
+    """被 *_ENABLE 關掉的參數群不在 log 的 PARM 裡(沒有目前值);同一份檔案把該群的 ENABLE 打開時,群內建議要一起留下,
+    否則匯出檔只開陷波、沒有頻率設定(log 124 的 INS_HNTCH_*)。檔案沒打開它的群照樣丟。"""
+    from core.tuning_model import DIR_SET, Finding, Suggestion, TuningReport
+    sug = [Suggestion("INS_HNTCH_ENABLE", DIR_SET, "", current=0.0, proposed=1.0),
+           Suggestion("INS_HNTCH_FREQ", DIR_SET, "", current=None, proposed=112.0),
+           Suggestion("INS_HNTCH_BW", DIR_SET, "", current=None, proposed=55.9),
+           Suggestion("INS_HNTC2_FREQ", DIR_SET, "", current=None, proposed=80.0)]
+    rep = TuningReport(0.0, 1.0, 1.0, "copter", "quad X", "ATC_", {}, {}, [Finding("x", "warn", None, "", "", sug)], {})
+    assert rep.param_file().splitlines()[1:] == ["INS_HNTCH_ENABLE,1", "INS_HNTCH_FREQ,112", "INS_HNTCH_BW,55.9"]

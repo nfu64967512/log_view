@@ -5,7 +5,7 @@ N/A 的列要寫缺哪個訊息;分析器的 dict 產物(黃金檔與 CLI 的 JS
 全部是不可變的 dataclass,建構時就驗證(狀態字串、標題長度、步驟數),建構錯誤是 ``ValueError``——建摘要的程式有 bug 時要大聲失敗,不能默默畫出壞卡片。
 
 ``proposal_gate`` 是政策閘門(誰能看到調參**數值**、誰能匯出 ``.param``):多旋翼照舊(今天的行為);QuadPlane 的建議是未查證的草案,數值預設隱藏、
-要勾選「我了解這是未查證草案」才顯示,而且韌體未查證就永遠不匯出 ``.param``;直升機 / 固定翼 / 未知機型不提供建議。閘門套在 API 邊緣(GUI 與 CLI 的 ``tune --param``)。
+要勾選「我了解這是未查證草案」才顯示,勾選後也才匯出 ``.param``(不看韌體是否查證);直升機 / 固定翼 / 未知機型不提供建議。閘門套在 API 邊緣(GUI 與 CLI 的 ``tune --param``)。
 它只看 ``profile.kind``(字串,與 ``core.vehicle.KIND_*`` 相同——測試斷言兩邊一致),所以這個檔不必匯入 ``core.vehicle``。
 
 Stage 10(摘要卡)新增:``TracedNumber``(卡片上一個數字與它的 JSON 出處,``core.pid_summary.traced_value`` 能從產物重算出它)、``CardPlot``(主圖的視窗與軸)、
@@ -355,8 +355,8 @@ def proposal_gate(profile: Any, fw_verified: bool, acknowledged: bool = False) -
     """``profile``(``core.vehicle.VehicleProfile``,只用 ``kind`` / ``reason`` / ``label``)→ 政策閘門。
 
     - copter:數值與 ``.param`` 匯出都開(與今天的行為相同)。
-    - quadplane:建議是未查證的草案。數值預設隱藏,``acknowledged`` 才顯示;``.param`` 只有 ``fw_verified and acknowledged`` 才匯出
-      (Hero 的韌體永遠是「未查證」,所以永遠不匯出)。``acknowledged`` 每次 session 重設,由呼叫端保管。
+    - quadplane:建議是未查證的草案。數值預設隱藏,``acknowledged`` 才顯示,也才匯出 ``.param``(不看 ``fw_verified``:
+      匯出檔只放這份 log 的 PARM 裡有的參數名,寫得進產生這份 log 的飛控;使用者 2026-11-30 決定)。``acknowledged`` 每次 session 重設,由呼叫端保管。
     - heli / plane / unknown(以及任何其他字串):都不給。
     """
     kind = getattr(profile, "kind", None)
@@ -364,8 +364,8 @@ def proposal_gate(profile: Any, fw_verified: bool, acknowledged: bool = False) -
         return ProposalGate(True, True, "", "多旋翼：建議與 .param 匯出照舊")
     if kind == "quadplane":
         ack = bool(acknowledged)
-        reason = ("QuadPlane 的建議是未經證據驗證的草案（啟發式）；勾選「我了解這是未查證草案」才會顯示數值。"
-                  + ("" if (fw_verified and ack) else "韌體未查證或尚未確認時不匯出 .param。"))
-        return ProposalGate(ack, bool(fw_verified) and ack, "草案（啟發式，未經證據驗證）", reason, draft=True, requires_ack=True)
+        reason = ("QuadPlane 的建議是未經證據驗證的草案（啟發式）；勾選「我了解這是未查證草案」才會顯示數值與匯出 .param。"
+                  + ("" if ack else "尚未確認時不匯出 .param。"))
+        return ProposalGate(ack, ack, "草案（啟發式，未經證據驗證）", reason, draft=True, requires_ack=True)
     why = getattr(profile, "reason", "") or f"{getattr(profile, 'label', '') or '這個機型'}不提供調參建議"
     return ProposalGate(False, False, _UNSUPPORTED_LABEL, why)

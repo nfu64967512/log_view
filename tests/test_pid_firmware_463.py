@@ -40,7 +40,7 @@ def test_463_is_partially_checked_but_still_unverified_so_export_stays_closed():
     assert {"modes", "pid_flags", "PIQR", "RATE", "units"} <= set(checks)
     assert all(":" in checks[k] for k in ("modes", "pid_flags", "PIQR", "RATE"))          # 每項都附 檔名:行號
     qp =V.detect(V.LogFacts(ver_fws="ArduPlane V4.6.3 (3fc7011a)", params={"Q_ENABLE": 1.0}))
-    assert PT.proposal_gate(qp, FW_463.verified, acknowledged=False).allow_param_export is False      # 未查證 → 不匯出 .param
+    assert PT.proposal_gate(qp, FW_463.verified, acknowledged=False).allow_param_export is False      # 匯出只看勾選(2026-11-30),未查證不擋
 
 
 # ================================================================ 2. 模式表

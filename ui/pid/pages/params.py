@@ -258,7 +258,7 @@ class ParamsPage(QWidget):
         self.lbl_gate.setStyleSheet(f"color:{theme.S_WARN};")
         dv.addWidget(self.lbl_gate)
         self.chk_ack = QCheckBox(ACK_TEXT)
-        self.chk_ack.setToolTip("QuadPlane 的建議是未經證據驗證的啟發式草案:勾選後才顯示數值(每換一份 log 就重設;Hero 永遠不匯出 .param)")
+        self.chk_ack.setToolTip("QuadPlane 的建議是未經證據驗證的啟發式草案:勾選後才顯示數值,「調參」頁也才能匯出 .param(每換一份 log 就重設)")
         self.chk_ack.toggled.connect(lambda on: self.acknowledgedChanged.emit(bool(on)))
         self.chk_ack.hide()
         dv.addWidget(self.chk_ack)

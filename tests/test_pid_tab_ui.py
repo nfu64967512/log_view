@@ -7,7 +7,7 @@
 * **事件甘特圖**:單擊發出**絕對 log 秒**(Hero 相對 211.2 s ↔ 絕對 273.4 s;log 124 的 ``t_base`` 8.159 s)、雙擊區塊發出 ``windowRequested(t0, t1)``、
   模式名稱取自機型 profile 的表(Copter 絕不出現 Plane 的名稱)、解鎖車道取自 ``LogData.segments``、空車道隱藏、地面異常畫空心;
 * **盤點頁**:12 個能力磚(穩定 id)、速率圖的需求線與引擎 A 的門檻一致;
-* **主視窗整合**:15 個分頁(含光流校準)、``tabText(1) == 'PID 調參'``、``p_tune`` 是別名;QuadPlane 出現草案橫幅且 ``.param`` 匯出停用(Hero 永遠不匯出);多旋翼模擬的 ``p_high`` 照舊產生
+* **主視窗整合**:15 個分頁(含光流校準)、``tabText(1) == 'PID 調參'``、``p_tune`` 是別名;QuadPlane 出現草案橫幅且 ``.param`` 匯出在勾選確認前停用;多旋翼模擬的 ``p_high`` 照舊產生
   ``ATC_RAT_RLL_P`` 下調建議且 ``.param`` 可匯出;
 * **真實 log(缺檔就略過)**:Hero、log 124(兩次飛行)、地面 log 117(從未解鎖:誠實的不適用頁,不能崩潰)、log 124 上 J1 期間 GUI 執行緒的最長停頓(記錄數字)。
 
@@ -1059,12 +1059,16 @@ def test_tuning_panel_draft_mode_disables_param_export(qapp, p_high_report, tmp_
     assert w.export_param(str(path)) >= 1 and "ATC_RAT_RLL_P" in path.read_text(encoding="utf-8")
     w.set_draft_only(True, "原因說明")
     assert w.is_draft_only() and w.draft_banner.isVisible() and tui.DRAFT_TITLE in w.lbl_draft.text() and "原因說明" in w.lbl_draft.text()
-    assert not w.btn_export.isEnabled() and "草案" in w.btn_export.toolTip() and "事件" in w.btn_export.toolTip()
+    assert not w.btn_export.isEnabled() and "草案" in w.btn_export.toolTip() and "勾選" in w.btn_export.toolTip()
     path2 = tmp_path / "b.param"
     assert w.export_param(str(path2)) == 0 and not path2.exists()              # 程式呼叫也不輸出
     w.btn_export.click()                                                       # 停用的按鈕不會動作;_on_export 本身也擋
     w._on_export()
     assert w.copy_tsv()                                                         # 建議本身照常顯示、可複製
+    w.set_draft_only(True, "原因說明", export_ok=True)                          # 使用者勾選確認後:能匯出,檔頭註明草案
+    assert w.btn_export.isEnabled() and w.export_param(str(path2)) >= 1
+    assert path2.read_text(encoding="utf-8").startswith(f"# {tui.DRAFT_TITLE}")
+    path2.unlink()
     w.set_draft_only(False)
     assert w.btn_export.isEnabled() and not w.draft_banner.isVisible() and w.export_param(str(path2)) >= 1
     w.set_embedded(True)
@@ -1322,7 +1326,7 @@ def test_real_hero_draft_banner_and_no_param_export_through_the_main_window(main
     assert any(s.proposed is not None for s in rep.suggestions())                       # 引擎 A 確實有可匯出的建議(沒有草案政策就會匯出)
     assert tun.is_draft_only() and tun.draft_banner.isVisible() and tui.DRAFT_TITLE in tun.lbl_draft.text()
     assert not tun.btn_export.isEnabled()
-    assert tun.export_param(str(tmp_path / "hero.param")) == 0 and not (tmp_path / "hero.param").exists()      # Hero 永遠不匯出
+    assert tun.export_param(str(tmp_path / "hero.param")) == 0 and not (tmp_path / "hero.param").exists()      # 沒勾選確認就不匯出
     assert w.p_pid._glyphs[tun].state in (PT.STATUS_WARN, PT.STATUS_BAD) and "草案" in w.p_pid._glyphs[tun].toolTip()
     assert rep.param_file().count(",") >= 1                                              # (報告物件本身不動:建議仍照常顯示,只是不再以檔案交出去)
 

@@ -500,7 +500,7 @@ def test_proposal_export_is_md_and_gated(make_panel, hero_ld, hero_report, tmp_p
     p.set_acknowledged(True)
     shown = Path(p.export_to("proposal_md", str(out / "shown.md"))[0]).read_text(encoding="utf-8")
     assert "`Q_A_RAT_YAW_P` | 0.18 | 0.144 |" in shown and f"{exporting.RISK_TEXT}(" in shown
-    assert p.gate().allow_param_export is False and p.gate().show_values is True
+    assert p.gate().allow_param_export is True and p.gate().show_values is True          # .param 由「調參」頁匯出,這裡的提案仍只有 .md
     assert sorted(os.listdir(out)) == ["hidden.md", "shown.md"] and not list(tmp_path.rglob("*.param"))
 
 

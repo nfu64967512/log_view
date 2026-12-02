@@ -238,7 +238,7 @@ def test_quadplane_draft_has_no_numbers_until_acknowledged(make_panel, hero_ld, 
 
 
 def test_override_to_copter_on_hero_still_needs_ack(make_panel, hero_ld, hero_report):
-    """把 Hero 改判成多旋翼:機型的閘門會給數值,但引擎 A 自己看出是 QuadPlane(``Q_A_``)→ 取比較嚴的:仍要勾選、永遠不匯出 .param。"""
+    """把 Hero 改判成多旋翼:機型的閘門會給數值,但引擎 A 自己看出是 QuadPlane(``Q_A_``)→ 取比較嚴的:仍要勾選,勾選後才匯出 .param。"""
     p = make_panel()
     run_j1(p, hero_ld)
     p.set_report(hero_report, hero_ld.t_base)
@@ -250,7 +250,7 @@ def test_override_to_copter_on_hero_still_needs_ack(make_panel, hero_ld, hero_re
     assert g.show_values is False and g.allow_param_export is False and g.requires_ack
     p.set_acknowledged(True)
     g = p.gate()
-    assert g.show_values is True and g.allow_param_export is False
+    assert g.show_values is True and g.allow_param_export is True
     assert p.page_params.chk_ack.isChecked() and p.page_params.draft_values_shown()
     p.set_vehicle_override(None)
     assert wait_until(lambda: p.profile_info is not None and p.profile_info.profile.kind == "quadplane" and not p.job_core.active, 30000)
@@ -295,8 +295,8 @@ def test_ack_resets_on_every_log_change(make_panel, synth, hero_ld, hero_report)
     assert p.gate().show_values is False and not p.page_params.draft_values_shown()
 
 
-def test_hero_gate_never_allows_param_export(make_panel, hero_ld, hero_report):
-    """Hero 的韌體永遠是『未查證』:勾不勾選都不允許 .param 匯出(勾選後只是顯示數值)。"""
+def test_hero_param_export_opens_only_after_acknowledgment(make_panel, hero_ld, hero_report, tmp_path):
+    """Hero 的韌體是『未查證』:勾選後才允許 .param 匯出(「調參」頁的匯出鍵跟著開關),取消勾選又關上。"""
     p = make_panel()
     run_j1(p, hero_ld)
     p.set_report(hero_report, hero_ld.t_base)
@@ -304,8 +304,14 @@ def test_hero_gate_never_allows_param_export(make_panel, hero_ld, hero_report):
     for ack in (False, True, False):
         p.set_acknowledged(ack)
         g = p.gate()
-        assert g.allow_param_export is False and g.show_values is ack and g.draft
-    assert p.tuning.is_draft_only() and not p.tuning.btn_export.isEnabled()
+        assert g.allow_param_export is ack and g.show_values is ack and g.draft
+        assert p.tuning.is_draft_only() and p.tuning.btn_export.isEnabled() is ack
+    assert p.tuning.export_param(str(tmp_path / "no.param")) == 0 and not (tmp_path / "no.param").exists()
+    p.set_acknowledged(True)
+    out = tmp_path / "hero.param"
+    assert p.tuning.export_param(str(out)) >= 1
+    text = out.read_text(encoding="utf-8")
+    assert text.startswith("# 草案") and "Q_A_RAT_YAW_P,0.144" in text
 
 
 @pytest.mark.parametrize("which", ("bin", "tables"))

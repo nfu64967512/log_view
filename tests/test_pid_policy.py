@@ -1,7 +1,7 @@
 """政策閘門 ``proposal_gate`` 與中性結果型別 ``core/pid_types.py``(``EvidenceRef`` / ``Check`` / ``AxisRow`` / ``SummaryModel`` / ``ProposalGate``)的測試。
 
 政策(整合計畫第 0、5 節;風險 R1):引擎 A 給調參**數值**與可匯入的 ``.param``,pid_advisor 規定「無證據不建議」。解法是閘門——
-多旋翼照舊(使用者的需求:多旋翼 PID 調參行為保留);QuadPlane 的建議是未查證的草案,數值預設隱藏、勾選才顯示,韌體未查證就永遠不匯出 ``.param``;
+多旋翼照舊(使用者的需求:多旋翼 PID 調參行為保留);QuadPlane 的建議是未查證的草案,數值預設隱藏、勾選才顯示,勾選後也才匯出 ``.param``(不看韌體是否查證);
 直升機 / 固定翼 / 未知機型都不給。閘門的矩陣(機型 × 韌體已查證 × 已勾選)窮舉在這裡。
 """
 
@@ -41,7 +41,7 @@ def _expected(kind: str, fw_verified: bool, ack: bool) -> tuple[bool, bool]:
     if kind == "copter":
         return True, True
     if kind == "quadplane":
-        return ack, fw_verified and ack
+        return ack, ack                     # 2026-11-30 使用者決定:勾選確認就能匯出,不看韌體是否查證
     return False, False
 
 
@@ -66,12 +66,13 @@ def test_copter_is_ungated_exactly_as_today():
     assert PT.proposal_gate(PROFILES[V.KIND_COPTER], False).show_values                                                   # acknowledged 預設 False 也一樣
 
 
-def test_quadplane_values_are_hidden_until_acknowledged_and_export_needs_a_verified_firmware():
+def test_quadplane_values_and_export_open_only_after_acknowledgment():
     qp = PROFILES[V.KIND_QUADPLANE]
     g = PT.proposal_gate(qp, fw_verified=False)
     assert (g.show_values, g.allow_param_export, g.draft, g.requires_ack) == (False, False, True, True) and "草案" in g.label and "了解這是未查證草案" in g.reason
+    assert "不匯出 .param" in g.reason
     g = PT.proposal_gate(qp, False, True)
-    assert (g.show_values, g.allow_param_export) == (True, False) and "不匯出 .param" in g.reason          # 勾選了,但韌體未查證:看得到數值、永遠不匯出
+    assert (g.show_values, g.allow_param_export) == (True, True) and "不匯出" not in g.reason              # 勾選了:韌體未查證也能匯出
     g = PT.proposal_gate(qp, True, False)
     assert (g.show_values, g.allow_param_export) == (False, False)                                         # 韌體已查證但沒勾選:什麼都不給
     g = PT.proposal_gate(qp, True, True)
@@ -121,23 +122,26 @@ def test_the_gate_cannot_export_values_it_hides():
         PT.proposal_gate(PROFILES[V.KIND_COPTER], True).show_values = False          # type: ignore[misc]
 
 
-def test_hero_firmware_is_never_verified_so_it_never_exports():
-    """Hero 的韌體(ArduPlane 4.6.3,3fc7011a)不在已查證清單:就算使用者勾了『我了解這是未查證草案』也不匯出 .param(只用 pid_advisor 的 verified 判斷,不是閘門自己猜)。"""
+def test_hero_firmware_is_unverified_but_exports_after_acknowledgment():
+    """Hero 的韌體(ArduPlane 4.6.3,3fc7011a)不在已查證清單;勾了『我了解這是未查證草案』就能匯出 .param,沒勾什麼都不給。"""
     path = real_logs.require("hero")
     with DataFlashLog(path) as log:
         fw = firmware.identify(log)
         assert fw.verified is False and log.profile.kind == V.KIND_QUADPLANE
         g = PT.proposal_gate(log.profile, fw.verified, acknowledged=True)
-    assert (g.show_values, g.allow_param_export) == (True, False)
-    assert PT.proposal_gate(log.profile, fw.verified, False).show_values is False
+    assert (g.show_values, g.allow_param_export) == (True, True)
+    g = PT.proposal_gate(log.profile, fw.verified, False)
+    assert (g.show_values, g.allow_param_export) == (False, False)
 
 
-def test_a_verified_firmware_label_is_the_only_thing_that_unlocks_export():
+def test_firmware_verification_does_not_change_quadplane_export():
     verified = firmware.FirmwareId("ArduPlane", "4.8.0-dev", "874611aa", None, "VER", {})
     unverified = firmware.FirmwareId("ArduPlane", "4.6.3", "3fc7011a", None, "VER", {})
     qp = PROFILES[V.KIND_QUADPLANE]
-    assert PT.proposal_gate(qp, verified.verified, True).allow_param_export is True
-    assert PT.proposal_gate(qp, unverified.verified, True).allow_param_export is False
+    assert verified.verified and not unverified.verified
+    for fw in (verified, unverified):
+        assert PT.proposal_gate(qp, fw.verified, True).allow_param_export is True
+        assert PT.proposal_gate(qp, fw.verified, False).allow_param_export is False
 
 
 # ================================================================ 型別驗證
