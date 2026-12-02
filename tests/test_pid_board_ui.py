@@ -137,10 +137,16 @@ def test_export_png(qapp, tmp_path):
 # ================================================================ Task 3:PidPanel 的接線
 
 @pytest.fixture(scope="module")
-def sim_report():
-    from core import sim_tuning, tuning
+def sim_ld():
+    from core import sim_tuning
     ld, _info = sim_tuning.make_tuning_sim("p_high", fast_log=True, pid_log=True)
-    return tuning.analyze(ld, ld.t_base, ld.t_last)
+    return ld
+
+
+@pytest.fixture(scope="module")
+def sim_report(sim_ld):
+    from core import tuning
+    return tuning.analyze(sim_ld, sim_ld.t_base, sim_ld.t_last)
 
 
 @pytest.fixture(scope="module")
@@ -211,3 +217,39 @@ def test_board_clears_on_new_log(make_panel, sim_report):
     p.set_logdata(None)
     p.set_report(None)
     assert "Roll Rate PID" not in "\n".join(p.page_board.texts()) and p.page_board.placeholder_text
+
+
+# ================================================================ 審查修正(計畫 2 的最後審查)
+
+def test_board_shows_engine_failure_and_progress(make_panel, sim_ld):
+    """I2:已載入 log 時,引擎 A 還沒跑或失敗,看板照主視窗給調參頁的訊息寫,不寫「載入 log 後…」。"""
+    from core.pid_types import STATUS_FAIL
+    p = make_panel()
+    p.set_logdata(sim_ld)
+    p.set_report(None, message="切到這個分頁時開始分析")
+    assert p.page_board.placeholder_text == "切到這個分頁時開始分析"
+    p.set_report(None, message="分析失敗:ValueError: x")
+    assert p.page_board.state == STATUS_FAIL and "ValueError: x" in p.page_board.placeholder_text
+
+
+def test_motors_card_failure_reason(qapp, tmp_path, make_panel):
+    """I4:balance 失敗只寫第一行並標「✕ 失敗」;上游(事件切段 / J1)讓馬達頁不適用時,看板照馬達頁的原因寫。"""
+    pg = make_page(tmp_path)
+    pg.set_data(sample_report(), OPEN, None, 0.0)
+    pg.set_balance(None, "ValueError: boom\n\nTraceback (most recent call last):\n  x", "失敗")
+    t = text_of(pg)
+    assert "ValueError: boom" in t and "Traceback" not in t and pg.cards["motors"].chip.text() == "✕ 失敗"
+    p = make_panel()
+    p.page_motors.show_na("這個框架沒有可分析的懸停")
+    p._sync_glyphs()
+    assert "這個框架沒有可分析的懸停" in p.page_board.lbl_motors.text() and p.page_board.cards["motors"].chip.text() == "不適用"
+
+
+def test_angle_level_chart_units(qapp, tmp_path):
+    """I6:角度層級的軸,讀數與數字磚寫 °,不寫 °/s。"""
+    r = sample_report()
+    for a in r.axes.values():
+        a.level = "angle"
+    pg = make_page(tmp_path)
+    pg.set_data(r, OPEN, None, 0.0)
+    assert "°/s" not in pg.chart.readout(0.5) and pg.metric_labels["rms"].text().endswith(" °")

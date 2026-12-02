@@ -3,7 +3,7 @@
  "doc": "run_gate.py 的基準數字。pid_pytest.min_passed 只增不減(新增測試時在同一個變更裡調高);max_skipped = 0 表示本機有 var/ 與全部真實 log 時不該有任何略過。",
  "shell_pytest": {"min_passed": 24, "max_skipped": 0, "note": "改版計畫 1–2:test_shell_ui 12 + test_board_ui 12"},
  "pid_pytest": {
-  "min_passed": 1066,
+  "min_passed": 1075,
   "max_skipped": 0,
   "history": {
    "stage0_before_golden_tests": 95,
@@ -30,7 +30,8 @@
    "guard_fix_mavlog_flowcal": 1034,
    "pid_s0_firmware_463": 1043,
    "redesign_p1_gate_tools": 1044,
-   "redesign_p2_pid_board": 1066
+   "redesign_p2_pid_board": 1066,
+   "redesign_p2_review_fixes": 1075
   }
  }
 }

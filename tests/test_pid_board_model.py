@@ -118,3 +118,64 @@ def test_track_series_decimates_and_keeps_gaps():
     des[5000] = np.nan
     tr = track_series(rep(axes_t=t, axes_des=des), "roll", max_points=1000)
     assert len(tr.t) <= 1000 + 1 and np.isnan(tr.des).any() and tr.lag_ms == 40.0 and tr.rms_err == 6.2
+
+
+# ================================================================ 審查修正(計畫 2 的最後審查)
+
+DRAFT_ACKED = ProposalGate(True, True, "草案（啟發式，未經證據驗證）", "已勾選", draft=True, requires_ack=True)
+
+
+def test_draft_hides_hover_and_notch_findings():
+    """C1:草案時油門卡不能用懸停 finding 寫出建議值或參數名、濾波卡與調參順序不能被藏起來的 INS_ 建議牽動;finding 的標題(原因)一律不用。"""
+    r = rep(prefix="Q_A_", findings=[
+        Finding("hover_param", SEV_INFO, None, "Q_M_THST_HOVER 與實際懸停油門不符", "", [Suggestion("Q_M_THST_HOVER", DIR_SET, "", 0.35, 0.41)],
+                metrics={"hover_thr": 0.41}),
+        Finding("notch_setup", SEV_WARN, None, "陀螺儀在 180 Hz 有馬達噪音,建議啟用陷波", "",
+                [Suggestion("INS_HNTCH_ENABLE", DIR_SET, "", 0.0, 1.0), Suggestion("INS_HNTCH_FREQ", DIR_SET, "", None, 180.0)]),
+        Finding("rate_d_high", SEV_WARN, "roll", "Roll D 項輸出過大", "", [Suggestion("Q_A_RAT_RLL_D", DIR_UP, "", 0.004, 0.003)])])
+    cards = [rate_card(r, a, DRAFT) for a in AXES] + [throttle_card(r, DRAFT), filter_card(r, DRAFT)]
+    shown = " ".join(c.headline + " " + c.line + " " + c.status for c in cards)
+    for leak in ("41", "THST_HOVER", "陷波", "180", "D 項", "建議調整"):
+        assert leak not in shown, leak
+    assert cards[3].headline == HIDDEN_HEADLINE and cards[4].status == "未見旗標"
+    assert cards[0].status == "有旗標" and cards[0].level == "warn" and cards[0].line.startswith("延遲")
+    st = steps(r, DRAFT)
+    assert [x.state for x in st][1] == "next"                     # 濾波 / 振動 不被藏起來的陷波建議標成「現在」
+
+
+def test_ok_findings_never_write_good():
+    """I1:引擎 A 對乾淨的軸會給 SEV_OK 的「追蹤良好」:說明行改用指標句,不寫「良好」。"""
+    c = rate_card(rep(findings=[Finding("ok", SEV_OK, "yaw", "Yaw 追蹤良好", "", [])]), "yaw", OPEN)
+    assert "良好" not in c.line and c.line.startswith("延遲")
+
+
+def test_na_reason_uses_engine_finding():
+    """I3:不適用的原因照引擎 A 的 finding(不支援的機型、沒有欄位、沒有姿態記錄、飛行不足),找不到才寫沒有飛行資料。"""
+    from ui.pid.board_model import MSG_NO_FLIGHT, na_reason
+    u = rep(flight_s=0.0, axes_only=(), findings=[Finding("unsupported", SEV_INFO, None, "這個機型不支援 PID 調參建議", "", [])])
+    assert na_reason(u) == "這個機型不支援 PID 調參建議"
+    assert na_reason(rep(flight_s=0.0, axes_only=())) == MSG_NO_FLIGHT
+
+
+def test_unevaluated_rows_show_dash():
+    """I5:引擎 A 不會給數值建議的參數(油門 PID、爬升、高度、推力曲線、陀螺儀 / D 項 / 目標濾波)建議欄寫「—」,不寫「維持」。"""
+    thr = throttle_card(rep(), OPEN)
+    assert thr.rows[0].suggested == "維持" and all(x.suggested == "—" for x in thr.rows[1:])
+    flt = filter_card(rep(), OPEN)
+    assert [x.suggested for x in flt.rows] == ["—", "—", "—", "維持"]
+    assert all(x.suggested == "維持" for x in rate_card(rep(), "roll", OPEN).rows)
+
+
+def test_angle_level_units():
+    """I6:沒有 RATE / PID 記錄時軸是角度層級(°),不是 °/s。"""
+    r = rep()
+    r.axes["roll"].level = "angle"
+    assert track_series(r, "roll").unit == "°" and track_series(r, "pitch").unit == "°/s"
+    assert rate_card(r, "roll", OPEN).line == "延遲 40 ms、追蹤誤差 6.2 °"
+
+
+def test_acknowledged_draft_marks_suggestions():
+    """M4(依 spec 升級):勾選後顯示的 QuadPlane 建議值旁保留「草案」標示。"""
+    r = rep(prefix="Q_A_", findings=[Finding("x", SEV_WARN, "roll", "t", "", [Suggestion("Q_A_RAT_RLL_P", DIR_UP, "", 0.27, 0.3)])])
+    assert rate_card(r, "roll", DRAFT_ACKED).headline.endswith("（草案）")
+    assert not rate_card(r, "roll", OPEN).headline.endswith("（草案）")

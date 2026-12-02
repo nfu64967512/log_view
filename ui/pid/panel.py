@@ -1024,13 +1024,32 @@ class PidPanel(QWidget):
         try:
             s = self._session
             t_base = s.t_base if s is not None else self._tune_t_base
-            self.page_board.set_data(self.tuning.report(), self.gate(), self._all_params, t_base)
-            ev = self._evidence.get("balance")
-            note = (ev.note if ev is not None and ev.data is None else self._ev_failed.get("balance", ""))
-            self.page_board.set_balance(ev.data if ev is not None else None, note)
+            rep = self.tuning.report()
+            self.page_board.set_data(rep, self.gate(), self._all_params, t_base)
+            if rep is None and s is not None:              # 已載入 log:照主視窗給調參頁的訊息寫(還沒分析 / 區間無效 / 分析失敗)
+                msg = self.tuning.lbl_msg.text()
+                if msg.startswith("分析失敗"):
+                    self.page_board.show_failure(msg.split(":", 1)[-1].strip() or msg)
+                elif msg:
+                    self.page_board.clear(msg)
+            self._refresh_board_motors()
             self._sync_board_glyph()
         except Exception:  # noqa: BLE001 — 由訊號 / 計時器呼叫:未捕捉的例外會讓 PyQt6 直接中止程式
             traceback.print_exc()
+
+    def _refresh_board_motors(self) -> None:
+        """看板的馬達卡:有 balance 產物就畫;沒有時照馬達頁的狀態寫原因(事件切段 / J1 不適用或失敗時 balance 不會啟動)。"""
+        ev = self._evidence.get("balance")
+        if ev is not None and ev.data is not None:
+            self.page_board.set_balance(ev.data)
+            return
+        st = self.page_motors.state
+        if st == STATUS_FAIL:
+            self.page_board.set_balance(None, self.page_motors.state_tip or self._ev_failed.get("balance", ""), "失敗")
+        elif st == STATUS_NA:
+            self.page_board.set_balance(None, self.page_motors.state_tip, "不適用")
+        else:
+            self.page_board.set_balance(None)
 
     def _sync_board_glyph(self) -> None:
         self._set_glyph(self.page_board, self.page_board.state, self.page_board.state_tip)
@@ -1144,6 +1163,7 @@ class PidPanel(QWidget):
         for page in self._status_pages():
             self._set_glyph(page, page.state, page.state_tip)
         self._sync_tuning_glyph()
+        self._refresh_board_motors()
         self._sync_board_glyph()
 
     # ---- J1 的訊號 ----

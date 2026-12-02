@@ -27,7 +27,7 @@ from ..style import STATUS_DONE, gui_text
 from .params import ACK_TEXT
 
 MSG_NO_LOG = "載入 log 後，這裡顯示 PID 看板"
-MSG_NO_FLIGHT = "範圍內沒有可分析的飛行資料"
+MSG_NO_FLIGHT = bm.MSG_NO_FLIGHT
 MSG_WAIT_BALANCE = "等馬達分析…"
 DRAFT_TIP = "草案（啟發式，未經證據驗證）"
 _CARDS = (("roll", "Roll Rate PID", 4), ("pitch", "Pitch Rate PID", 4), ("yaw", "Yaw Rate PID", 4), ("track", "追蹤圖：目標 vs 實際", 8),
@@ -115,7 +115,7 @@ class TrackChart(PlotWidget):
         _style_axes(ax)
         self.line_target, = ax.plot(x, tr.des, color=theme.C_REF, lw=1.6, linestyle="-")
         self.line_actual, = ax.plot(x, tr.act, color=theme.C_EST, lw=1.6, linestyle="--")
-        ax.set_ylabel("°/s", color=theme.MUTED)
+        ax.set_ylabel(tr.unit, color=theme.MUTED)
         for arr, name, col, dy in ((tr.des, "目標", theme.C_REF, 8), (tr.act, "實際", theme.C_EST, -12)):
             ok = np.flatnonzero(np.isfinite(arr))
             if ok.size:
@@ -135,7 +135,7 @@ class TrackChart(PlotWidget):
         i = int(np.nanargmin(np.abs(x - float(x_rel))))
         d, a = tr.des[i], tr.act[i]
         fmt = (lambda v: "—" if not np.isfinite(v) else f"{v:.0f}")
-        return f"{x[i]:.2f} s  目標 {fmt(d)} °/s  實際 {fmt(a)} °/s"
+        return f"{x[i]:.2f} s  目標 {fmt(d)} {tr.unit}  實際 {fmt(a)} {tr.unit}"
 
     def _on_move(self, ev) -> None:
         if self._ax is None or ev.inaxes is not self._ax or ev.xdata is None:
@@ -254,7 +254,7 @@ class BoardPage(QWidget):
         self.axis_buttons[axis].setChecked(True)
         tr = bm.track_series(self._report, axis) if self._report is not None else None
         self.chart.show_track(tr, self._t_base)
-        vals = {"lag": (None if tr is None else tr.lag_ms, "{:.0f} ms"), "rms": (None if tr is None else tr.rms_err, "{:.1f} °/s"),
+        vals = {"lag": (None if tr is None else tr.lag_ms, "{:.0f} ms"), "rms": (None if tr is None else tr.rms_err, "{:.1f} " + tr.unit if tr is not None else ""),
                 "os": (None if tr is None else tr.overshoot_pct, "{:.0f} %")}
         for k, (v, fmt) in vals.items():
             self.metric_labels[k].setText("—" if v is None else fmt.format(v))
@@ -298,14 +298,14 @@ class BoardPage(QWidget):
             self.clear()
             return
         if report.flight_s <= 0 or not report.axes:
-            self.show_na(MSG_NO_FLIGHT)
+            self.show_na(bm.na_reason(report))             # 引擎 A 自己說明為什麼沒有分析(不支援的機型、沒有欄位…)
             return
         self.lbl_scope.setText(f"範圍 {report.t0 - t_base:.1f} – {report.t1 - t_base:.1f} s")
         cards = [bm.rate_card(report, a, gate, params) for a in bm.AXES] + [bm.throttle_card(report, gate, params),
                                                                              bm.filter_card(report, gate, params)]
         for card in cards:
             self._apply(card.key, card)
-        self._set_steps(bm.steps(report))
+        self._set_steps(bm.steps(report, gate))
         axis = next((a for a, b in self.axis_buttons.items() if b.isChecked()), "roll")
         self._show_axis(axis if axis in report.axes else next(iter(report.axes)))
         worst = max(cards, key=lambda c: _LEVEL_RANK.get(c.level, 0))
@@ -316,14 +316,16 @@ class BoardPage(QWidget):
         self.state, self.state_tip, self.placeholder_text = state, tip, ""
         self.stack.setCurrentIndex(1)
 
-    def set_balance(self, balance: dict | None, note: str = "") -> None:
+    def set_balance(self, balance: dict | None, note: str = "", status: str = "") -> None:
+        """馬達卡。沒有產物時 ``note`` 是原因(只取第一行;失敗訊息後面是 traceback),``status`` 是「失敗」或「不適用」(空字串 = 等分析)。"""
         card = bm.motors_card(balance)
         self._clear_layout(self._motor_rows)
         c = self.cards["motors"]
         if card is None:
-            c.set_status("", "none")
+            c.set_status(status, "crit" if status == "失敗" else "none")
             c.set_headline("")
-            self.lbl_motors.setText(gui_text(note) if note else MSG_WAIT_BALANCE)
+            first = gui_text(note).splitlines()[0] if note else ""
+            self.lbl_motors.setText(first or MSG_WAIT_BALANCE)
             return
         c.set_status(card.status, card.level)
         c.set_headline(card.headline)
