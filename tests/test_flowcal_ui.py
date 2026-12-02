@@ -16,7 +16,10 @@ if sys.platform == "win32" and os.path.isdir(r"C:\Windows\Fonts"):
     os.environ.setdefault("QT_QPA_FONTDIR", r"C:\Windows\Fonts")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from PyQt6.QtCore import QEventLoop, QTimer  # noqa: E402
+import numpy as np  # noqa: E402
+from PyQt6.QtCore import QEventLoop, QPoint, QPointF, Qt, QTimer  # noqa: E402
+from PyQt6.QtGui import QWheelEvent  # noqa: E402
+from PyQt6.QtTest import QTest  # noqa: E402
 from PyQt6.QtWidgets import QApplication  # noqa: E402
 
 from core import flowcal, sim_flow  # noqa: E402
@@ -166,9 +169,266 @@ def test_main_window_integration(shots: str | None = None):
     _pump(100)
 
 
+def _canvas_pt(plot, ax, x_data: float, y_frac: float = 0.5) -> QPoint:
+    """軸內某個 x(資料座標)、高度比例 → 畫布上的 Qt 邏輯座標。"""
+    y0, y1 = ax.get_ylim()
+    xd, yd = ax.transData.transform((x_data, y0 + (y1 - y0) * y_frac))
+    dpr = plot.canvas.device_pixel_ratio or 1.0
+    return QPoint(int(round(xd / dpr)), int(round(plot.canvas.height() - yd / dpr)))
+
+
+def _wheel(widget, pos: QPoint, delta: int, mods=Qt.KeyboardModifier.NoModifier):
+    ev = QWheelEvent(QPointF(pos), QPointF(widget.mapToGlobal(pos)), QPoint(0, 0), QPoint(0, delta),
+                     Qt.MouseButton.NoButton, mods, Qt.ScrollPhase.NoScrollPhase, False)
+    QApplication.sendEvent(widget, ev)
+
+
+def _make_panel(**sim_kw):
+    _app()
+    ld, _ = sim_flow.make_flow_sim(**sim_kw)
+    res = flowcal.analyze(ld)
+    p = FlowCalPanel()
+    p.resize(1300, 950)
+    p.show()
+    p.set_result(res, ld)
+    p.tabs.setCurrentWidget(p.p_time)
+    _pump(300)
+    p.p_time.flush_draw()
+    _pump(100)
+    return p, ld, res
+
+
+def test_time_plot_zoom(shots: str | None = None):
+    p, ld, res = _make_panel()
+    pl = p.p_time
+    axs = pl._axs
+    assert len(axs) == 4
+    lo, hi = pl._zfull
+    assert tuple(axs[-1].get_xlim()) == (lo, hi) and pl._zx is None
+    y_full = [tuple(a.get_ylim()) for a in axs]
+
+    # 滾輪:以游標為中心放大,四列共用時間軸
+    xc = lo + 0.5 * (hi - lo)
+    _wheel(pl.canvas, _canvas_pt(pl, axs[0], xc), 240)
+    _pump(150)
+    a, b = axs[-1].get_xlim()
+    assert (b - a) < 0.7 * (hi - lo) and a < xc < b, (a, b)
+    assert abs((xc - a) / (b - a) - 0.5) < 0.02                      # 游標位置在視野中的比例不變
+    assert all(tuple(ax.get_xlim()) == (a, b) for ax in axs)
+    assert pl._zx == (a, b)
+
+    # 縮到很小 → 縱軸貼合可見資料(上下各留 8 %),不是畫圖時的全範圍
+    x_quiet = lo + 2.0
+    for _ in range(12):
+        _wheel(pl.canvas, _canvas_pt(pl, axs[0], x_quiet if lo + 2 > axs[-1].get_xlim()[0] else
+                                     sum(axs[-1].get_xlim()) / 2), 120)
+        _pump(30)
+    _pump(150)
+    a, b = axs[-1].get_xlim()
+    assert b - a >= pl._zmin * 0.999                                   # 不會小於最小跨度
+    i0, i1 = np.searchsorted(pl._zt, a), np.searchsorted(pl._zt, b, "right")
+    for k, ax in enumerate(axs):
+        v = np.concatenate([y[i0:i1] for y in pl._zys[k]])
+        v = v[np.isfinite(v)]
+        ly, hy = ax.get_ylim()
+        assert ly <= v.min() + 1e-9 and hy >= v.max() - 1e-9, (k, ly, hy, v.min(), v.max())
+        assert hy - ly <= (v.max() - v.min()) * 1.25 + 0.2, (k, ly, hy)
+    assert (axs[0].get_ylim()[1] - axs[0].get_ylim()[0]) < (y_full[0][1] - y_full[0][0])
+    assert pl._bg is not None                                          # 縮放後游標底圖已重抓
+
+    # Shift+滾輪:平移,跨度不變
+    a0, b0 = axs[-1].get_xlim()
+    _wheel(pl.canvas, _canvas_pt(pl, axs[0], (a0 + b0) / 2), 120, Qt.KeyboardModifier.ShiftModifier)
+    _pump(150)
+    a1, b1 = axs[-1].get_xlim()
+    assert abs((b1 - a1) - (b0 - a0)) < 1e-9 and a1 != a0
+
+    # 左鍵拖曳:平移
+    a0, b0 = axs[-1].get_xlim()
+    start = _canvas_pt(pl, axs[1], (a0 + b0) / 2)
+    QTest.mousePress(pl.canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    for dx in (20, 60, 120):
+        QTest.mouseMove(pl.canvas, QPoint(start.x() + dx, start.y()))
+        _pump(20)
+    QTest.mouseRelease(pl.canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                       QPoint(start.x() + 120, start.y()))
+    _pump(150)
+    a2, b2 = axs[-1].get_xlim()
+    assert abs((b2 - a2) - (b0 - a0)) < 1e-9 and a2 < a0, (a0, a2)  # 往右拖 = 資料往右 = 視野往左
+
+    # 縮小到超過全範圍 → 夾在全範圍
+    for _ in range(40):
+        _wheel(pl.canvas, _canvas_pt(pl, axs[0], sum(axs[-1].get_xlim()) / 2), -120)
+    _pump(150)
+    assert tuple(axs[-1].get_xlim()) == (lo, hi) and pl._zx is None
+    assert [tuple(a.get_ylim()) for a in axs] == y_full                # 回到全範圍 = 畫圖時的縱軸
+
+    # Ctrl+滾輪:只縮放游標那一列的縱軸;之後的時間縮放不再動那一列
+    pt = _canvas_pt(pl, axs[2], xc)
+    before = [tuple(a.get_ylim()) for a in axs]
+    _wheel(pl.canvas, pt, 120, Qt.KeyboardModifier.ControlModifier)
+    _pump(150)
+    after = [tuple(a.get_ylim()) for a in axs]
+    assert (after[2][1] - after[2][0]) < (before[2][1] - before[2][0])
+    assert after[0] == before[0] and after[1] == before[1] and after[3] == before[3]
+    assert set(pl._ym) == {2}
+    _wheel(pl.canvas, _canvas_pt(pl, axs[0], xc), 240)
+    _pump(150)
+    assert tuple(axs[2].get_ylim()) == after[2]                         # 手動調過的列不被貼合蓋掉
+    assert tuple(axs[0].get_ylim()) != before[0]
+
+    # 雙擊 → 全部還原
+    pt = _canvas_pt(pl, axs[1], sum(axs[-1].get_xlim()) / 2)
+    QTest.mouseDClick(pl.canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, pt)
+    _pump(150)
+    assert tuple(axs[-1].get_xlim()) == (lo, hi) and not pl._ym and pl._zx is None
+    assert [tuple(a.get_ylim()) for a in axs] == y_full
+    if shots:
+        os.makedirs(shots, exist_ok=True)
+        x1 = lo + 0.55 * (hi - lo)
+        for _ in range(6):
+            _wheel(pl.canvas, _canvas_pt(pl, axs[0], x1), 120)
+            _pump(30)
+        _pump(200)
+        p.grab().save(os.path.join(shots, "flowcal_zoom.png"))
+        p.btn_focus.click()
+        _pump(300)
+        p.grab().save(os.path.join(shots, "flowcal_zoom_focus.png"))
+        p.btn_focus.click()
+    p.close()
+
+
+def test_zoom_survives_replay_and_resets_on_new_result():
+    p, ld, res = _make_panel()
+    pl = p.p_time
+    axs = pl._axs
+    lo, hi = pl._zfull
+    xc = lo + 0.6 * (hi - lo)
+    for _ in range(3):
+        _wheel(pl.canvas, _canvas_pt(pl, axs[0], xc), 120)
+        _pump(30)
+    _pump(150)
+    _wheel(pl.canvas, _canvas_pt(pl, axs[3], xc), 120, Qt.KeyboardModifier.ControlModifier)
+    _pump(100)
+    view = tuple(axs[-1].get_xlim())
+    ym = dict(pl._ym)
+    assert view != (lo, hi) and ym
+    old_axs = pl._axs
+    # 改回放參數 → 整張圖重畫,但視野保留
+    p.spn_fx.setValue(p.spn_fx.value() + 15)
+    assert _wait_until(lambda: pl._axs is not old_axs, 5000)
+    _pump(150)
+    assert pl._axs and tuple(pl._axs[-1].get_xlim()) == view, (pl._axs[-1].get_xlim(), view)
+    assert pl._ym == ym and tuple(pl._axs[3].get_ylim()) == ym[3]
+    # 回放線有更新(回放 flow 與 log 的 flow 不同)
+    assert any(ln.get_label() == "flowX 回放" for ln in pl._axs[0].get_lines())
+    # 播放游標在放大後仍在
+    p.set_time(ld.t_base + (view[0] + view[1]) / 2)
+    _pump(100)
+    assert any(a.get_visible() for a in pl._anim)
+    # 工具列「首頁」→ 還原
+    pl.toolbar._actions["home"].trigger()
+    _pump(100)
+    assert tuple(pl._axs[-1].get_xlim()) == pl._zfull and not pl._ym
+    # 再縮放後換分析區間(新的分析結果)→ 視野還原到新範圍
+    _wheel(pl.canvas, _canvas_pt(pl, pl._axs[0], xc), 240)
+    _pump(100)
+    assert pl._zx is not None
+    res2 = flowcal.analyze(ld, ld.t_base + 20.0, ld.t_base + 90.0)
+    p.set_result(res2, ld)
+    _pump(200)
+    pl.flush_draw()
+    assert pl._zx is None and tuple(pl._axs[-1].get_xlim()) == pl._zfull
+    assert pl._zfull[0] >= 19.9 and pl._zfull[1] <= 90.1
+    # 沒有結果時(佔位圖)滾輪不出錯
+    p.set_result(None, ld, message="測試")
+    _pump(100)
+    _wheel(pl.canvas, QPoint(100, 100), 120)
+    _wheel(pl.canvas, QPoint(100, 100), 120, Qt.KeyboardModifier.ControlModifier)
+    QTest.mouseDClick(pl.canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(100, 100))
+    pl.reset_view()
+    p.close()
+
+
+def test_fit_plot_zoom():
+    p, ld, res = _make_panel()
+    pf = p.p_fit
+    p.tabs.setCurrentWidget(pf)
+    _pump(300)
+    pf.flush_draw()
+    _pump(100)
+    axs = [a for a in pf.fig.axes if a.axison]
+    assert len(axs) == 3
+    ax = axs[0]
+    home = (tuple(ax.get_xlim()), tuple(ax.get_ylim()))
+    other = [(tuple(a.get_xlim()), tuple(a.get_ylim())) for a in axs[1:]]
+    x0, x1 = home[0]
+    y0, y1 = home[1]
+    xc = x0 + 0.25 * (x1 - x0)
+    pt = _canvas_pt(pf, ax, xc, 0.5)
+    _wheel(pf.canvas, pt, 240)
+    _pump(150)
+    nx, ny = ax.get_xlim(), ax.get_ylim()
+    assert (nx[1] - nx[0]) < 0.7 * (x1 - x0) and (ny[1] - ny[0]) < 0.7 * (y1 - y0)
+    assert nx[0] < xc < nx[1]
+    assert [(tuple(a.get_xlim()), tuple(a.get_ylim())) for a in axs[1:]] == other    # 只動游標下那張圖
+    # 拖曳平移
+    start = _canvas_pt(pf, ax, sum(nx) / 2, 0.5)
+    QTest.mousePress(pf.canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    for dx in (20, 60):
+        QTest.mouseMove(pf.canvas, QPoint(start.x() + dx, start.y() + dx // 2))
+        _pump(20)
+    QTest.mouseRelease(pf.canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                       QPoint(start.x() + 60, start.y() + 30))
+    _pump(100)
+    mx = ax.get_xlim()
+    assert abs((mx[1] - mx[0]) - (nx[1] - nx[0])) < 1e-9 and mx[0] < nx[0]
+    # 雙擊 → 還原那一張
+    QTest.mouseDClick(pf.canvas, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                      _canvas_pt(pf, ax, sum(mx) / 2, 0.5))
+    _pump(100)
+    assert (tuple(ax.get_xlim()), tuple(ax.get_ylim())) == home
+    # 工具列「首頁」:全部還原
+    _wheel(pf.canvas, _canvas_pt(pf, axs[1], 0.0, 0.5), 240)
+    _pump(100)
+    pf.toolbar._actions["home"].trigger()
+    _pump(100)
+    assert [(tuple(a.get_xlim()), tuple(a.get_ylim())) for a in axs[1:]] == other
+    p.close()
+
+
+def test_focus_mode_gives_plot_the_space():
+    p, ld, res = _make_panel()
+    h0 = p.p_time.height()
+    assert "放大圖表" not in p.p_time.lbl_zoom_hint.text()                # 圖夠高:不提醒
+    p.resize(1300, 640)                                                  # 偏矮的視窗:提示按「放大圖表」
+    _pump(300)
+    assert p.p_time.height() < 340 and "放大圖表" in p.p_time.lbl_zoom_hint.text()
+    p.resize(1300, 950)
+    _pump(300)
+    assert "放大圖表" not in p.p_time.lbl_zoom_hint.text()
+    h0 = p.p_time.height()
+    assert p.lbl_summary.isVisible() and p.tbl.isVisible() and p.btn_focus.text() == "放大圖表"
+    p.btn_focus.click()
+    _pump(300)
+    assert not p.lbl_summary.isVisible() and not p.tbl.isVisible() and not p.lbl_tips.isVisible()
+    assert p.spn_fx.isVisible() and p.btn_use_sug.isVisible()           # 回放參數還在
+    assert p.p_time.height() > h0 + 150, (h0, p.p_time.height())
+    assert p.btn_focus.text() == "還原版面"
+    p.btn_focus.click()
+    _pump(300)
+    assert p.lbl_summary.isVisible() and p.tbl.isVisible() and p.lbl_tips.isVisible()
+    assert abs(p.p_time.height() - h0) <= 2
+    p.close()
+
+
 def main() -> int:
     shots = sys.argv[1] if len(sys.argv) > 1 else None
     tests = [("test_panel_standalone", test_panel_standalone), ("test_panel_ofca_table", test_panel_ofca_table),
+             ("test_time_plot_zoom", lambda: test_time_plot_zoom(shots)),
+             ("test_zoom_survives_replay_and_resets_on_new_result", test_zoom_survives_replay_and_resets_on_new_result),
+             ("test_fit_plot_zoom", test_fit_plot_zoom),
+             ("test_focus_mode_gives_plot_the_space", test_focus_mode_gives_plot_the_space),
              ("test_main_window_integration", lambda: test_main_window_integration(shots))]
     ok = 0
     for n, f in tests:

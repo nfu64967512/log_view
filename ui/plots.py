@@ -291,6 +291,185 @@ class PlotWidget(QWidget):
                 self.fig.draw_artist(a)
 
 
+class ZoomPanMixin:
+    """滾輪縮放、左鍵拖曳平移、雙擊還原(混入 PlotWidget 子類;子類 __init__ 結尾呼叫 _zp_init())。
+
+    預設作用在「游標下那個軸」的 x 與 y(散佈圖、曲線圖);共用時間軸的多列圖覆寫
+    _zp_hit / _zp_wheel / _zp_begin / _zp_drag / _zp_reset。與工具列的縮放 / 平移模式互斥
+    (模式啟用時不處理);工具列「首頁」同樣接到 reset_view()。
+    子類每次畫完呼叫 _zp_capture_home() 記下「還原」要回到的視野(同時清掉工具列的上一步 / 下一步)。
+    """
+
+    ZP_STEP = 0.8        # 每一格滾輪的縮放倍率(< 1 = 放大)
+    ZP_DRAG_PX = 4       # 左鍵移動超過這麼多像素才算拖曳
+    ZP_HINT = "滾輪:以游標為中心縮放 · 左鍵拖曳:平移 · 雙擊:還原"
+
+    def _zp_init(self, hint: str | None = None) -> None:
+        self._zp_press = None
+        self._zp_dragging = False
+        self._zp_home = {}
+        for name, fn in (("button_press_event", self._zp_on_press),
+                         ("button_release_event", self._zp_on_release),
+                         ("motion_notify_event", self._zp_on_motion),
+                         ("scroll_event", self._zp_on_scroll)):
+            self.canvas.mpl_connect(name, self._zp_safe(fn))
+        self._zp_patch_toolbar()
+        lbl = QLabel(hint or self.ZP_HINT)
+        lbl.setObjectName("Hint")
+        lbl.setContentsMargins(8, 2, 8, 2)
+        lbl.setWordWrap(False)
+        self.layout().addWidget(lbl)
+        self.lbl_zoom_hint = lbl
+
+    @staticmethod
+    def _zp_safe(fn):
+        def run(ev):
+            try:
+                fn(ev)
+            except Exception:  # noqa: BLE001 — 事件回呼內未捕捉的例外會讓 PyQt6 直接中止程式
+                traceback.print_exc()
+        return run
+
+    def _zp_patch_toolbar(self) -> None:
+        """工具列:「首頁」改成還原到全範圍;拿掉會破壞版面的「子圖設定 / 圖表選項」。"""
+        tb = self.toolbar
+        if tb is None:
+            return
+        acts = getattr(tb, "_actions", {}) or {}
+        home = acts.get("home")
+        if home is not None:
+            try:
+                home.triggered.disconnect()
+            except TypeError:
+                pass
+            home.triggered.connect(lambda *_: self.reset_view())
+            home.setToolTip("還原到全範圍(也可雙擊圖面)")
+        for key in ("configure_subplots", "edit_parameters"):
+            a = acts.get(key)
+            if a is not None:
+                a.setVisible(False)
+        for a in tb.actions():
+            if a.text() in ("Subplots", "Customize"):
+                a.setVisible(False)
+
+    # ---------------- 小工具 ----------------
+
+    def _zp_busy(self) -> bool:
+        """工具列的縮放 / 平移模式啟用中:不處理滑鼠。"""
+        tb = self.toolbar
+        if tb is None:
+            return False
+        mode = getattr(tb, "mode", "")
+        return bool(getattr(mode, "value", mode))
+
+    def _zp_px(self, v: float) -> float:
+        return v * max(getattr(self.canvas, "device_pixel_ratio", 1.0) or 1.0, 1.0)
+
+    @staticmethod
+    def _zp_mod(ev, flag) -> bool:
+        gui = getattr(ev, "guiEvent", None)
+        try:
+            return bool(gui is not None and gui.modifiers() & flag)
+        except (AttributeError, RuntimeError, TypeError):
+            return False
+
+    def _zp_axes(self) -> list:
+        return [a for a in self.fig.axes if a.get_visible() and a.axison]
+
+    def _zp_hit(self, ev):
+        """滑鼠所在的可縮放軸;不在任何軸上回 None。"""
+        ax = ev.inaxes
+        return ax if ax is not None and ax in self._zp_axes() else None
+
+    def _zp_capture_home(self) -> None:
+        self._zp_home = {ax: (tuple(ax.get_xlim()), tuple(ax.get_ylim())) for ax in self._zp_axes()}
+        tb = self.toolbar
+        if tb is not None:
+            try:
+                tb.update()              # 舊圖的軸已經不在了:清掉工具列的上一步 / 下一步
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _zp_changed(self) -> None:
+        self._bg = None                  # 視野變了:游標底圖作廢,下一次繪製會重抓
+        self.canvas.draw_idle()
+
+    def reset_view(self) -> None:
+        for ax in self._zp_axes():
+            self._zp_reset(ax)
+
+    # ---------------- 事件 ----------------
+
+    def _zp_on_press(self, ev) -> None:
+        if getattr(ev.button, "value", ev.button) != 1 or self._zp_busy():
+            return
+        ax = self._zp_hit(ev)
+        if ax is None:
+            self._zp_press = None
+            return
+        if ev.dblclick:
+            self._zp_press = None
+            self._zp_reset(ax)
+            return
+        self._zp_press = (ev.x, ev.y, ax, self._zp_begin(ax))
+        self._zp_dragging = False
+
+    def _zp_on_motion(self, ev) -> None:
+        p = self._zp_press
+        if p is None or ev.x is None or ev.y is None:
+            return
+        x0, y0, ax, st = p
+        dx, dy = ev.x - x0, ev.y - y0
+        if not self._zp_dragging and max(abs(dx), abs(dy)) < self._zp_px(self.ZP_DRAG_PX):
+            return
+        self._zp_dragging = True
+        self._zp_drag(ax, st, dx, dy)
+
+    def _zp_on_release(self, ev) -> None:
+        self._zp_press = None
+        self._zp_dragging = False
+
+    def _zp_on_scroll(self, ev) -> None:
+        if self._zp_busy():
+            return
+        ax = self._zp_hit(ev)
+        if ax is None or not ev.step:
+            return
+        self._zp_wheel(ax, ev, float(ev.step))
+
+    # ---------------- 預設行為:游標下那個軸的 x 與 y ----------------
+
+    def _zp_begin(self, ax):
+        return tuple(ax.get_xlim()), tuple(ax.get_ylim())
+
+    def _zp_drag(self, ax, st, dx: float, dy: float) -> None:
+        (x0, x1), (y0, y1) = st
+        bb = ax.bbox
+        sx = (x1 - x0) / max(bb.width, 1.0)
+        sy = (y1 - y0) / max(bb.height, 1.0)
+        ax.set_xlim(x0 - dx * sx, x1 - dx * sx)
+        ax.set_ylim(y0 - dy * sy, y1 - dy * sy)
+        self._zp_changed()
+
+    def _zp_wheel(self, ax, ev, step: float) -> None:
+        f = self.ZP_STEP ** step
+        (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim()
+        xc, yc = ev.xdata, ev.ydata
+        if xc is None or yc is None:
+            return
+        ax.set_xlim(xc - (xc - x0) * f, xc + (x1 - xc) * f)
+        ax.set_ylim(yc - (yc - y0) * f, yc + (y1 - yc) * f)
+        self._zp_changed()
+
+    def _zp_reset(self, ax) -> None:
+        home = self._zp_home.get(ax)
+        if home is None:
+            return
+        ax.set_xlim(*home[0])
+        ax.set_ylim(*home[1])
+        self._zp_changed()
+
+
 def _style_axes(ax):
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)

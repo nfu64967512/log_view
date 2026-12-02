@@ -19,7 +19,7 @@ from core import flowcal
 from core.flowcal import FlowParams
 
 from . import theme
-from .plots import PlotWidget, _in_range, _set_vline, _style_axes
+from .plots import PlotWidget, ZoomPanMixin, _in_range, _set_vline, _style_axes
 
 C_GYRO = theme.C_REF          # 飛控 IMU 陀螺儀(真值)
 C_BODY = theme.C_ERR2         # OF.body(HereFlow 陀螺儀)
@@ -47,16 +47,57 @@ def _legend_above(ax, ncol: int):
               borderaxespad=0.1, handlelength=1.8, columnspacing=1.2)
 
 
-class FlowTimePlot(PlotWidget):
-    """回放時序:X 軸角速率、Y 軸角速率、機體前向速度、機體右向速度(共用時間軸)。"""
+class FlowTimePlot(ZoomPanMixin, PlotWidget):
+    """回放時序:X 軸角速率、Y 軸角速率、機體前向速度、機體右向速度(共用時間軸)。
+
+    滾輪 = 以游標為中心縮放時間軸(各列縱軸跟著可見資料重新取範圍);左鍵拖曳 / Shift+滾輪 = 平移;
+    Ctrl+滾輪 = 只縮放游標所在那一列的縱軸(之後這一列不再自動貼合);雙擊 / 工具列「首頁」= 還原。
+    改回放參數重畫時保留目前的縮放;換分析區間 / 參考速度(新的分析結果)才還原。
+    """
+
+    ZP_HINT = ("滾輪:縮放時間軸(縱軸自動貼合)· 左鍵拖曳 / Shift+滾輪:平移 · "
+               "Ctrl+滾輪:縮放該列縱軸 · 雙擊:還原")
+    PAN_FRAC = 0.12          # Shift+滾輪每一格平移的視野比例
 
     def __init__(self, parent=None):
+        # 狀態要在 PlotWidget.__init__ 之前就有(它會呼叫 _clear)
+        self._axs: list = []
+        self._zt = np.empty(0)              # 取樣時間(相對 log 起點)
+        self._zys: list = []                # 每列的資料陣列(與 _zt 對齊),縱軸貼合用
+        self._zy0: list = []                # 每列畫完時的縱軸範圍(全範圍時用)
+        self._zfull = (0.0, 1.0)
+        self._zmin = 0.2                    # 最小時間跨度(秒)
+        self._zx = None                     # 使用者的時間視野;None = 全範圍
+        self._ym: dict = {}                 # 手動調過縱軸的列 → (lo, hi)
+        self._zq = 0                        # >0:程式自己改視野,不算使用者操作
+        self._zlast = None
+        self._key = None
         super().__init__(parent, toolbar=True)
         self._rng = (0.0, 0.0)
         self._lines = []
         self._cur = []
+        self._zp_init(self.ZP_HINT)
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        lbl = getattr(self, "lbl_zoom_hint", None)       # PlotWidget.__init__ 期間還沒有
+        if lbl is not None:
+            text = self.ZP_HINT + (" · 圖太矮?按右上角「放大圖表」" if self.height() < 340 else "")
+            if lbl.text() != text:
+                lbl.setText(text)
+
+    def _clear(self):
+        # 先放掉軸清單:fig.clear() 會把舊軸重設成 (0, 1) 並觸發它們的 xlim_changed 回呼
+        self._axs = []
+        self._zlast = None
+        super()._clear()
 
     def render_flow(self, res, rep_new, logdata):
+        key = (id(logdata), round(float(res.t0), 3), round(float(res.t1), 3), res.ref)
+        if key != self._key:                # 新的分析結果:視野還原;只改回放參數則保留
+            self._key = key
+            self._zx = None
+            self._ym = {}
         self._redraw(self.draw_result, res, rep_new, logdata)
 
     def draw_result(self, res, rep_new, logdata):
@@ -68,32 +109,38 @@ class FlowTimePlot(PlotWidget):
             idx = idx[:: int(math.ceil(idx.size / _MAX_PTS))]
         t = d.t[idx] - tb
         have_ref = res.ref != "none" and np.isfinite(d.los).any()
-        axs = self.fig.subplots(4 if have_ref else 2, 1, sharex=True)
+        axs = list(self.fig.subplots(4 if have_ref else 2, 1, sharex=True))
+        ys = [[] for _ in axs]
+
+        def line(k, y, **kw):
+            axs[k].plot(t, y, **kw)
+            ys[k].append(np.asarray(y, dtype=float))
+
         expect = d.gyro[:, :2] - (d.los if have_ref else 0.0)
         cur = res.replay_cur
         for k, (ax, nm) in enumerate(zip(axs[:2], "XY")):
             ax.set_facecolor(theme.SURFACE)
             for a, b in _runs(d.mask[idx]):
                 ax.axvspan(t[a], t[b], color=theme.C_REF, alpha=0.06, lw=0)
-            ax.plot(t, d.gyro[idx, k], color=C_GYRO, lw=1.3, label=f"IMU.Gyr{nm}(飛控陀螺儀)")
-            ax.plot(t, d.body_log[idx, k], color=C_BODY, lw=1.0, label=f"OF.body{nm}")
-            ax.plot(t, d.flow_log[idx, k], color=C_FLOW, lw=1.0, label=f"OF.flow{nm}(log)")
+            line(k, d.gyro[idx, k], color=C_GYRO, lw=1.3, label=f"IMU.Gyr{nm}(飛控陀螺儀)")
+            line(k, d.body_log[idx, k], color=C_BODY, lw=1.0, label=f"OF.body{nm}")
+            line(k, d.flow_log[idx, k], color=C_FLOW, lw=1.0, label=f"OF.flow{nm}(log)")
             if have_ref:
-                ax.plot(t, expect[idx, k], color=C_EXP, lw=0.8, ls=":", label="預期光流 = Gyr - LOS")
+                line(k, expect[idx, k], color=C_EXP, lw=0.8, ls=":", label="預期光流 = Gyr - LOS")
             if rep_new is not None:
-                ax.plot(t, rep_new.flow[idx, k], color=C_NEW, lw=1.1, ls="--", label=f"flow{nm} 回放")
-            ax.set_ylabel(f"{nm} 軸 rad/s")
+                line(k, rep_new.flow[idx, k], color=C_NEW, lw=1.1, ls="--", label=f"flow{nm} 回放")
+            ax.set_ylabel(f"{nm} rad/s", fontsize=8)
             _style_axes(ax)
             _legend_above(ax, 5)
         if have_ref:
-            for k, (ax, nm) in enumerate(zip(axs[2:], ("前(X)", "右(Y)"))):
+            for k, (ax, nm) in enumerate(zip(axs[2:], ("前", "右"))):
                 ax.set_facecolor(theme.SURFACE)
-                ax.plot(t, d.vref[idx, k], color=C_GYRO, lw=1.3, label=f"參考速度({flowcal.REF_LABEL[res.ref]})")
+                line(2 + k, d.vref[idx, k], color=C_GYRO, lw=1.3, label=f"參考速度({flowcal.REF_LABEL[res.ref]})")
                 if cur is not None:
-                    ax.plot(t, cur.vel[idx, k], color=C_FLOW, lw=1.0, label="光流推算(log 參數)")
+                    line(2 + k, cur.vel[idx, k], color=C_FLOW, lw=1.0, label="光流推算(log 參數)")
                 if rep_new is not None:
-                    ax.plot(t, rep_new.vel[idx, k], color=C_NEW, lw=1.1, ls="--", label="光流推算(回放參數)")
-                ax.set_ylabel(f"{nm} m/s")
+                    line(2 + k, rep_new.vel[idx, k], color=C_NEW, lw=1.1, ls="--", label="光流推算(回放參數)")
+                ax.set_ylabel(f"{nm} m/s", fontsize=8)
                 lim = np.nanpercentile(np.abs(d.vref[idx, k][d.mask[idx]]), 99) * 1.6 if d.mask[idx].any() else 1.0
                 ax.set_ylim(-max(lim, 0.3), max(lim, 0.3))
                 _style_axes(ax)
@@ -106,6 +153,21 @@ class FlowTimePlot(PlotWidget):
         self._cur = [self._animated(ax.plot([], [], color=theme.INK, lw=1.0, zorder=8,
                                             transform=ax.get_xaxis_transform())[0]) for ax in axs]
         self.fig.tight_layout(h_pad=0.4)
+        # 縮放狀態:畫完才登記(圖面的自動範圍就是「全範圍」);再套回使用者上次的視野
+        self._axs = axs
+        self._zt = t
+        self._zys = ys
+        self._zy0 = [tuple(ax.get_ylim()) for ax in axs]
+        self._zfull = (float(t[0]), float(t[-1])) if t.size > 1 else (0.0, 1.0)
+        dt = np.diff(t)
+        self._zmin = min(max(0.2, 5.0 * float(np.median(dt))) if dt.size else 0.2,
+                         max(self._zfull[1] - self._zfull[0], 1e-6) / 4.0)
+        self._zlast = None
+        for k, ax in enumerate(axs):
+            ax.callbacks.connect("xlim_changed", self._on_xlim)
+            ax.callbacks.connect("ylim_changed", lambda a, _k=k: self._on_ylim(_k, a))
+        self._zp_capture_home()
+        self._apply_view()
 
     def update_cursor(self, t):
         x = t - self.t_base if _in_range(t, *self._rng) else None
@@ -113,12 +175,179 @@ class FlowTimePlot(PlotWidget):
             _set_vline(ln, x)
         return False
 
+    # ---------------- 視野 ----------------
 
-class FlowFitPlot(PlotWidget):
-    """擬合:感測器 X / Y 軸 原始光流 vs 目標(陀螺儀 - LOS,轉到感測器座標),殘差隨安裝角。"""
+    def _is_full(self, lim) -> bool:
+        lo, hi = self._zfull
+        eps = 1e-6 * max(hi - lo, 1.0)
+        return abs(lim[0] - lo) <= eps and abs(lim[1] - hi) <= eps
+
+    def _x_valid(self) -> tuple[float, float]:
+        lo, hi = self._zfull
+        if self._zx is None:
+            return lo, hi
+        a, b = max(self._zx[0], lo), min(self._zx[1], hi)
+        return (lo, hi) if b - a < 0.999 * self._zmin else (a, b)
+
+    def _apply_view(self) -> None:
+        """套用 _zx(時間視野)與 _ym(手動縱軸),其餘列的縱軸貼合可見資料。"""
+        axs = self._axs
+        if not axs:
+            return
+        a, b = self._x_valid()
+        self._zq += 1
+        try:
+            axs[-1].set_xlim(a, b)
+            for k, (lo, hi) in self._ym.items():
+                if k < len(axs):
+                    axs[k].set_ylim(lo, hi)
+        finally:
+            self._zq -= 1
+        self._fit_y()
+
+    def _fit_y(self) -> None:
+        """沒有手動調過縱軸的列:全範圍用畫圖時的範圍,放大時貼合可見資料(上下各留 8 %)。"""
+        axs = self._axs
+        if not axs or self._zt.size == 0:
+            return
+        a, b = axs[-1].get_xlim()
+        full = self._is_full((a, b))
+        i0 = int(np.searchsorted(self._zt, a, "left"))
+        i1 = int(np.searchsorted(self._zt, b, "right"))
+        self._zq += 1
+        try:
+            for k, ax in enumerate(axs):
+                if k in self._ym:
+                    continue
+                if full:
+                    lo, hi = self._zy0[k]
+                else:
+                    chunks = [y[i0:i1] for y in self._zys[k]]
+                    v = np.concatenate(chunks) if chunks else np.empty(0)
+                    v = v[np.isfinite(v)]
+                    if v.size == 0:
+                        continue
+                    lo, hi = float(v.min()), float(v.max())
+                    pad = (hi - lo) * 0.08 or max(abs(hi) * 0.05, 0.05)
+                    lo, hi = lo - pad, hi + pad
+                ax.set_ylim(lo, hi)
+        finally:
+            self._zq -= 1
+
+    def _on_xlim(self, ax) -> None:
+        """工具列的縮放 / 平移(或其他程式)改了時間視野:記下來、縱軸跟著貼合。"""
+        if self._zq or ax not in self._axs:
+            return
+        lim = (float(ax.get_xlim()[0]), float(ax.get_xlim()[1]))
+        if lim == self._zlast:              # 共用 x 的其他列也會各觸發一次
+            return
+        self._zlast = lim
+        self._zx = None if self._is_full(lim) else lim
+        self._fit_y()
+
+    def _on_ylim(self, k: int, ax) -> None:
+        if self._zq or ax not in self._axs:
+            return
+        self._ym[k] = (float(ax.get_ylim()[0]), float(ax.get_ylim()[1]))
+
+    def reset_view(self) -> None:
+        if not self._axs:
+            return
+        self._zx = None
+        self._ym = {}
+        self._zlast = None
+        self._apply_view()
+        self._zp_changed()
+
+    # ---------------- 滑鼠 ----------------
+
+    def _zp_axes(self) -> list:
+        axs = self._axs
+        return list(axs) if axs and axs[0] in self.fig.axes else []
+
+    def _zp_hit(self, ev):
+        """游標所在的列;圖例所在的列間空隙(軸框外、同一欄範圍內)算最近的那一列。"""
+        axs = self._zp_axes()
+        if not axs or ev.x is None or ev.y is None:
+            return None
+        if ev.inaxes in axs:
+            return ev.inaxes
+        top, bot = axs[0].bbox, axs[-1].bbox
+        if top.x0 <= ev.x <= top.x1 and bot.y0 <= ev.y <= top.y1 + self._zp_px(24):
+            return min(axs, key=lambda a: abs(ev.y - (a.bbox.y0 + a.bbox.y1) / 2))
+        return None
+
+    def _x_at(self, x_px: float) -> float:
+        return float(self._axs[0].transData.inverted().transform((x_px, 0))[0])
+
+    def _clamp(self, a: float, b: float) -> tuple[float, float]:
+        """視野限制在全範圍內(平移到邊界就停,不改變跨度)。"""
+        lo, hi = self._zfull
+        span = b - a
+        if span >= hi - lo:
+            return lo, hi
+        if a < lo:
+            a, b = lo, lo + span
+        if b > hi:
+            a, b = hi - span, hi
+        return a, b
+
+    def _set_x(self, a: float, b: float) -> None:
+        self._axs[-1].set_xlim(a, b)        # 不靜音:_on_xlim 會記下視野並貼合縱軸
+        self._zp_changed()
+
+    def _zp_wheel(self, ax, ev, step: float) -> None:
+        axs = self._axs
+        f = self.ZP_STEP ** step
+        if self._zp_mod(ev, Qt.KeyboardModifier.ControlModifier):       # Ctrl+滾輪:只縮放這一列的縱軸
+            lo, hi = ax.get_ylim()
+            yc = float(ax.transData.inverted().transform((ev.x, ev.y))[1])
+            yc = min(max(yc, min(lo, hi)), max(lo, hi))
+            ax.set_ylim(yc - (yc - lo) * f, yc + (hi - yc) * f)
+            self._zp_changed()
+            return
+        x0, x1 = axs[-1].get_xlim()
+        if self._zp_mod(ev, Qt.KeyboardModifier.ShiftModifier):        # Shift+滾輪:平移
+            d = -(x1 - x0) * self.PAN_FRAC * step
+            a, b = self._clamp(x0 + d, x1 + d)
+        else:
+            xc = min(max(self._x_at(ev.x), x0), x1)
+            lo, hi = self._zfull
+            span = min(max((x1 - x0) * f, self._zmin), hi - lo)
+            r = (xc - x0) / max(x1 - x0, 1e-12)
+            a, b = self._clamp(xc - r * span, xc - r * span + span)
+        if (a, b) != (x0, x1):
+            self._set_x(a, b)
+
+    def _zp_begin(self, ax):
+        return tuple(self._axs[-1].get_xlim())
+
+    def _zp_drag(self, ax, st, dx: float, dy: float) -> None:
+        x0, x1 = st
+        scale = (x1 - x0) / max(self._axs[-1].bbox.width, 1.0)
+        a, b = self._clamp(x0 - dx * scale, x1 - dx * scale)
+        self._set_x(a, b)
+
+    def _zp_reset(self, ax) -> None:
+        self.reset_view()
+
+
+class FlowFitPlot(ZoomPanMixin, PlotWidget):
+    """擬合:感測器 X / Y 軸 原始光流 vs 目標(陀螺儀 - LOS,轉到感測器座標),殘差隨安裝角。
+
+    滾輪以游標為中心縮放游標所在那張圖(x、y 一起)、左鍵拖曳平移、雙擊還原那張圖。
+    """
+
+    ZP_HINT = "滾輪:以游標為中心縮放該圖 · 左鍵拖曳:平移 · 雙擊:還原該圖 · 工具列「首頁」:全部還原"
 
     def __init__(self, parent=None):
+        self._zp_home = {}
         super().__init__(parent, toolbar=True)
+        self._zp_init(self.ZP_HINT)
+
+    def _clear(self):
+        super()._clear()
+        self._zp_home = {}
 
     def render_fit(self, res):
         self._redraw(self.draw_result, res)
@@ -168,6 +397,7 @@ class FlowFitPlot(PlotWidget):
         _style_axes(ax)
         ax.legend(loc="upper right", fontsize=7, ncol=3)
         self.fig.tight_layout()
+        self._zp_capture_home()
 
 
 class FlowCalPanel(QWidget):
@@ -201,7 +431,12 @@ class FlowCalPanel(QWidget):
         self.btn_copy_param.clicked.connect(self._copy_param)
         self.btn_save_param = QPushButton("匯出 .param…")
         self.btn_save_param.clicked.connect(self._save_param)
-        for b in (self.btn_analyze, self.btn_copy_param, self.btn_save_param):
+        self.btn_focus = QPushButton("放大圖表")
+        self.btn_focus.setCheckable(True)
+        self.btn_focus.setToolTip("收起上方的摘要、建議值表與校準飛行建議,讓圖表佔滿分頁"
+                                  "(回放參數仍可調整)。再按一次還原")
+        self.btn_focus.toggled.connect(self._set_focus_mode)
+        for b in (self.btn_focus, self.btn_analyze, self.btn_copy_param, self.btn_save_param):
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             head.addWidget(b)
         v.addLayout(head)
@@ -294,6 +529,12 @@ class FlowCalPanel(QWidget):
         self._ld = None
         self._rep_new = None
         self.set_result(None, None, message="載入 log 後,切到這個分頁分析光流校準")
+
+    def _set_focus_mode(self, on: bool) -> None:
+        """「放大圖表」:摘要 / 建議值表 / 飛行建議收起來,圖表拿到整個分頁的高度。"""
+        for w in (self.lbl_summary, self.tbl, self.lbl_tips):
+            w.setVisible(not on)
+        self.btn_focus.setText("還原版面" if on else "放大圖表")
 
     @staticmethod
     def _table(headers, rows) -> QTableWidget:
