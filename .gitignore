@@ -11,3 +11,8 @@ output/*.BIN
 
 # PID 調參顧問的原始飛行資料 / 衍生輸出(var/pid_advisor/;報告與知識庫在 pid_advisor/ 進版控)
 var/
+
+# 分析產物(失事報告 JSON、VIO 精度報告、下載 / 匯出的參數檔)留在本機,不進版控
+output/*.json
+output/*.md
+output/*.param
