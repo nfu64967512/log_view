@@ -1,24 +1,25 @@
-"""「光流校準」分頁:從 log 回放 FLOW_ORIENT_YAW / FLOW_FXSCALER / FLOW_FYSCALER 的校準結果。
+"""「光流校準」頁:從 log 回放 FLOW_ORIENT_YAW / FLOW_FXSCALER / FLOW_FYSCALER 的校準結果(改版計畫 5:小工具板)。
 
-上:建議值表(log 目前值 → 建議值)+ 回放參數(可自己改值看效果);
-下:回放時序(X / Y 軸 OF.flow、OF.body、IMU.Gyr 與回放後的光流、機體速度)、擬合散佈圖、
-    設定檢查(FLOW_* / EK3_SRC* / 測距)、飛控內建校準(OFCA)、文字報告。
+卡片:建議值表(log 目前值 → 建議值)、設定檢查(FLOW_* / EK3_SRC* / 測距)、試試看(回放參數 + 時序圖:
+X / Y 軸 OF.flow、OF.body、IMU.Gyr 與回放後的光流、機體速度)、擬合散佈圖、校準飛行建議;
+飛控內建校準(OFCA)與文字報告預設收起。頁頂一句結論由 ui.flow_model 組出。
 """
 from __future__ import annotations
 
 import math
 
 import numpy as np
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QSettings, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QGuiApplication
 from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDoubleSpinBox, QFileDialog, QHBoxLayout,
                              QHeaderView, QLabel, QPushButton, QSizePolicy, QSpinBox, QTableWidget,
-                             QTableWidgetItem, QTabWidget, QTextEdit, QVBoxLayout, QWidget)
+                             QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget)
 
 from core import flowcal
 from core.flowcal import FlowParams
 
-from . import theme
+from . import flow_model, theme
+from .board import BoardCard, WidgetBoard
 from .plots import PlotWidget, ZoomPanMixin, _in_range, _set_vline, _style_axes
 
 C_GYRO = theme.C_REF          # 飛控 IMU 陀螺儀(真值)
@@ -27,7 +28,8 @@ C_FLOW = theme.C_EST          # OF.flow(log 原值)
 C_NEW = theme.S_GOOD          # 回放後的光流
 C_EXP = theme.INK_2           # 預期光流 = 陀螺儀 - LOS
 
-_LEVEL_COLOR = {flowcal.LEVEL_OK: theme.S_GOOD, flowcal.LEVEL_WARN: theme.S_WARN,
+_LEVEL_COLOR = {flowcal.LEVEL_OK: theme.C_REF,          # ✓ 用藍,不用綠(專案規則)
+                flowcal.LEVEL_WARN: theme.S_WARN,
                 flowcal.LEVEL_BAD: theme.S_CRIT, flowcal.LEVEL_INFO: None}
 _LEVEL_MARK = {flowcal.LEVEL_OK: "✓", flowcal.LEVEL_WARN: "⚠", flowcal.LEVEL_BAD: "✗", flowcal.LEVEL_INFO: "·"}
 _MAX_PTS = 12000
@@ -77,14 +79,6 @@ class FlowTimePlot(ZoomPanMixin, PlotWidget):
         self._lines = []
         self._cur = []
         self._zp_init(self.ZP_HINT)
-
-    def resizeEvent(self, ev):
-        super().resizeEvent(ev)
-        lbl = getattr(self, "lbl_zoom_hint", None)       # PlotWidget.__init__ 期間還沒有
-        if lbl is not None:
-            text = self.ZP_HINT + (" · 圖太矮?按右上角「放大圖表」" if self.height() < 340 else "")
-            if lbl.text() != text:
-                lbl.setText(text)
 
     def _clear(self):
         # 先放掉軸清單:fig.clear() 會把舊軸重設成 (0, 1) 並觸發它們的 xlim_changed 回呼
@@ -401,22 +395,22 @@ class FlowFitPlot(ZoomPanMixin, PlotWidget):
 
 
 class FlowCalPanel(QWidget):
+    """光流校準頁(改版計畫 5):小工具板。頁頂一句結論(``ui.flow_model``);卡片 = 建議值、設定檢查、
+    試試看(回放參數 + 時序圖)、擬合、校準飛行怎麼飛;飛控內建校準(OFCA)與文字報告預設收起。"""
     analyzeRequested = pyqtSignal()
     message = pyqtSignal(str)
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, settings: QSettings | None = None):
         super().__init__(parent)
         v = QVBoxLayout(self)
-        v.setContentsMargins(12, 12, 12, 12)
-        v.setSpacing(8)
+        v.setContentsMargins(4, 6, 4, 4)
+        v.setSpacing(10)
         head = QHBoxLayout()
-        lab = QLabel("光流校準回放 — FLOW_ORIENT_YAW / FLOW_FXSCALER / FLOW_FYSCALER")
-        lab.setObjectName("SectionTitle")
-        head.addWidget(lab)
-        head.addStretch(1)
-        self.lbl_status = QLabel("")
-        self.lbl_status.setObjectName("Hint")
-        head.addWidget(self.lbl_status)
+        head.setSpacing(10)
+        self.btn_edit = QPushButton("編排版面")
+        self.btn_edit.setCheckable(True)
+        self.btn_edit.setToolTip("移動、換寬、收起小工具,或從清單勾回(圖太矮時把其他卡收起)")
+        head.addWidget(self.btn_edit)
         head.addWidget(QLabel("參考速度"))
         self.cmb_ref = QComboBox()
         for k, txt in flowcal.REF_CHOICES:
@@ -426,38 +420,51 @@ class FlowCalPanel(QWidget):
         self.cmb_ref.currentIndexChanged.connect(lambda _i: self.analyzeRequested.emit())
         head.addWidget(self.cmb_ref)
         self.btn_analyze = QPushButton("重新分析")
+        self.btn_analyze.setToolTip("用目前的分析區間與參考速度重新校準")
         self.btn_analyze.clicked.connect(self.analyzeRequested.emit)
         self.btn_copy_param = QPushButton("複製 .param")
+        self.btn_copy_param.setToolTip("把建議參數複製到剪貼簿")
         self.btn_copy_param.clicked.connect(self._copy_param)
         self.btn_save_param = QPushButton("匯出 .param…")
+        self.btn_save_param.setToolTip("把建議參數存成 .param(寫入飛控前請逐項確認)")
         self.btn_save_param.clicked.connect(self._save_param)
-        self.btn_focus = QPushButton("放大圖表")
-        self.btn_focus.setCheckable(True)
-        self.btn_focus.setToolTip("收起上方的摘要、建議值表與校準飛行建議,讓圖表佔滿分頁"
-                                  "(回放參數仍可調整)。再按一次還原")
-        self.btn_focus.toggled.connect(self._set_focus_mode)
-        for b in (self.btn_focus, self.btn_analyze, self.btn_copy_param, self.btn_save_param):
+        for b in (self.btn_edit, self.btn_analyze, self.btn_copy_param, self.btn_save_param):
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        for b in (self.btn_analyze, self.btn_copy_param, self.btn_save_param):
             head.addWidget(b)
+        head.addStretch(1)
+        self.lbl_status = QLabel("")
+        self.lbl_status.setObjectName("Hint")
+        head.addWidget(self.lbl_status)
         v.addLayout(head)
+        self.lbl_verdict = QLabel("")
+        self.lbl_verdict.setWordWrap(True)
+        self.lbl_verdict.setTextFormat(Qt.TextFormat.PlainText)
+        self.lbl_verdict.setStyleSheet(f"color:{theme.INK};font-size:13pt;font-weight:600;background:transparent;")
+        v.addWidget(self.lbl_verdict)
 
-        self.lbl_summary = QLabel("")
-        self.lbl_summary.setWordWrap(True)
-        self.lbl_summary.setTextFormat(Qt.TextFormat.RichText)
-        self.lbl_summary.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
-        self.lbl_summary.setStyleSheet(f"background:{theme.PANEL};border:1px solid {theme.BORDER};"
-                                       f"border-radius:8px;padding:8px 10px;color:{theme.INK};")
-        v.addWidget(self.lbl_summary)
-
+        # --- 建議值:表 + 詳細數字 ---
+        sug = QWidget()
+        sv = QVBoxLayout(sug)
+        sv.setContentsMargins(0, 0, 0, 0)
         self.tbl = self._table(["參數", "log 目前值", "建議值", "說明"], 4)
         self.tbl.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
         self.tbl.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._fit_table_height()
-        v.addWidget(self.tbl)
+        sv.addWidget(self.tbl)
+        self.lbl_summary = QLabel("")                 # 感測器、參考、樣本、信心、創新 RMS、延遲、備註(小字)
+        self.lbl_summary.setWordWrap(True)
+        self.lbl_summary.setTextFormat(Qt.TextFormat.RichText)
+        self.lbl_summary.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
+        self.lbl_summary.setStyleSheet(f"color:{theme.INK_2};background:transparent;")
+        sv.addWidget(self.lbl_summary)
+        sv.addStretch(1)
 
-        # 回放參數
+        # --- 試試看:回放參數 + 時序圖 ---
+        replay = QWidget()
+        rv = QVBoxLayout(replay)
+        rv.setContentsMargins(0, 0, 0, 0)
         rp = QHBoxLayout()
-        rp.addWidget(QLabel("回放參數:"))
         rp.addWidget(QLabel("FLOW_ORIENT_YAW"))
         self.spn_yaw = QDoubleSpinBox()
         self.spn_yaw.setRange(-179.9, 180.0)
@@ -481,60 +488,67 @@ class FlowCalPanel(QWidget):
         for b in (self.btn_use_sug, self.btn_use_cur):
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             rp.addWidget(b)
+        rp.addStretch(1)
+        rv.addLayout(rp)
         self.lbl_replay = QLabel("")
         self.lbl_replay.setObjectName("Hint")
-        rp.addWidget(self.lbl_replay, 1)
-        v.addLayout(rp)
+        self.lbl_replay.setWordWrap(True)
+        rv.addWidget(self.lbl_replay)
         for s in (self.spn_yaw, self.spn_fx, self.spn_fy):
             s.valueChanged.connect(lambda _v: self._replay_timer.start())
         self._replay_timer = QTimer(self)
         self._replay_timer.setSingleShot(True)
         self._replay_timer.setInterval(250)
         self._replay_timer.timeout.connect(self._do_replay)
-
-        self.tabs = QTabWidget()
         self.p_time = FlowTimePlot()
-        self.tabs.addTab(self.p_time, "回放時序")
+        self.p_time.setMinimumHeight(520)
+        rv.addWidget(self.p_time, 1)
+
         self.p_fit = FlowFitPlot()
-        self.tabs.addTab(self.p_fit, "擬合")
+        self.p_fit.setMinimumHeight(360)
         self.tbl_chk = self._table(["", "項目", "目前值", "說明"], 0)
         self.tbl_chk.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
         self.tbl_chk.setWordWrap(False)
-        self.tabs.addTab(self.tbl_chk, "設定檢查(EK3_SRC / 測距)")
+        self.tbl_chk.setMinimumHeight(300)
         ofca = QWidget()
         ov = QVBoxLayout(ofca)
-        ov.setContentsMargins(0, 6, 0, 0)
+        ov.setContentsMargins(0, 0, 0, 0)
         self.lbl_ofca = QLabel("")
         self.lbl_ofca.setObjectName("Hint")
         self.lbl_ofca.setWordWrap(True)
         ov.addWidget(self.lbl_ofca)
         self.tbl_ofca = self._table(["次", "時段", "軸", "樣本", "scalar", "fit(原 1.0)", "結果", "飛控回報"], 0)
         self.tbl_ofca.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeMode.Stretch)
+        self.tbl_ofca.setMinimumHeight(200)
         ov.addWidget(self.tbl_ofca, 1)
-        self.tabs.addTab(ofca, "飛控內建校準(OFCA)")
         self.txt_report = QTextEdit()
         self.txt_report.setReadOnly(True)
+        self.txt_report.setMinimumHeight(420)
         mono = self.txt_report.font()
         mono.setFamily("Consolas")
         self.txt_report.setFont(mono)
-        self.tabs.addTab(self.txt_report, "報告")
-        v.addWidget(self.tabs, 1)
-
         self.lbl_tips = QLabel(flowcal.CAL_FLIGHT_TIPS)
-        self.lbl_tips.setObjectName("Hint")
         self.lbl_tips.setWordWrap(True)
-        v.addWidget(self.lbl_tips)
+        self.lbl_tips.setStyleSheet(f"color:{theme.INK_2};background:transparent;")
+
+        self.board = WidgetBoard("flow", settings=settings)
+        for key, title, body, span, hidden in (
+                ("sug", "建議值", sug, 6, False), ("checks", "設定檢查（EK3_SRC / 測距）", self.tbl_chk, 6, False),
+                ("replay", "試試看：改值看效果", replay, 12, False), ("fit", "擬合", self.p_fit, 6, False),
+                ("tips", "校準飛行怎麼飛", self.lbl_tips, 6, False),
+                ("ofca", "飛控內建校準（OFCA）", ofca, 12, True), ("report", "文字報告", self.txt_report, 12, True)):
+            self.board.add_card(BoardCard(key, title, body, span=span, hidden=hidden))
+        self.board.restore()
+        v.addWidget(self.board, 1)
+        self.btn_edit.toggled.connect(self.board.set_edit)
+        self.board.layoutChanged.connect(self._catch_up)
+        self.board.scroll.verticalScrollBar().valueChanged.connect(self._catch_up)
 
         self._res = None
         self._ld = None
         self._rep_new = None
+        self._t = None
         self.set_result(None, None, message="載入 log 後,切到這個分頁分析光流校準")
-
-    def _set_focus_mode(self, on: bool) -> None:
-        """「放大圖表」:摘要 / 建議值表 / 飛行建議收起來,圖表拿到整個分頁的高度。"""
-        for w in (self.lbl_summary, self.tbl, self.lbl_tips):
-            w.setVisible(not on)
-        self.btn_focus.setText("還原版面" if on else "放大圖表")
 
     @staticmethod
     def _table(headers, rows) -> QTableWidget:
@@ -589,8 +603,16 @@ class FlowCalPanel(QWidget):
         self.tbl_chk.setRowCount(0)
         self.tbl_ofca.setRowCount(0)
         self.lbl_replay.setText("")
+        s = flow_model.flow_summary(res)
+        self.lbl_verdict.setText(s.verdict if s is not None else message)
+        for key in self.board.state()["order"]:
+            self.board.card(key).set_headline(s.heads.get(key, "") if s is not None else "")
+        if s is not None and s.check_n:
+            self.board.card("checks").set_status(f"{s.check_n} 項注意", s.check_level)
+        else:
+            self.board.card("checks").set_status("")
         if res is None:
-            self.lbl_summary.setText(f"<span style='color:{theme.MUTED}'>{message}</span>")
+            self.lbl_summary.setText("")
             self.p_time.show_placeholder(message)
             self.p_fit.show_placeholder(message)
             self.txt_report.setPlainText(message)
@@ -601,7 +623,7 @@ class FlowCalPanel(QWidget):
         self._fill_checks(res)
         self._fill_ofca(res)
         if not res.ok:
-            self.lbl_summary.setText(f"<span style='color:{theme.S_WARN}'>⚠ {res.message}</span>")
+            self.lbl_summary.setText("")
             self.p_time.show_placeholder(res.message)
             self.p_fit.show_placeholder(res.message)
             return
@@ -617,15 +639,18 @@ class FlowCalPanel(QWidget):
             self.p_fit.show_placeholder(res.message or "樣本不足,無法擬合")
 
     def set_time(self, t):
-        w = self.tabs.currentWidget()
-        if w in (self.p_time,):
-            w.set_time(t)
+        """播放頭只轉給畫面上看得到的時序圖(捲出畫面的圖被 blit 會原生閃退);捲回 / 展開時由 _catch_up 補上。"""
+        self._t = t
+        if self.p_time.isVisible() and not self.p_time.visibleRegion().isEmpty():
+            self.p_time.set_time(t)
+
+    def _catch_up(self, *_a) -> None:
+        if self._t is not None:
+            QTimer.singleShot(0, lambda: self.set_time(self._t))
 
     def export_png(self, path: str) -> bool:
-        """主視窗「匯出目前圖表 PNG」:存目前的子分頁圖(不是圖的子分頁存回放時序)。"""
-        w = self.tabs.currentWidget()
-        if not isinstance(w, PlotWidget):
-            w = self.p_time
+        """主視窗「匯出目前圖表 PNG」:存回放時序圖;「試試看」卡收起時改存擬合圖。"""
+        w = self.p_time if "replay" in self.board.visible_keys() or "fit" not in self.board.visible_keys() else self.p_fit
         w.save_png(path, dpi=160)
         return True
 
@@ -644,7 +669,7 @@ class FlowCalPanel(QWidget):
 
     def _fill_summary(self, res):
         f = res.fit
-        conf_col = {"高": theme.S_GOOD, "中": theme.S_WARN}.get(res.confidence, theme.S_CRIT)
+        conf_col = {"高": theme.INK, "中": theme.S_WARN}.get(res.confidence, theme.S_CRIT)
         parts = [f"<b>{res.sensor_name}</b>", f"參考:{res.ref_name}"]
         if f is not None:
             parts.append(f"{f.n} 筆樣本、R² {f.r2:.3f}")
@@ -683,7 +708,7 @@ class FlowCalPanel(QWidget):
         for r, ((name, a, b, changed), tx) in enumerate(zip(rows, texts)):
             self._put(self.tbl, r, 0, name, bold=True)
             self._put(self.tbl, r, 1, a)
-            self._put(self.tbl, r, 2, b, bold=changed, color=theme.S_GOOD if changed else None)
+            self._put(self.tbl, r, 2, b, bold=changed, color=theme.S_WARN if changed else None)   # 要改的值 = 注意色
             self._put(self.tbl, r, 3, tx, color=theme.S_CRIT if tx.startswith("⚠") else None)
         self._fit_table_height()
 
@@ -730,7 +755,7 @@ class FlowCalPanel(QWidget):
         for r, row in enumerate(rows):
             for c, tx in enumerate(row[:-1]):
                 self._put(self.tbl_ofca, r, c, tx,
-                          color=(theme.S_GOOD if row[-1] else theme.S_WARN) if c == 6 else None)
+                          color=(None if row[-1] else theme.S_WARN) if c == 6 else None)
 
     def _set_spins(self, p, emit: bool = True):
         if p is None:

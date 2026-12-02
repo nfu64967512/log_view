@@ -17,7 +17,7 @@ if sys.platform == "win32" and os.path.isdir(r"C:\Windows\Fonts"):
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np  # noqa: E402
-from PyQt6.QtCore import QEventLoop, QPoint, QPointF, Qt, QTimer  # noqa: E402
+from PyQt6.QtCore import QEventLoop, QPoint, QPointF, QSettings, Qt, QTimer  # noqa: E402
 from PyQt6.QtGui import QWheelEvent  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
 from PyQt6.QtWidgets import QApplication  # noqa: E402
@@ -53,7 +53,17 @@ def _app():
     if _APP is None:
         _APP = QApplication.instance() or QApplication(sys.argv)
         _APP.setStyleSheet(theme.QSS)
+        # 看板版面存在暫存 ini,不寫進使用者的登錄(QSettings 預設格式在 Windows 是登錄)
+        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+        QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, tempfile.mkdtemp(prefix="flowcal_ui_"))
     return _APP
+
+
+def _show(p, key: str):
+    """把某張卡捲進畫面(看板取代了子分頁)。"""
+    p.board.set_hidden(key, False)
+    p.board.scroll.ensureWidgetVisible(p.board.card(key))
+    _pump(150)
 
 
 def test_panel_standalone():
@@ -82,8 +92,7 @@ def test_panel_standalone():
     _pump(50)
     assert abs(p.spn_yaw.value() - 93.0) < 1e-6
     # 圖:時序 4 列(有參考速度)、擬合 3 張
-    p.tabs.setCurrentWidget(p.p_time)
-    _pump(150)
+    _show(p, "replay")
     p.p_time.flush_draw()
     assert len(p.p_time.fig.axes) == 4, len(p.p_time.fig.axes)
     labels = [ln.get_label() for ln in p.p_time.fig.axes[0].get_lines()]
@@ -91,8 +100,7 @@ def test_panel_standalone():
         assert want in labels, labels
     p.set_time(res.data.t[len(res.data.t) // 2])
     assert any(a.get_visible() for a in p.p_time._anim)
-    p.tabs.setCurrentWidget(p.p_fit)
-    _pump(150)
+    _show(p, "fit")
     p.p_fit.flush_draw()
     assert len(p.p_fit.fig.axes) == 3
     with tempfile.TemporaryDirectory() as td:
@@ -103,9 +111,9 @@ def test_panel_standalone():
         assert p.export_png(png) and os.path.getsize(png) > 10000
     # 失敗結果 / 沒有結果
     p.set_result(flowcal.analyze(ld, ld.t_base, ld.t_base + 5.0), ld)
-    assert "⚠" in p.lbl_summary.text() and not p.btn_save_param.isEnabled()
+    assert p.lbl_verdict.text().startswith("無法校準") and not p.btn_save_param.isEnabled()
     p.set_result(None, ld, message="測試訊息")
-    assert "測試訊息" in p.lbl_summary.text()
+    assert p.lbl_verdict.text() == "測試訊息"
     p.close()
 
 
@@ -138,14 +146,11 @@ def test_main_window_integration(shots: str | None = None):
         os.makedirs(shots, exist_ok=True)
         _pump(300)
         w.grab().save(os.path.join(shots, "flowcal_main.png"))
-        w.p_flow.tabs.setCurrentWidget(w.p_flow.p_fit)
-        _pump(300)
+        _show(w.p_flow, "fit")
         w.grab().save(os.path.join(shots, "flowcal_fit.png"))
-        w.p_flow.tabs.setCurrentIndex(2)
-        _pump(200)
+        _show(w.p_flow, "checks")
         w.grab().save(os.path.join(shots, "flowcal_checks.png"))
-        w.p_flow.tabs.setCurrentWidget(w.p_flow.p_time)
-        _pump(100)
+        _show(w.p_flow, "replay")
     # 時間軸播放頭帶動游標
     t_mid = (res.t0 + res.t1) / 2
     w._seek(t_mid)
@@ -162,8 +167,7 @@ def test_main_window_integration(shots: str | None = None):
     ok = _wait_until(lambda: w.p_flow._res is not None and w.p_flow._res.ok and w.p_flow._res.ofca, 30000)
     assert ok
     if shots:
-        w.p_flow.tabs.setCurrentIndex(3)
-        _pump(200)
+        _show(w.p_flow, "ofca")
         w.grab().save(os.path.join(shots, "flowcal_ofca.png"))
     w.close()
     _pump(100)
@@ -191,8 +195,7 @@ def _make_panel(**sim_kw):
     p.resize(1300, 950)
     p.show()
     p.set_result(res, ld)
-    p.tabs.setCurrentWidget(p.p_time)
-    _pump(300)
+    _show(p, "replay")
     p.p_time.flush_draw()
     _pump(100)
     return p, ld, res
@@ -291,10 +294,6 @@ def test_time_plot_zoom(shots: str | None = None):
             _pump(30)
         _pump(200)
         p.grab().save(os.path.join(shots, "flowcal_zoom.png"))
-        p.btn_focus.click()
-        _pump(300)
-        p.grab().save(os.path.join(shots, "flowcal_zoom_focus.png"))
-        p.btn_focus.click()
     p.close()
 
 
@@ -353,8 +352,7 @@ def test_zoom_survives_replay_and_resets_on_new_result():
 def test_fit_plot_zoom():
     p, ld, res = _make_panel()
     pf = p.p_fit
-    p.tabs.setCurrentWidget(pf)
-    _pump(300)
+    _show(p, "fit")
     pf.flush_draw()
     _pump(100)
     axs = [a for a in pf.fig.axes if a.axison]
@@ -397,28 +395,12 @@ def test_fit_plot_zoom():
     p.close()
 
 
-def test_focus_mode_gives_plot_the_space():
+def test_time_plot_keeps_its_height():
+    """看板取代「放大圖表」:時序圖在卡片裡至少 520 px 高;要更大就用「編排版面」收起其他卡。"""
     p, ld, res = _make_panel()
-    h0 = p.p_time.height()
-    assert "放大圖表" not in p.p_time.lbl_zoom_hint.text()                # 圖夠高:不提醒
-    p.resize(1300, 640)                                                  # 偏矮的視窗:提示按「放大圖表」
+    p.resize(1300, 640)
     _pump(300)
-    assert p.p_time.height() < 340 and "放大圖表" in p.p_time.lbl_zoom_hint.text()
-    p.resize(1300, 950)
-    _pump(300)
-    assert "放大圖表" not in p.p_time.lbl_zoom_hint.text()
-    h0 = p.p_time.height()
-    assert p.lbl_summary.isVisible() and p.tbl.isVisible() and p.btn_focus.text() == "放大圖表"
-    p.btn_focus.click()
-    _pump(300)
-    assert not p.lbl_summary.isVisible() and not p.tbl.isVisible() and not p.lbl_tips.isVisible()
-    assert p.spn_fx.isVisible() and p.btn_use_sug.isVisible()           # 回放參數還在
-    assert p.p_time.height() > h0 + 150, (h0, p.p_time.height())
-    assert p.btn_focus.text() == "還原版面"
-    p.btn_focus.click()
-    _pump(300)
-    assert p.lbl_summary.isVisible() and p.tbl.isVisible() and p.lbl_tips.isVisible()
-    assert abs(p.p_time.height() - h0) <= 2
+    assert p.p_time.height() >= 520 and "放大圖表" not in p.p_time.lbl_zoom_hint.text()
     p.close()
 
 
@@ -428,7 +410,7 @@ def main() -> int:
              ("test_time_plot_zoom", lambda: test_time_plot_zoom(shots)),
              ("test_zoom_survives_replay_and_resets_on_new_result", test_zoom_survives_replay_and_resets_on_new_result),
              ("test_fit_plot_zoom", test_fit_plot_zoom),
-             ("test_focus_mode_gives_plot_the_space", test_focus_mode_gives_plot_the_space),
+             ("test_time_plot_keeps_its_height", test_time_plot_keeps_its_height),
              ("test_main_window_integration", lambda: test_main_window_integration(shots))]
     ok = 0
     for n, f in tests:
