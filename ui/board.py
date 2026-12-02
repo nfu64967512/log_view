@@ -3,7 +3,7 @@
 - ``BoardCard``:一張卡 = 小灰標題(``CardTitle``)→ 一句粗體結論(``CardHeadline``,可空)→ 內容。狀態 chip 一定是「形狀符號 + 文字」
   (▲ 注意、✓ 跟得上、✕ 嚴重、— 排除),不只靠顏色;編排模式才出現 ← → ⤢ ✕ 四個按鈕。
 - ``WidgetBoard``:12 格網格,依可見順序逐張放、放不下換行;卡片可往前 / 往後移、換寬(4 / 6 / 8 / 12)、收起,從編排列的勾選框勾回、還原預設。
-  窄版(板子寬 < 900 px)每張卡佔整列。版面存在 ``QSettings`` 的 ``board/<page_key>``(JSON),讀回時容錯:壞掉的 JSON / 版本不符 → 預設;
+  窄版(板子寬 < 840 px)每張卡佔整列。版面存在 ``QSettings`` 的 ``board/<page_key>``(JSON),讀回時容錯:壞掉的 JSON / 版本不符 → 預設;
   不認得的卡忽略;設定裡沒有的卡(新版加的)依預設順序接在最後、依預設決定是否收起;不合法的寬度用該卡的預設寬度。
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from .pid.style import FlowLayout
 
 COLUMNS = 12
 SPANS = (4, 6, 8, 12)
-NARROW_PX = 900
+NARROW_PX = 840                  # 兩欄時每張 6 格卡約 410 px;1560 寬視窗 + 誤差分析抽屜的看板約 890 px
 SETTINGS = ("aesil_log_viewer", "aesil_log_viewer")      # == ui.mavlog.SETTINGS / ui.map3d.SETTINGS(測試把關)
 LEVEL_GLYPH = {"ok": "✓", "warn": "▲", "crit": "✕", "out": "—"}
 EMPTY_TEXT = "全部小工具都收起了。按「編排版面」把要看的勾回來。"

@@ -384,6 +384,10 @@ class MainWindow(QMainWindow):
             "SE(3):平移+旋轉;Sim(3):再加尺度(可看出 VIO 尺度誤差);\n"
             "4DOF:只繞垂直軸轉(適合已知重力對齊的情形)")
         g.addWidget(self.cmb_align, 0, 1, 1, 2)
+        # 下拉選單不照最長的選項撐寬抽屜(展開清單仍顯示全名):抽屜太寬,1560 寬的視窗裡誤差分析看板會掉進窄版
+        for cmb in (self.cmb_ref, self.cmb_est, self.cmb_align):
+            cmb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            cmb.setMinimumContentsLength(12)
 
         g.addWidget(QLabel("時間偏移"), 1, 0)
         self.spn_offset = QDoubleSpinBox()

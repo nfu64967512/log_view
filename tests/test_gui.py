@@ -218,6 +218,7 @@ def main() -> int:
         print("\n[時間軸游標]")
         tb = w.logdata.t_base
         pb = w.playback
+        w.resize(1560, 1000)                       # app 預設寬:看板兩欄,平面軌跡與誤差時序同時在畫面上(窄版時誤差時序在下面、捲到才補游標)
         w.show_page("vio")
         _pump(200)
         pb.seek(tb + 60.0)

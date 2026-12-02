@@ -143,7 +143,7 @@ def test_vio_page_catches_up_after_scroll_and_reopen(qapp, tmp_path):
 
 
 def test_drawer_width_fits_panel_and_keeps_two_columns(qapp, tmp_path):
-    """I3:抽屜寬度依面板內容(約 348 px + 捲軸),不寫死 400;app 預設寬 1560 時看板仍是兩欄(不掉進 < 900 px 的窄版)。"""
+    """I3:抽屜寬度依面板內容(約 348 px + 捲軸),不寫死 400;app 預設寬 1560 時看板仍是兩欄(不掉進 < 840 px 的窄版)。"""
     from PyQt6.QtWidgets import QScrollArea, QWidget
     inner = QWidget()
     inner.setMinimumWidth(348)
