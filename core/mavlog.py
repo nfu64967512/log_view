@@ -732,7 +732,7 @@ def pick_entries(entries: list[LogEntry], spec: list[str]) -> list[LogEntry]:
 
 
 def default_download_dir() -> str:
-    return os.path.join(os.path.expanduser("~"), "Documents", "vio_ate_studio_logs")
+    return os.path.join(os.path.expanduser("~"), "Documents", "aesil_log_viewer_logs")
 
 
 __all__ = [

@@ -112,7 +112,7 @@ def test_import_check_ignores_comments_and_strings():
 
 
 def test_every_pid_test_module_imports_the_hardware_guard():
-    """vio_ate_studio 沒有全域 conftest，守門靠每個 PID 測試檔自己匯入；漏了（或只剩註解）就判失敗。"""
+    """aesil_log_viewer 沒有全域 conftest，守門靠每個 PID 測試檔自己匯入；漏了（或只剩註解）就判失敗。"""
     files = sorted(Path(__file__).parent.glob("test_pid_*.py"))
     assert len(files) >= 6
     missing = [p.name for p in files if not _imports_guard(p.read_text(encoding="utf-8"))]

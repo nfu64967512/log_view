@@ -52,8 +52,8 @@ WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 HTML_PATH = os.path.join(WEB_DIR, "map3d.html")
 CESIUM_VERSION = "1.146.0"
 CESIUM_CDN = f"https://cdn.jsdelivr.net/npm/cesium@{CESIUM_VERSION}/Build/Cesium/"
-SETTINGS = ("vio_ate_studio", "vio_ate_studio")
-USER_AGENT = (f"vio_ate_studio/1.0 (ArduPilot log ATE viewer; PyQt6 QtWebEngine; "
+SETTINGS = ("aesil_log_viewer", "aesil_log_viewer")
+USER_AGENT = (f"aesil_log_viewer/1.0 (ArduPilot log ATE viewer; PyQt6 QtWebEngine; "
               f"Cesium {CESIUM_VERSION})")
 KEY_TOKEN = "cesium/ion_token"
 KEY_BASE = "cesium/base_layer"
@@ -484,7 +484,7 @@ NOTE_SHARED_CACHE = "地圖快取正被其他視窗使用:這個視窗不保留�
 def profile_base_root() -> str:
     from PyQt6.QtCore import QStandardPaths
     base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericCacheLocation)
-    return os.path.join(base or os.path.expanduser("~"), "vio_ate_studio", "webengine")
+    return os.path.join(base or os.path.expanduser("~"), "aesil_log_viewer", "webengine")
 
 
 def lock_profile_root(base_root: str, slots: int = PROFILE_SLOTS):
@@ -526,7 +526,7 @@ def _profile():
             prof = QWebEngineProfile(app)          # off-the-record:只快取在記憶體
             _PROFILE_NOTE = NOTE_SHARED_CACHE
         else:
-            prof = QWebEngineProfile("vio_ate_studio", app)
+            prof = QWebEngineProfile("aesil_log_viewer", app)
             prof.setPersistentStoragePath(os.path.join(root, "storage"))
             prof.setCachePath(os.path.join(root, "cache"))
             prof.setHttpCacheType(QWebEngineProfile.HttpCacheType.DiskHttpCache)

@@ -1191,7 +1191,7 @@ class ParamsPanel(QWidget):
         rows = sorted(self.model.rows, key=lambda r: r.name)
         with open(path, "w", encoding="utf-8", newline="\r\n") as f:
             src = os.path.basename(self._path) if self._path else ""
-            f.write("# Parameters exported by VIO ATE Studio"
+            f.write("# Parameters exported by AESIL Log Viewer"
                     + (f" from {src}" if src.isascii() and src else "") + "\n")
             for r in rows:
                 f.write(f"{r.name},{fmt_param(r.value)}\n")

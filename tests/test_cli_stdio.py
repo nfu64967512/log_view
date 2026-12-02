@@ -71,7 +71,7 @@ def test_cli_crash_report_under_cp950():
         rc = cli.main(["crash", "--sim"])
         w.flush()
         out = buf.getvalue().decode("cp950")
-    check(rc == 0 and "vio_ate_studio" in out, (rc, out[:200]))
+    check(rc == 0 and "aesil_log_viewer" in out, (rc, out[:200]))
     print(f"  cli crash --sim 在 cp950 stdout 下正常結束({len(out.splitlines())} 行)")
 
 

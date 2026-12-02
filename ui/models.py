@@ -290,7 +290,7 @@ def mesh_to_glb(mesh: _Mesh, name: str = "vehicle") -> bytes:
 
     bin_chunk = b"".join(blobs)
     gltf = {
-        "asset": {"version": "2.0", "generator": "vio_ate_studio ui/models.py"},
+        "asset": {"version": "2.0", "generator": "aesil_log_viewer ui/models.py"},
         "scene": 0, "scenes": [{"nodes": [0]}],
         "nodes": [{"mesh": 0, "name": name}],
         "meshes": [{"name": name, "primitives": prims}],

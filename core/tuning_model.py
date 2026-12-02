@@ -138,7 +138,7 @@ class TuningReport:
 
     def param_file(self) -> str:
         """只含「有建議值」的參數,Mission Planner 相容的 .param 內容。"""
-        lines = ["# vio_ate_studio PID 調參建議 — 僅供參考:一次只改一項、小幅修改、在安全環境試飛"]
+        lines = ["# aesil_log_viewer PID 調參建議 — 僅供參考:一次只改一項、小幅修改、在安全環境試飛"]
         sugs = [s for s in self.suggestions() if s.direction in (DIR_UP, DIR_DOWN, DIR_SET) and s.proposed is not None]
         # 這份檔案打開的參數群(INS_HNTCH_ENABLE → INS_HNTCH_):群內參數在 ENABLE=0 的 log 裡本來就沒有目前值
         enabled = tuple(s.param[:-len("ENABLE")] for s in sugs if s.param.endswith("_ENABLE") and s.proposed)

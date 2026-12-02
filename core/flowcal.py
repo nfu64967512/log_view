@@ -1154,7 +1154,7 @@ def config_checks(logdata: LogData, res: FlowCalResult, data: FlowData | None, i
 # ---------------- 輸出 ----------------
 
 def param_file(res: FlowCalResult, include_delay: bool = True) -> str:
-    lines = ["# vio_ate_studio 光流校準回放建議 — 僅供參考:先在安全環境低空試飛確認"]
+    lines = ["# aesil_log_viewer 光流校準回放建議 — 僅供參考:先在安全環境低空試飛確認"]
     p = res.suggested
     if p is not None:
         lines += [f"FLOW_ORIENT_YAW,{p.yaw_cd:g}", f"FLOW_FXSCALER,{p.fx:g}", f"FLOW_FYSCALER,{p.fy:g}"]
@@ -1179,7 +1179,7 @@ def _fmt(x, f="{:.3f}") -> str:
 
 def format_report(logdata: LogData, res: FlowCalResult) -> str:
     tb = logdata.t_base
-    L = ["光流校準回放 — vio_ate_studio", f"資料來源:{logdata.path or '(模擬)'}",
+    L = ["光流校準回放 — aesil_log_viewer", f"資料來源:{logdata.path or '(模擬)'}",
          f"分析區間:{res.t0 - tb:.1f} ~ {res.t1 - tb:.1f} s(相對 log 起點)",
          f"感測器:{res.sensor_name};陀螺儀:{res.gyro_name or '—'};測距:{res.range_name or '—'}",
          f"參考速度:{res.ref_name or '—'}", ""]

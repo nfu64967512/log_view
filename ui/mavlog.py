@@ -21,7 +21,7 @@ from core.mavlog import DownloadResult, LogEntry, MavLogCancelled, MavLogClient,
 
 from . import theme
 
-SETTINGS = ("vio_ate_studio", "vio_ate_studio")
+SETTINGS = ("aesil_log_viewer", "aesil_log_viewer")
 EXTRA_URLS = (("tcp:127.0.0.1:5760", "tcp:127.0.0.1:5760 — SITL"),
               (mavlog.SIM_URL, "sim:// — 模擬飛控(試用介面)"))
 _COLS = ("編號", "時間", "大小", "狀態")

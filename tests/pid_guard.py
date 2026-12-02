@@ -4,7 +4,7 @@
 ``from tests.pid_guard import block_hardware, block_hardware_module  # noqa: F401,E402``（以及 ``tests/pid_audit.py`` 的 ``audit_module``）——
 fixture 是 autouse，匯入到測試模組的命名空間就對該檔的每個測試生效；
 需要看呼叫記錄的測試用參數 ``hardware_blocked`` 取得。
-**新增的 PID 顧問測試檔一定要加這幾行**（vio_ate_studio 沒有全域 conftest；刻意不加，免得影響既有的 ``test_core.py``、``test_gui.py``）。
+**新增的 PID 顧問測試檔一定要加這幾行**（aesil_log_viewer 沒有全域 conftest；刻意不加，免得影響既有的 ``test_core.py``、``test_gui.py``）。
 
 攔截清單比照來源專案 vtol-hil-studio 的 ``tests/conftest.py``，再補上整合計畫第 6 節列的洞：``mavutil`` 的連線入口（含 ``mavchildexec`` / ``mavwebsocket*``）、
 ``serial.Serial``、``subprocess`` 的啟動函式（含 ``getoutput`` / ``getstatusoutput``）、``os.system``／``popen``／``startfile``／``spawn*``／``exec*``／``posix_spawn*``、

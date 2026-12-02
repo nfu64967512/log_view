@@ -646,7 +646,7 @@ def test_profile_lock():
     """MAP-PROFILE-LOCK:第二個執行中的程式改用 webengine-2(Chromium 磁碟快取不能共用)。"""
     print("\n[WebEngine profile 目錄鎖(同時開兩個視窗)]")
     tmp = tempfile.mkdtemp(prefix="vio_ate_lock_")
-    base = os.path.join(tmp, "vio_ate_studio", "webengine")
+    base = os.path.join(tmp, "aesil_log_viewer", "webengine")
     os.makedirs(os.path.dirname(base))
     holder = subprocess.Popen([sys.executable, "-c", _HOLD_LOCK_SRC, base + ".lock"],
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
@@ -1148,7 +1148,7 @@ def main() -> int:
     app.setStyleSheet(theme.QSS)
     # 測試會切換底圖等選項:改用獨立的設定區,不動到使用者的 QSettings
     from PyQt6.QtCore import QSettings
-    map3d.SETTINGS = ("vio_ate_studio_test", "test_map3d")
+    map3d.SETTINGS = ("aesil_log_viewer_test", "test_map3d")
     QSettings(*map3d.SETTINGS).clear()
     try:
         if VISUAL:

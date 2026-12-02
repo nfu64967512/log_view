@@ -209,7 +209,7 @@ def _pid_card(rest: list[str]) -> int:
     """``--cli pid card <log> --png <檔>``:PID 摘要圖(16:9 圖卡,恰好 1600×900)。輸出目錄與其他 PID 子指令同一套安全檢查(不寫在原始 log 旁邊)。
     ``--png`` 不是 ``.png`` 結尾就補上(``card`` → ``card.png``、``card.jpg`` → ``card.jpg.png``),目錄(含結尾分隔符號)拒絕;印出的是實際寫出的路徑。"""
     from pathlib import Path
-    p = argparse.ArgumentParser(prog="vio_ate_studio --cli pid card",
+    p = argparse.ArgumentParser(prog="aesil_log_viewer --cli pid card",
                                 description="PID 調參顧問的摘要圖(1600×900 PNG;離線唯讀,不寫在原始 log 旁邊;與 GUI『PID 調參』分頁的摘要卡同一個模型)")
     p.add_argument("log", help="DataFlash .BIN")
     p.add_argument("--png", required=True, help="摘要圖存成這個 PNG(不是 .png 結尾會補上 .png;所在目錄不可以是 log 所在的目錄或放著原始 log 的目錄)")
@@ -252,7 +252,7 @@ def main(argv=None) -> int:
     raw = list(sys.argv[1:] if argv is None else argv)
     if raw and raw[0] == "pid":        # pid_advisor 有自己的子指令與參數:不經過這裡的 argparse
         return _pid(raw[1:])
-    p = argparse.ArgumentParser(prog="vio_ate_studio --cli", description="VIO/GPS ATE 分析")
+    p = argparse.ArgumentParser(prog="aesil_log_viewer --cli", description="VIO/GPS ATE 分析")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("pid", help="PID 調參顧問(ArduPlane QuadPlane,離線唯讀):inventory / params / segments / rate / "
                                "balance / yaw / compare;用法見 `--cli pid --help`;摘要圖 `pid card <log> --png <file>`")
@@ -320,7 +320,7 @@ def main(argv=None) -> int:
     pm.add_argument("--baud", type=int, default=__import__("core.mavlog", fromlist=["x"]).DEFAULT_BAUD,
                     help="鮑率(預設 115200;USB 直連不影響,數傳通常 57600)")
     pm.add_argument("--get", nargs="+", metavar="ID", help="要下載的 log:latest / all / 編號(可多個)")
-    pm.add_argument("--out", help="下載到哪個資料夾(預設 ~/Documents/vio_ate_studio_logs)")
+    pm.add_argument("--out", help="下載到哪個資料夾(預設 ~/Documents/aesil_log_viewer_logs)")
     pm.add_argument("--overwrite", action="store_true", help="已有同名同大小的檔案也重新下載")
 
     args = p.parse_args(argv)

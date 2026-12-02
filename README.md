@@ -1,4 +1,4 @@
-# VIO / GPS ATE Studio — 飛行 log 檢視與絕對軌跡誤差分析
+# AESIL Log Viewer — 飛行 log 檢視與絕對軌跡誤差分析
 
 讀 **ArduPilot `.bin` 記錄檔**的桌面程式(PyQt6),操作方式仿
 [plot.ardupilot.org(UAV Log Viewer)](https://plot.ardupilot.org/):
@@ -232,7 +232,7 @@ python main.py --cli flowcal --sim-flow ofca                            # 模擬
    剛插上 USB 按「重新整理」。**鮑率**只對數傳 / TELEM 口有意義(SiK 數傳通常 57600,看 `SERIALx_BAUD`),USB 直連不影響。
 2. 連上後顯示飛控型別、系統 ID、是否解鎖,並列出飛控上的 log(編號小 = 舊,最後一份標「最新」;0 bytes 的空 log 不列)。
 3. 選一份或多份(Ctrl / Shift 多選、「全選」、「選最新一份」,雙擊直接下載)→ **下載選取的 log**。
-   預設存到 `~/Documents/vio_ate_studio_logs`,檔名 `log<編號>_<日期_時間>.bin`(時間是飛控的檔案時間;沒有 GPS 時間就只用編號)。
+   預設存到 `~/Documents/aesil_log_viewer_logs`,檔名 `log<編號>_<日期_時間>.bin`(時間是飛控的檔案時間;沒有 GPS 時間就只用編號)。
    已有同名、同大小的檔案預設略過。勾「下載完在主視窗開啟」會直接載入(多份時開最後一份)。
 4. 關閉視窗就中斷連線,把 COM 口還給 Mission Planner / QGC。
 
