@@ -12,7 +12,7 @@ from collections.abc import Sequence
 
 from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon, QImage, QPixmap
-from PyQt6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 NavEntry = tuple[str, str, str]          # (key, 標籤, 16×16 viewBox 的 SVG path)
 
@@ -97,6 +97,14 @@ class LogCard(QFrame):
             lab.setWordWrap(True)
             lab.setTextFormat(Qt.TextFormat.PlainText)
             v.addWidget(lab)
+            if lab is self.lbl_name:
+                #: 解析 .bin 的進度(主視窗的 ``self.progress`` 指向它;平常藏著)
+                self.progress = QProgressBar()
+                self.progress.setRange(0, 100)
+                self.progress.setTextVisible(False)
+                self.progress.setFixedHeight(6)
+                self.progress.hide()
+                v.addWidget(self.progress)
         row = QHBoxLayout()
         row.setSpacing(6)
         self.btn_open = QPushButton("開啟 .bin…")

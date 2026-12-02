@@ -126,3 +126,9 @@ def test_log_card_states(qapp):
 def test_checked_buttons_look_pressed():
     rule = next((line for line in theme.QSS.splitlines() if line.strip().startswith("QPushButton:checked")), "")
     assert theme.ACCENT in rule and "background" in rule
+
+
+def test_log_card_progress_hidden_by_default(qapp):
+    from ui.shell import LogCard
+    c = LogCard()
+    assert not c.progress.isVisibleTo(c) and (c.progress.minimum(), c.progress.maximum()) == (0, 100)
