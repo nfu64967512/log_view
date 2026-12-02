@@ -1,0 +1,84 @@
+"""「誤差分析」頁 ``ui/vio_page.py``(改版計畫 3 Task 3):小工具板 + 右側可收起的 ATE 設定抽屜 + 一句白話結論。
+
+版面存在暫存 ini(不碰使用者的登錄);內容用替身元件,真正的 plot 在 test_gui 驗。
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import pytest  # noqa: E402
+from PyQt6.QtCore import QSettings  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QLabel  # noqa: E402
+
+from ui import theme  # noqa: E402
+from ui.vio_model import VioSummary  # noqa: E402
+from ui.vio_page import MSG_NO_RESULT, VioPage  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    app = QApplication.instance() or QApplication(sys.argv)
+    app.setStyleSheet(theme.QSS)
+    return app
+
+
+def make(tmp_path):
+    plots = {k: QLabel(k) for k in ("kpi", "top", "err", "axis", "dist", "heat", "stats", "p3d")}
+    spec = [("kpi", "重點數字", plots["kpi"], 12, False), ("top", "平面軌跡", plots["top"], 6, False), ("err", "偏差隨時間", plots["err"], 6, False),
+            ("axis", "哪個方向偏最多", plots["axis"], 4, False), ("dist", "偏差分佈", plots["dist"], 4, False),
+            ("heat", "哪裡偏差大", plots["heat"], 4, False), ("stats", "統計表", plots["stats"], 6, True), ("p3d", "3D 軌跡", plots["p3d"], 6, True)]
+    p = VioPage(spec, QLabel("drawer"), settings=QSettings(str(tmp_path / "v.ini"), QSettings.Format.IniFormat))
+    p.resize(1500, 1000)
+    p.show()
+    QApplication.processEvents()
+    return p
+
+
+def test_vio_page_cards_and_defaults(qapp, tmp_path):
+    p = make(tmp_path)
+    assert p.board.visible_keys() == ["kpi", "top", "err", "axis", "dist", "heat"] and p.drawer.isVisibleTo(p)
+    p.btn_settings.click()
+    assert not p.drawer.isVisibleTo(p)
+    p.show_settings(True)
+    assert p.drawer.isVisibleTo(p) and p.btn_settings.isChecked()
+
+
+def test_vio_page_placeholder(qapp, tmp_path):
+    p = make(tmp_path)
+    assert p.lbl_verdict.text() == MSG_NO_RESULT
+    p.set_summary(VioSummary("平均偏差 0.42 m。", {"kpi": "平均偏差 0.42 m。", "err": "最大 1.31 m，在 01:58"}, "U"))
+    assert p.lbl_verdict.text() == "平均偏差 0.42 m。" and p.board.card("err").lbl_headline.text() == "最大 1.31 m，在 01:58"
+    p.set_summary(None)
+    assert p.lbl_verdict.text() == MSG_NO_RESULT and not p.board.card("err").lbl_headline.isVisibleTo(p)
+
+
+def test_vio_page_forwards_time_to_visible_cards(qapp, tmp_path):
+    got = []
+
+    class Spy(QLabel):
+        def set_time(self, t):
+            got.append((self.text(), t))
+
+    spec = [("a", "A", Spy("a"), 6, False), ("b", "B", Spy("b"), 6, True)]
+    p = VioPage(spec, QLabel("d"), settings=QSettings(str(tmp_path / "w.ini"), QSettings.Format.IniFormat))
+    p.set_time(5.0)
+    assert got == [("a", 5.0)]
+
+
+def test_vio_page_restores_layout(qapp, tmp_path):
+    s = QSettings(str(tmp_path / "r.ini"), QSettings.Format.IniFormat)
+    s.setValue("board/vio", json.dumps({"v": 1, "order": ["err", "kpi"], "span": {}, "hidden": []}))
+    p = VioPage([("kpi", "K", QLabel("k"), 12, False), ("err", "E", QLabel("e"), 6, False)], QLabel("d"), settings=s)
+    assert p.board.visible_keys() == ["err", "kpi"]
+
+
+def test_vio_page_edit_toggle_and_export(qapp, tmp_path):
+    p = make(tmp_path)
+    p.btn_edit.click()
+    assert p.board.is_edit()
+    assert p.export_png(str(tmp_path / "v.png")) and (tmp_path / "v.png").stat().st_size > 1000
