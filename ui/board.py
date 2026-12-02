@@ -25,6 +25,14 @@ EMPTY_TEXT = "全部小工具都收起了。按「編排版面」把要看的勾
 _TOOLS = (("btn_left", "←", "往前移"), ("btn_right", "→", "往後移"), ("btn_width", "⤢", "換寬度"), ("btn_hide", "✕", "收起"))
 
 
+def on_screen(w: QWidget) -> bool:
+    """這個元件現在能不能在畫面上重畫(blit)。matplotlib 圖看它的畫布:工具列或下方提示列露出、
+    畫布本身被捲出畫面時,元件的 visibleRegion 仍不是空的,但對畫布 blit 會讓 Qt 原生閃退。"""
+    c = getattr(w, "canvas", None)
+    c = c if isinstance(c, QWidget) else w
+    return w.isVisible() and c.isVisible() and not c.visibleRegion().isEmpty()
+
+
 def _repolish(w: QWidget) -> None:
     w.style().unpolish(w)
     w.style().polish(w)

@@ -38,10 +38,12 @@ def flow_summary(res) -> FlowSummary | None:
     if res is None:
         return None
     n, level, chk = _checks(res)
-    heads = {"sug": "", "fit": "", "checks": chk, "replay": "", "tips": "", "ofca": "", "report": ""}
+    heads = {"sug": "", "fit": "", "checks": "" if n else chk, "replay": "", "tips": "", "ofca": "", "report": ""}  # 有注意項時數量在 chip
+    n_bad = sum(1 for c in res.checks if c.level == flowcal.LEVEL_BAD)
+    lead = f"▲ 設定檢查有 {n_bad} 項嚴重問題。" if n_bad else ""
     if not res.ok:
-        return FlowSummary(f"無法校準：{res.message}", heads, n, level)
-    parts = []
+        return FlowSummary(f"{lead}▲ 無法校準：{res.message}", heads, n, level)
+    parts = [lead] if lead else []
     if res.suggested is None:
         parts.append(f"沒有建議值：{res.message or '樣本不足'}")
     else:
@@ -59,6 +61,13 @@ def flow_summary(res) -> FlowSummary | None:
         heads["fit"] = f"R² {f.r2:.2f} · 信心{res.confidence}"
         if f.mirrored:
             parts.append(f"▲ {f.mirrored}")
+    # 只寫在建議值表「說明」欄的警告(例:和 HereFlow 陀螺儀比對差超過 5°)也拉到結論
+    parts += [f"▲ {v.lstrip('⚠').strip()}" for v in res.verdicts.values() if v.startswith("⚠")]
+    if res.ofca:                                  # 內建校準在安裝角不是 0 / 180° 時 X / Y 會寫反;OFCA 卡預設收起
+        note = flowcal.ap_axis_note(res.current.yaw_deg)
+        if note:
+            parts.append(f"▲ {note}")
+            heads["ofca"] = note
     return FlowSummary("".join(parts), heads, n, level)
 
 

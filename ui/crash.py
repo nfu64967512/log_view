@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QFileDialog, QHBox
                              QPushButton, QTableWidget, QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget)
 
 from . import crash_card, crash_model, theme
-from .board import BoardCard, WidgetBoard
+from .board import BoardCard, WidgetBoard, on_screen
 from .plots import PlotWidget, _in_range, _set_vline, _style_axes
 
 CARD_RESIZE_MS = 150      # 改變大小後多久重畫摘要圖(字級跟著卡片縮放,拖拉視窗時不要每一步都重畫)
@@ -364,7 +364,7 @@ class CrashPanel(QWidget):
     def set_time(self, t_abs):
         """播放頭只轉給畫面上看得到的證據圖(捲出畫面的圖被 blit 會原生閃退);捲回 / 展開時由 _catch_up 補上。"""
         self._t = t_abs
-        if self.plot.isVisible() and not self.plot.visibleRegion().isEmpty():
+        if on_screen(self.plot):
             self.plot.set_time(t_abs)
 
     def _catch_up(self, *_a) -> None:

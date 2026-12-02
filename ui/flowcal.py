@@ -19,7 +19,7 @@ from core import flowcal
 from core.flowcal import FlowParams
 
 from . import flow_model, theme
-from .board import BoardCard, WidgetBoard
+from .board import BoardCard, WidgetBoard, on_screen
 from .plots import PlotWidget, ZoomPanMixin, _in_range, _set_vline, _style_axes
 
 C_GYRO = theme.C_REF          # 飛控 IMU 陀螺儀(真值)
@@ -533,9 +533,9 @@ class FlowCalPanel(QWidget):
 
         self.board = WidgetBoard("flow", settings=settings)
         for key, title, body, span, hidden in (
-                ("sug", "建議值", sug, 6, False), ("checks", "設定檢查（EK3_SRC / 測距）", self.tbl_chk, 6, False),
-                ("replay", "試試看：改值看效果", replay, 12, False), ("fit", "擬合", self.p_fit, 6, False),
-                ("tips", "校準飛行怎麼飛", self.lbl_tips, 6, False),
+                ("sug", "建議值", sug, 12, False), ("replay", "試試看：改值看效果", replay, 12, False),
+                ("fit", "擬合", self.p_fit, 6, False), ("tips", "校準飛行怎麼飛", self.lbl_tips, 6, False),
+                ("checks", "設定檢查（EK3_SRC / 測距）", self.tbl_chk, 12, False),
                 ("ofca", "飛控內建校準（OFCA）", ofca, 12, True), ("report", "文字報告", self.txt_report, 12, True)):
             self.board.add_card(BoardCard(key, title, body, span=span, hidden=hidden))
         self.board.restore()
@@ -548,7 +548,7 @@ class FlowCalPanel(QWidget):
         self._ld = None
         self._rep_new = None
         self._t = None
-        self.set_result(None, None, message="載入 log 後,切到這個分頁分析光流校準")
+        self.set_result(None, None, message="載入 log 後,切到這一頁分析光流校準")
 
     @staticmethod
     def _table(headers, rows) -> QTableWidget:
@@ -581,8 +581,8 @@ class FlowCalPanel(QWidget):
 
     def set_logdata(self, ld):
         self._ld = ld
-        self.set_result(None, ld, message="切到這個分頁時開始分析" if ld is not None
-                        else "載入 log 後,切到這個分頁分析光流校準")
+        self.set_result(None, ld, message="切到這一頁時開始分析" if ld is not None
+                        else "載入 log 後,切到這一頁分析光流校準")
 
     def set_busy(self, busy: bool):
         self.btn_analyze.setEnabled(not busy)
@@ -641,7 +641,7 @@ class FlowCalPanel(QWidget):
     def set_time(self, t):
         """播放頭只轉給畫面上看得到的時序圖(捲出畫面的圖被 blit 會原生閃退);捲回 / 展開時由 _catch_up 補上。"""
         self._t = t
-        if self.p_time.isVisible() and not self.p_time.visibleRegion().isEmpty():
+        if on_screen(self.p_time):
             self.p_time.set_time(t)
 
     def _catch_up(self, *_a) -> None:

@@ -44,11 +44,13 @@ def test_default_cards(panel):
 def test_ekf_page_verdict(panel):
     assert "載入 log" in panel.lbl_verdict.text()
     panel.set_logdata(LD)
-    assert panel.lbl_verdict.text().startswith("飛行中用了來源組 1、2，其中 1 會用 GPS。")
+    assert panel.lbl_verdict.text().startswith("log 裡用了來源組 1、2，其中 1 的設定允許用 GPS。")
     assert panel.board.card("sets").lbl_headline.text() == "★ = 這一軸設定用 GPS"
     panel.set_leak(SimpleNamespace(overall=0.05))
     assert panel.lbl_verdict.text().endswith("整段洩漏係數 α = 0.05（0 = 只跟 VIO、1 = 跟 GPS）。")
     assert panel.board.card("leak").lbl_headline.text() == "整段 α = 0.05（0 = 只跟 VIO、1 = 跟 GPS）"
+    panel.set_leak(None, "無法計算洩漏係數:x")
+    assert panel.lbl_verdict.text().endswith("無法計算洩漏係數:x。")
     panel.set_logdata(None)
     assert "載入 log" in panel.lbl_verdict.text() and not panel.board.card("leak").lbl_headline.isVisibleTo(panel)
 

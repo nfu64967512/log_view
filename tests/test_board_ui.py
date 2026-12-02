@@ -152,3 +152,26 @@ def test_default_settings_follow_default_format(qapp, tmp_path):
         assert b._settings.format() == QSettings.Format.IniFormat and str(tmp_path).replace("\\", "/").lower() in b._settings.fileName().lower()
     finally:
         QSettings.setDefaultFormat(old)
+
+
+def test_on_screen_looks_at_the_canvas(qapp):
+    """matplotlib 圖要看畫布:工具列 / 提示列露出、畫布本身在畫面外時不能 blit(原生閃退)。"""
+    from PyQt6.QtWidgets import QVBoxLayout, QWidget
+    from ui.board import on_screen
+    w = QWidget()
+    v = QVBoxLayout(w)
+    w.canvas = QLabel("canvas")
+    v.addWidget(QLabel("toolbar"))
+    v.addWidget(w.canvas)
+    w.resize(300, 200)
+    w.show()
+    qapp.processEvents()
+    assert on_screen(w)
+    w.canvas.hide()
+    assert w.isVisible() and not on_screen(w)
+    plain = QLabel("沒有畫布的元件看自己")
+    plain.show()
+    qapp.processEvents()
+    assert on_screen(plain)
+    plain.hide()
+    assert not on_screen(plain)

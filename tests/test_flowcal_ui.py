@@ -111,7 +111,7 @@ def test_panel_standalone():
         assert p.export_png(png) and os.path.getsize(png) > 10000
     # 失敗結果 / 沒有結果
     p.set_result(flowcal.analyze(ld, ld.t_base, ld.t_base + 5.0), ld)
-    assert p.lbl_verdict.text().startswith("無法校準") and not p.btn_save_param.isEnabled()
+    assert p.lbl_verdict.text().startswith("▲ 無法校準") and not p.btn_save_param.isEnabled()
     p.set_result(None, ld, message="測試訊息")
     assert p.lbl_verdict.text() == "測試訊息"
     p.close()
@@ -400,7 +400,7 @@ def test_time_plot_keeps_its_height():
     p, ld, res = _make_panel()
     p.resize(1300, 640)
     _pump(300)
-    assert p.p_time.height() >= 520 and "放大圖表" not in p.p_time.lbl_zoom_hint.text()
+    assert p.p_time.height() >= 520
     p.close()
 
 

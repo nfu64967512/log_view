@@ -14,7 +14,7 @@ from core import ekfsrc
 from core.timeline import format_clock
 
 from . import ekf_model, theme
-from .board import BoardCard, WidgetBoard
+from .board import BoardCard, WidgetBoard, on_screen
 from .plots import PlotWidget, _in_range, _set_vline, _style_axes
 
 _SET_COLORS = {1: "#3987e5", 2: "#d95926", 3: "#9085e9"}   # 來源組 1 / 2 / 3 的色帶(旁邊一定有文字標籤)
@@ -124,6 +124,7 @@ class EkfSourcePanel(QWidget):
         self._ld = None
         self._info = None
         self._leak = None
+        self._leak_msg = ""
         self._t = None
         self.set_logdata(None)
 
@@ -144,6 +145,7 @@ class EkfSourcePanel(QWidget):
         self._ld = ld
         self._info = None
         self._leak = None
+        self._leak_msg = ""
         self.tbl_sets.clearContents()
         self.tbl_seg.setRowCount(0)
         self.lbl_note.setText("")
@@ -169,6 +171,7 @@ class EkfSourcePanel(QWidget):
             return
         ekfsrc.apply_leak(self._info, res)
         self._leak = res
+        self._leak_msg = message if res is None else ""
         self._fill_segments()
         if res is None:
             self.plot.show_placeholder(message or "沒有比對資料")
@@ -178,16 +181,16 @@ class EkfSourcePanel(QWidget):
         self._set_verdict()
 
     def _set_verdict(self, message: str = ""):
-        s = ekf_model.ekf_summary(self._info, self._leak)
+        s = ekf_model.ekf_summary(self._info, self._leak, self._leak_msg)
         self.lbl_verdict.setText(s.verdict if s is not None else message)
         for key in ("sets", "segs", "leak"):
             self.board.card(key).set_headline(s.heads.get(key, "") if s is not None else "")
+        self.board.card("segs").set_status(f"{s.warn_n} 段跟著 GPS" if s is not None and s.warn_n else "", "warn")
 
     def set_time(self, t):
         """播放頭只轉給畫面上看得到的圖(捲出畫面的圖被 blit 會原生閃退);捲回 / 展開時由 _catch_up 補上。"""
         self._t = t
-        # 看畫布(blit 的對象):這張圖沒有工具列,畫布蓋滿整個元件,元件本身的 visibleRegion 永遠是空的
-        if self.plot.isVisible() and not self.plot.canvas.visibleRegion().isEmpty():
+        if on_screen(self.plot):
             self.plot.set_time(t)
 
     def _catch_up(self, *_a) -> None:

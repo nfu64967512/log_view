@@ -11,7 +11,7 @@ from PyQt6.QtCore import QSettings, Qt, QTimer
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from . import theme
-from .board import BoardCard, WidgetBoard
+from .board import BoardCard, WidgetBoard, on_screen
 from .vio_model import VioSummary
 
 MSG_NO_RESULT = "選好參考與估測軌跡、按「計算 ATE」後，這裡顯示誤差分析"
@@ -86,7 +86,7 @@ class VioPage(QWidget):
         self._t = t
         for key in self.board.visible_keys():
             body = self.board.card(key).body
-            if hasattr(body, "set_time") and body.isVisible() and not body.visibleRegion().isEmpty():
+            if hasattr(body, "set_time") and on_screen(body):
                 body.set_time(t)
 
     def export_png(self, path: str) -> bool:

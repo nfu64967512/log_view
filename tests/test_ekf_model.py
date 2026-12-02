@@ -20,10 +20,10 @@ def test_ekf_summary_none():
 
 def test_ekf_summary_config_only():
     s = ekf_summary(info([Segment(0, 10, 1), Segment(10, 20, 2)]), None)
-    assert s.verdict == "飛行中用了來源組 1、2，其中 1 會用 GPS。還沒驗證實際融合（計算 ATE 後才有）。"
+    assert s.verdict == "log 裡用了來源組 1、2，其中 1 的設定允許用 GPS。還沒驗證實際融合（計算 ATE 後才有）。"
     assert s.heads["sets"] == "★ = 這一軸設定用 GPS" and s.heads["leak"] == ""
     s = ekf_summary(info([Segment(0, 10, 2)]), None)
-    assert s.verdict.startswith("飛行中用了來源組 2，都不用 GPS。")
+    assert s.verdict.startswith("log 裡用了來源組 2，設定都不用 GPS。")
     assert ekf_summary(info([]), None).verdict.startswith("log 裡看不出使用中的來源組。")
 
 
@@ -42,3 +42,11 @@ def test_ekf_summary_flags_leak():
     assert s.verdict.startswith("▲ 有 2 段設定是純 VIO，EKF 輸出卻明顯跟著 GPS。")
     assert s.level == "warn"
     assert "正常" not in s.verdict and "良好" not in s.verdict
+
+
+def test_ekf_summary_honest_about_assumptions():
+    inf = info([Segment(0, 10, 1)])
+    inf.assumed = True
+    assert ekf_summary(inf, None).verdict.startswith("log 沒有來源組切換紀錄，假設整段用來源組 1，其中 1 的設定允許用 GPS。")
+    assert ekf_summary(info([Segment(0, 10, 2)]), None, "洩漏係數需要:參考 = GPS").verdict.endswith("洩漏係數需要:參考 = GPS。")
+    assert "來源組 7（設定未知）" in ekf_summary(info([Segment(0, 10, 7)]), None).verdict
