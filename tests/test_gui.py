@@ -172,15 +172,18 @@ def main() -> int:
         check("統計表已填值", w.table.item(0, 1).text() != "—",
               f"({w.table.item(0, 1).text()})")
         check("報告已產生", "ATE RMSE" in w.txt_report.toPlainText())
+        check("資料總覽一句結論", w.pg_overview.lbl_verdict.text().startswith("4 個位置來源（GPS、POS、VISP、XKF1）") and "解鎖飛行 1 段" in w.pg_overview.lbl_verdict.text(), f"({w.pg_overview.lbl_verdict.text()})")
         check("解析出 1 個 ARM 段", len(w.logdata.segments) == 1,
               f"({[(s.label, round(s.t0 - w.logdata.t_base, 1)) for s in w.logdata.segments]})")
 
         print("\n[每張圖都畫得出來]")
         w.p_vio.board.set_hidden("p3d", False)          # 3D 軌跡預設收起:打開來一起檢查
         charts = [(w.tabs.widget(i), w.tabs.tabText(i)) for i in range(w.tabs.count()) if isinstance(w.tabs.widget(i), plots.PlotWidget)]
+        charts += [(w.p_overview, "資料總覽"), (w.p_play, "軌跡播放")]          # 計畫 6:這兩張圖放進看板頁的卡片
         charts += [(pl, "誤差分析/" + type(pl).__name__) for pl in w._result_plots()]
+        host = {w.p_overview: w.pg_overview, w.p_play: w.pg_play}
         for page, name in charts:
-            w.tabs.setCurrentWidget(w.p_vio if page in w._result_plots() else page)
+            w.tabs.setCurrentWidget(w.p_vio if page in w._result_plots() else host.get(page, page))
             _pump(150)
             # 佔位訊息的 axes 只有文字、沒有資料 artist(Axes3D 的 axison 語意
             # 與 2D 不同,不能拿來判斷)
@@ -368,7 +371,7 @@ def main() -> int:
               f"({w.spn_offset.value() * 1000:+.0f} ms)")
         w.spn_offset.setValue(0.0)
         _pump(300)
-        w.tabs.setCurrentWidget(w.p_play)
+        w.show_page("play")
         _pump(250)
         pb.seek(segs[1].t0 + 20.0)
         _pump(100)

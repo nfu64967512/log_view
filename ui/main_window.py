@@ -27,6 +27,8 @@ from core.types import KIND_GLOBAL, KIND_LABEL, KIND_NED
 from . import plots, theme
 from .attitude import AttitudeIndicator
 from .crash import CrashPanel
+from .overview_model import overview_summary
+from .page_board import BoardPage, framed
 from .ekfsource import EkfSourcePanel
 from .fieldplot import FieldPlot
 from .flowcal import FlowCalPanel
@@ -85,17 +87,17 @@ class MainWindow(QMainWindow):
     #: 左側導覽(改版計畫 1;計畫 3 把 VIO 的 7 頁與「ATE 設定」合併成「誤差分析」):群組 → [(key, 分頁屬性名, 標籤, 16×16 SVG path)]
     NAV = [
         ("回放", [("map", "p_map", "3D 地圖", "M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5z M6 2.5v9.5 M10 4v9.5"),
-                  ("overview", "p_overview", "資料總覽", "M2.5 2.5h4.5v4.5h-4.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5h-4.5z M9 9h4.5v4.5H9z"),
-                  ("play", "p_play", "軌跡播放", "M4 3l9 5-9 5z")]),
+                  ("overview", "pg_overview", "資料總覽", "M2.5 2.5h4.5v4.5h-4.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5h-4.5z M9 9h4.5v4.5H9z"),
+                  ("play", "pg_play", "軌跡播放", "M4 3l9 5-9 5z")]),
         ("飛控", [("pid", "p_pid", "PID 調參", "M2 11c2 0 2-6 4-6s2 6 4 6 2-6 4-6"),
                   ("crash", "p_crash", "失事分析", "M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5")]),
         ("VIO 精度", [("vio", "p_vio", "誤差分析", "M2 13l4-5 3 3 5-7"),
                       ("ekf", "p_ekf", "EKF 來源", "M3 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M8 3v10 M3 8h10")]),
         ("感測器", [("flow", "p_flow", "光流校準", "M2 5h9 M9 2.5l2.5 2.5L9 7.5 M14 11H5 M7 8.5L4.5 11 7 13.5")]),
-        ("資料", [("fields", "browser", "欄位瀏覽", "M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13"),
-                  ("params", "params", "參數", "M3 4h10 M3 8h10 M3 12h10 M5 2.5v3 M10 6.5v3 M7 10.5v3"),
-                  ("msgs", "messages", "訊息", "M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"),
-                  ("report", "txt_report", "報告", "M4 2h6l3 3v9H4z M10 2v3h3 M6 8h5 M6 11h5")]),
+        ("資料", [("fields", "pg_fields", "欄位瀏覽", "M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13"),
+                  ("params", "pg_params", "參數", "M3 4h10 M3 8h10 M3 12h10 M5 2.5v3 M10 6.5v3 M7 10.5v3"),
+                  ("msgs", "pg_msgs", "訊息", "M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"),
+                  ("report", "pg_report", "報告", "M4 2h6l3 3v9H4z M10 2v3h3 M6 8h5 M6 11h5")]),
     ]
     _DIST_LABEL_REF = "參考 移動距離"
     _DIST_LABEL_EST = "估測 移動距離"
@@ -266,7 +268,11 @@ class MainWindow(QMainWindow):
     def _build_ui(self):
         left = self._build_left()
         right = self._build_right()
-        for page, label in ((self.browser, "欄位瀏覽"), (self.params, "參數"), (self.messages, "訊息")):
+        # 工具型頁面(計畫 6):只加卡片外框,不加結論句;面板物件(browser / params / messages)本身不變
+        self.pg_fields = framed("欄位瀏覽", self.browser)
+        self.pg_params = framed("參數", self.params)
+        self.pg_msgs = framed("訊息", self.messages)
+        for page, label in ((self.pg_fields, "欄位瀏覽"), (self.pg_params, "參數"), (self.pg_msgs, "訊息")):
             self.tabs.addTab(page, label)
         guard_popup_keys(self.tabs)                     # 搬進右側的頁(ATE 設定 / 欄位…)的下拉清單:開著時方向鍵等交給清單
         self._right = right
@@ -512,8 +518,11 @@ class MainWindow(QMainWindow):
         self.p_crash.analyzeRequested.connect(lambda: self._run_crash(force=True))
         self.p_crash.set_report(None, message="載入 log 後,切到這個分頁分析失事 / 失效原因")
         self.tabs.addTab(self.p_crash, "失事分析")
-        self.tabs.addTab(self.p_overview, "資料總覽")
-        self.tabs.addTab(self.p_play, "軌跡播放")
+        # 資料總覽 / 軌跡播放(計畫 6):圖放進看板卡;只有總覽寫得出一句結論
+        self.pg_overview = BoardPage("overview", [("sources", "位置來源與時間涵蓋", self.p_overview, 12, False)], verdict=True)
+        self.pg_play = BoardPage("play", [("play", "參考 vs 估測 軌跡播放", self.p_play, 12, False)])
+        self.tabs.addTab(self.pg_overview, "資料總覽")
+        self.tabs.addTab(self.pg_play, "軌跡播放")
         self.p_map.seeked.connect(self._seek)
 
         tbl = self._stats_page = QWidget()
@@ -549,7 +558,8 @@ class MainWindow(QMainWindow):
         self.txt_report = QTextEdit()
         self.txt_report.setReadOnly(True)
         self.txt_report.setPlainText("計算後在此顯示完整文字報告。")
-        self.tabs.addTab(self.txt_report, "報告")
+        self.pg_report = BoardPage("report", [("report", "ATE 文字報告", self.txt_report, 12, False)])
+        self.tabs.addTab(self.pg_report, "報告")
         self.tabs.currentChanged.connect(self._on_tab_changed)
 
         # 上方欄位圖(UAV Log Viewer 式):沒畫任何欄位時收起來
@@ -815,6 +825,7 @@ class MainWindow(QMainWindow):
         self.btn_run.setEnabled(True)
 
         self.p_overview.draw_logdata(logdata, self._display_origin())
+        self.pg_overview.set_verdict(overview_summary(logdata))
         self.p_ekf.set_logdata(logdata)
         self.p_att.set_logdata(logdata)
         for p in self._result_plots():
@@ -841,7 +852,7 @@ class MainWindow(QMainWindow):
         self._sync_window()
         ref, est = self._names()
         on_map = self.p_map.reason != "nowebengine" and self._placeable(ref, est)
-        self.tabs.setCurrentWidget(self.p_map if on_map else self.p_overview)
+        self.tabs.setCurrentWidget(self.p_map if on_map else self.pg_overview)
 
         msgs = " | ".join(logdata.notes[:3])
         self.statusBar().showMessage(
@@ -1330,7 +1341,7 @@ class MainWindow(QMainWindow):
         self.p_play.render(res, self.logdata)
         self._refresh_map(res)
         self._set_play_result(res)
-        if self.tabs.currentWidget() is self.p_overview:
+        if self.tabs.currentWidget() is self.pg_overview:
             self.tabs.setCurrentWidget(self.p_vio)
         self._on_tab_changed()
         self.statusBar().showMessage(
