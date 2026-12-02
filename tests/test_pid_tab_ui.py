@@ -52,6 +52,8 @@ from ui.jobs import BackgroundJob, JobCancelled  # noqa: E402
 from ui.main_window import MainWindow  # noqa: E402  (QtWebEngine 必須在 QApplication 建立之前載入)
 from ui.pid import panel as panel_mod  # noqa: E402
 from ui.pid import worker  # noqa: E402
+
+AMBER_RGB = "rgba({},{},{}".format(*(int(theme.S_WARN[i:i + 2], 16) for i in (1, 3, 5)))   # 琥珀色 chip 的前綴(跟著 theme.S_WARN)
 from ui.pid.pages import events as ev_page  # noqa: E402
 from ui.pid.pages import inventory as inv_page  # noqa: E402
 from ui.pid.panel import PidPanel  # noqa: E402
@@ -443,8 +445,8 @@ def test_vehicle_chips_for_quadplane_copter_and_simulated(make_panel, synth, sim
     assert p.profile_info.profile.kind == "copter" and p.profile_info.profile.confidence == "high"
     tip = p.header.chip_vehicle.toolTip()
     assert "信心" in tip and "VER: ArduCopter V4.6.1" in tip                      # tooltip = profile.evidence + 信心
-    assert "rgba(250,178,25" not in p.header.chip_vehicle.styleSheet()           # 信心高 → 中性色
-    assert p.header.chip_fw.text() == "韌體未查證" and "rgba(250,178,25" in p.header.chip_fw.styleSheet()     # 韌體:只有標籤(琥珀色)
+    assert AMBER_RGB not in p.header.chip_vehicle.styleSheet()           # 信心高 → 中性色
+    assert p.header.chip_fw.text() == "韌體未查證" and AMBER_RGB in p.header.chip_fw.styleSheet()     # 韌體:只有標籤(琥珀色)
     assert p.header.chip_sim is None
     run_j1(p, synth["qp"])
     assert p.header.chip_vehicle.text() == "QuadPlane quad X · ArduPlane 4.8.0" or p.header.chip_vehicle.text().startswith("QuadPlane quad X")
@@ -464,7 +466,7 @@ def test_low_confidence_vehicle_chip_is_amber(make_panel, synth):
     p.set_vehicle_override("plane")
     run_j1(p, synth["qp"])
     chip = p.header.chip_vehicle
-    assert "固定翼" in chip.text() and "rgba(250,178,25" in chip.styleSheet() and "不支援" in chip.toolTip()
+    assert "固定翼" in chip.text() and AMBER_RGB in chip.styleSheet() and "不支援" in chip.toolTip()
     assert "手動改判" in chip.toolTip()
     p.set_vehicle_override(None)
     assert wait_until(lambda: not p.job_core.active, 30000)
@@ -562,7 +564,7 @@ def test_header_verdict_does_not_say_analysing_for_evidence_never_started(make_p
     chip = p.header.chip_verdict
     assert chip is not None and chip.text() == "— 未執行", chip.text()
     assert "馬達" in chip.toolTip() and "Yaw" in chip.toolTip() and "分析中" not in chip.toolTip()
-    assert "rgba(250,178,25" not in chip.styleSheet()                            # 中性(不是琥珀色的『注意』)
+    assert AMBER_RGB not in chip.styleSheet()                            # 中性(不是琥珀色的『注意』)
     as_ok["on"] = False
     gate = threading.Event()
     real = worker.run_evidence
@@ -1287,7 +1289,7 @@ def test_real_hero_events_inventory_and_absolute_click(make_panel, hero_ld):
     s = p.session
     assert s.t_base == pytest.approx(HERO_T_BASE, abs=0.01)
     assert p.header.chip_vehicle.text() == "QuadPlane quad X · ArduPlane 4.6.3"
-    assert p.profile_info.profile.confidence == "high" and "rgba(250,178,25" not in p.header.chip_vehicle.styleSheet()
+    assert p.profile_info.profile.confidence == "high" and AMBER_RGB not in p.header.chip_vehicle.styleSheet()
     assert p.header.chip_fw.text() == "韌體未查證"
     m = p.page_events.model
     assert [b.label for b in m.blocks if b.lane == "mode"] == ["QSTABILIZE", "QHOVER", "QLOITER"]
