@@ -11,10 +11,13 @@ from . import crash_card as cc
 
 G0 = 9.80665
 SHARE_NOTE = "分數占比，非機率"
-_STATUS = {"ranked": ("✕ 最可能", "crit"), "contributing": ("▲ 貢獻", "warn"), "candidate": ("▲ 候選", "warn"),
+NA_NOTE = "無法判斷的項目不代表沒問題"
+_STATUS = {"ranked": ("✕ 最可能", "crit"), "contributing": ("▲ 貢獻", "warn"), "candidate": ("▲ 候選（未證實）", "warn"),
            "minor": ("· 次要", "none")}
-CAUSE_STATUSES = tuple(_STATUS)            # 列進「可能原因」的狀態(順序 = 分數,不是這個 tuple)
-_TAG_LEVEL = {"precursor": "warn", "development": "warn", "standing": "warn", "consequence": "crit"}
+_OUT = {"ruled_out": "— 已排除", "not_applicable": "— 不適用", "no_evidence": "— 無證據"}
+_IMPACT_CLS = ("hard_impact", "hard_landing")      # ground_contact 是一般觸地,不算撞擊
+# 後果 / 事後不是原因:不上色(和 16:9 摘要圖一樣用灰)
+_TAG_LEVEL = {"precursor": "warn", "development": "warn", "standing": "warn"}
 
 
 @dataclass(frozen=True)
@@ -22,8 +25,9 @@ class CauseRow:
     title: str
     share: str
     status: str
-    level: str          # crit / warn / none(StatusChip 的 level)
+    level: str          # crit / warn / none / out(StatusChip 的 level)
     note: str = ""
+    hyp: object = field(default=None, compare=False, repr=False)   # 原本的 HypScore(選一列看證據 / 排除依據)
 
 
 @dataclass(frozen=True)
@@ -41,8 +45,10 @@ class CrashSummary:
     detail: str
     kpis: list[tuple[str, str]] = field(default_factory=list)
     causes: list[CauseRow] = field(default_factory=list)
-    ruled_out: str = ""
+    causes_head: str = ""        # 可能原因卡的一句:證據不足 = 「候選，不是結論」;沒有排名 = 說明
     share_note: str = SHARE_NOTE
+    na_note: str = ""            # 有「不適用 / 無證據」列時提醒:不代表沒問題
+    limits: str = ""             # 限制:模組沒跑、門檻校準、缺遙測…(16:9 摘要圖頁尾同一套)
     events: list[EventRow] = field(default_factory=list)
     actions: list[tuple[str, str]] = field(default_factory=list)
     chart_head: str = ""
@@ -60,21 +66,31 @@ def _kpis(rep) -> list[tuple[str, str]]:
     a = rep.anchors
     if a is not None and a.t_touch is not None:
         out.append(("觸地時刻", _clk(a.t_touch)))
-    peaks = [float(i["peak"]) for i in (a.impacts if a is not None else []) if i.get("peak") is not None]
+    peaks = [float(i["peak"]) for i in (a.impacts if a is not None else [])
+             if i.get("peak") is not None and i.get("cls") in _IMPACT_CLS]
     if peaks:
         out.append(("最大撞擊", f"{max(peaks) / G0:.1f} g"))
     return out
 
 
-def _causes(rep) -> tuple[list[CauseRow], str]:
-    hs = sorted((h for h in rep.hypotheses if h.status in CAUSE_STATUSES), key=lambda h: -h.score)
+def _causes(rep) -> list[CauseRow]:
     rows = []
-    for h in hs:
+    for h in sorted((h for h in rep.hypotheses if h.status in _STATUS), key=lambda h: -h.score):
         status, level = _STATUS[h.status]
         rows.append(CauseRow(cc.HYP_HEAD.get(h.id, h.title_zh), f"{h.share * 100:.0f}%", status, level,
-                             "" if h.gate_ok else f"缺必要證據：{h.gate_note}"))
-    out = [cc.HYP_HEAD.get(h.id, h.title_zh) for h in rep.hypotheses if h.status == "ruled_out"]
-    return rows, ("已排除：" + "、".join(out)) if out else ""
+                             "" if h.gate_ok else f"缺必要證據：{h.gate_note}", h))
+    for h in rep.hypotheses:
+        if h.status in _OUT:
+            capped = h.status == "ruled_out" and h.rule_out_conf == "中"
+            rows.append(CauseRow(cc.HYP_HEAD.get(h.id, h.title_zh), "—", _OUT[h.status] + ("（信心中）" if capped else ""),
+                                 "out", h.rule_out_note if capped else "", h))
+    return rows
+
+
+def _causes_head(rep, rows) -> str:
+    if not rows:
+        return "沒有原因排名（沒有失事或未解鎖）"
+    return "候選，不是結論" if rep.verdict == "insufficient" else ""
 
 
 def _chart_head(a) -> str:
@@ -86,11 +102,13 @@ def _chart_head(a) -> str:
 def crash_summary(rep) -> CrashSummary | None:
     if rep is None:
         return None
-    causes, ruled = _causes(rep)
+    causes = _causes(rep)
+    na = any(h.status in ("not_applicable", "no_evidence") for h in rep.hypotheses)
     events = [EventRow(float(e.t), _clk(e.t), cc.TAG_ZH.get(e.tag, e.tag), e.label, _TAG_LEVEL.get(e.tag, "none"))
               for e in rep.timeline]
-    return CrashSummary(cc.headline(rep), rep.summary_zh or "", _kpis(rep), causes, ruled, SHARE_NOTE, events,
+    return CrashSummary(cc.headline(rep), rep.summary_zh or "", _kpis(rep), causes, _causes_head(rep, causes), SHARE_NOTE,
+                        NA_NOTE if na else "", "　·　".join(cc._limit_bits(rep)), events,
                         [(s, rec) for s, _c, rec in cc.action_items(rep)], _chart_head(rep.anchors))
 
 
-__all__ = ["CAUSE_STATUSES", "CauseRow", "EventRow", "CrashSummary", "crash_summary", "SHARE_NOTE"]
+__all__ = ["CauseRow", "EventRow", "CrashSummary", "crash_summary", "SHARE_NOTE", "NA_NOTE"]

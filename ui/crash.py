@@ -27,7 +27,7 @@ _TAG_COLOR = {"precursor": theme.S_WARN, "development": theme.S_SERIOUS, "conseq
               "post_crash": theme.MUTED, "ground_info": theme.MUTED}
 _STATUS_ZH = {"ranked": "第一名", "contributing": "貢獻因素", "minor": "次要", "ruled_out": "已排除",
               "not_applicable": "不適用", "no_evidence": "無證據", "candidate": "候選(無法確定)"}
-_LEVEL_COLOR = {"crit": theme.S_CRIT, "warn": theme.S_WARN}
+_LEVEL_COLOR = {"crit": theme.S_CRIT, "warn": theme.S_WARN, "out": theme.MUTED}
 _ANCHOR_LINES = (("t_touch", "觸地", theme.C_REF), ("t_warn", "誤差>10°", theme.S_WARN),
                  ("t_loss", "誤差>30°", theme.S_SERIOUS), ("t_first_hit", "硬撞擊", theme.S_CRIT),
                  ("t_detect", "判定失事", theme.C_ERR))
@@ -260,6 +260,8 @@ class CrashPanel(QWidget):
         self.lbl_kpis.setWordWrap(True)
         vv.addWidget(self.lbl_kpis)
         vv.addStretch(1)
+        self.lbl_limits = self._wrap("", theme.MUTED)      # 限制(模組沒跑、門檻校準、缺遙測…)
+        vv.addWidget(self.lbl_limits)
 
         # --- 可能原因:表 + 選一列看證據 ---
         causes = QWidget()
@@ -272,8 +274,8 @@ class CrashPanel(QWidget):
         cv.addWidget(self.tbl_h, 2)
         self.lbl_share = self._wrap("", theme.MUTED)
         cv.addWidget(self.lbl_share)
-        self.lbl_ruled = self._wrap("", theme.MUTED)
-        cv.addWidget(self.lbl_ruled)
+        self.lbl_na = self._wrap("", theme.MUTED)
+        cv.addWidget(self.lbl_na)
         self.txt_detail = QTextEdit()
         self.txt_detail.setReadOnly(True)
         self.txt_detail.setMinimumHeight(120)
@@ -385,20 +387,22 @@ class CrashPanel(QWidget):
             self.lbl_head.setText(message)
             self.lbl_kpis.setText("")
             self.lbl_share.setText("")
-            self.lbl_ruled.setText("")
+            self.lbl_na.setText("")
+            self.lbl_limits.setText("")
             self._fill_actions([], has_report=False)
             self.txt_report.setPlainText(message)
             self.card.show_placeholder(message or "沒有資料")
             self.plot.show_placeholder(message or "沒有資料")
         else:
-            heads = {"verdict": s.headline, "evidence": s.chart_head,
-                     "events": "點一列 → 播放頭跳過去" if s.events else ""}
+            heads = {"verdict": s.headline, "evidence": s.chart_head, "causes": s.causes_head,
+                     "events": "點一列 → 播放頭跳過去；後果不是原因" if s.events else ""}
             self.lbl_head.setText(s.detail)
             self.lbl_kpis.setText("　　".join(
                 f"<span style='color:{theme.MUTED}'>{k}</span> <b style='font-size:15pt;color:{theme.INK}'>{v}</b>"
                 for k, v in s.kpis))
-            self.lbl_share.setText(s.share_note if s.causes else "")
-            self.lbl_ruled.setText(s.ruled_out)
+            self.lbl_share.setText(s.share_note if any(c.level != "out" for c in s.causes) else "")
+            self.lbl_na.setText(s.na_note)
+            self.lbl_limits.setText(("限制：" + s.limits) if s.limits else "")
             self._fill_hyp(rep, s)
             self._fill_timeline(rep, s)
             self._fill_actions(s.actions, has_report=True)
@@ -408,12 +412,12 @@ class CrashPanel(QWidget):
                 self.plot.show_placeholder("這份 log 沒有解鎖飛行,沒有證據圖" if rep.end_type == "not_armed" else "")
             else:
                 self.plot.render(rep, self._ld)
-        for key in ("verdict", "evidence", "events"):
+        for key in ("verdict", "causes", "evidence", "events"):
             self.board.card(key).set_headline(heads.get(key, ""))
 
     # ---------------- 填表 ----------------
     def _fill_hyp(self, rep, s):
-        self._hyp_rows = sorted((h for h in rep.hypotheses if h.status in crash_model.CAUSE_STATUSES), key=lambda h: -h.score)
+        self._hyp_rows = [c.hyp for c in s.causes]
         self.tbl_h.setRowCount(len(s.causes))
         for r, c in enumerate(s.causes):
             for col, text in enumerate((c.title, c.share, c.status + ("　▲ 缺證據" if c.note else ""))):

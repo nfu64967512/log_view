@@ -282,3 +282,4 @@ class WidgetBoard(QWidget):
         super().resizeEvent(ev)
         if (self.width() < NARROW_PX) != self._narrow:
             self._relayout()
+            self.layoutChanged.emit()                    # 卡片換位置:頁面要補播放頭(不存設定,版面本身沒變)

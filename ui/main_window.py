@@ -1440,7 +1440,7 @@ class MainWindow(QMainWindow):
                 if not w.export_png(path):              # 非 PlotWidget 的分頁(例:PID 調參)自己存目前那一頁
                     raise OSError("無法寫入 PNG")
             elif callable(getattr(w, "save_card_png", None)):
-                if w.save_card_png(path) is None:       # 失事分頁:摘要圖 1600×900(ui/crash.py 不改)
+                if w.save_card_png(path) is None:       # 失事分頁:摘要圖 1600×900
                     raise OSError("沒有摘要圖可存(先分析失事原因)")
             else:
                 raise OSError("目前分頁不能存圖")
