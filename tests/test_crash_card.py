@@ -10,8 +10,8 @@
 (6) 下一步可追溯到 rep.recommendations;ACTIONS 的片段仍在 hypotheses.py 的建議原文裡
 (7) 版面:文字彼此不重疊、不超出圖面;非 16:9 / 沒有 logdata / 沒有報告 / 證據不足 / 結束型態不明 都能畫;
     左欄下緣與中 / 右欄對齊;UI 小視窗時小字有字級下限;說明箭頭指在虛線(飛控要求)上
-(8) CLI `crash --png`;UI「摘要圖」是失事分析的第一個(預設)分頁(此時不重複顯示一行結論)、存 PNG、
-    改大小重畫(offscreen Qt)
+(8) CLI `crash --png`;UI 失事分析頁(小工具板)的結論卡 = 摘要圖大標、摘要圖卡收起時仍能存 PNG、
+    展開後改大小重畫(offscreen Qt)
 
 設 CRASH_CARD_PNG_DIR 環境變數時,4 張 PNG 另存到該資料夾(人工檢查用)。
 """
@@ -593,9 +593,9 @@ def test_cli_crash_png():
 
 
 def test_qt_panel_card_tab():
-    """UI:摘要圖是第一個且預設的分頁、一行結論、存 PNG、改大小會重畫、沒有報告時停用。"""
+    """UI(改版計畫 4):小工具板預設卡片、結論卡、摘要圖卡預設收起但存 PNG 照樣 1600×900、展開摘要圖後改大小會重畫、沒有報告時停用。"""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PyQt6.QtCore import QEventLoop, QTimer
+    from PyQt6.QtCore import QEventLoop, QSettings, QTimer
     from PyQt6.QtWidgets import QApplication
 
     from ui.crash import CrashPanel
@@ -608,7 +608,7 @@ def test_qt_panel_card_tab():
         loop.exec()
 
     rep, ld = case("crash124")
-    p = CrashPanel()
+    p = CrashPanel(settings=QSettings(os.path.join(_TMP, "board.ini"), QSettings.Format.IniFormat))
     p.resize(1500, 950)
     p.set_logdata(ld)
     p.set_report(None, message="分析中")
@@ -617,39 +617,33 @@ def test_qt_panel_card_tab():
     pump(150)
     p.set_report(rep)
     pump(300)
-    check([p.tabs.tabText(i) for i in range(p.tabs.count())] == ["摘要圖", "總覽", "證據圖", "完整報告"], "分頁順序")
-    check(p.tabs.currentIndex() == 0 and p.tabs.currentWidget() is p.card, "摘要圖是預設分頁")
-    banner = p.lbl_summary.text()
-    check("<br" not in banner and not p.lbl_summary.wordWrap(), "頂端結論只有一行")
-    check(cc.headline(rep) in banner and "信心高" in banner and len(re.sub("<[^>]+>", "", banner)) <= 40,
-          f"一行結論:{banner}")
-    # 摘要圖分頁:卡片本身就有同一句大標 → 一行結論藏起來;其他分頁才顯示
-    check(not p.lbl_summary.isVisible(), "摘要圖分頁不該重複顯示一行結論")
-    for i in (1, 2, 3):
-        p.tabs.setCurrentIndex(i)
-        check(p.lbl_summary.isVisible(), f"「{p.tabs.tabText(i)}」分頁要顯示一行結論")
-    p.tabs.setCurrentIndex(0)
-    pump(300)
-    check(not p.lbl_summary.isVisible(), "回到摘要圖:一行結論再藏起來")
-    p.card.flush_draw()
-    p.card.canvas.draw()
-    shown = all_text(p.card.fig)
-    check(cc.headline(rep) in shown, "摘要圖畫在畫面上")
+    check(p.board.visible_keys() == ["verdict", "causes", "events", "evidence", "actions"], f"預設卡片 {p.board.visible_keys()}")
+    check(p.board.card("verdict").lbl_headline.text() == cc.headline(rep), "結論卡大標 = 摘要圖大標")
+    check("信心" in p.lbl_kpis.text() and "高" in p.lbl_kpis.text(), f"結論卡有信心:{p.lbl_kpis.text()}")
+    check(p.tbl_h.rowCount() >= 1 and "最可能" in p.tbl_h.item(0, 2).text(), "可能原因第一列是最可能")
+    check(p.tbl_t.rowCount() == len(rep.timeline), "事情經過 = 報告時間軸")
     check(p.btn_png.isEnabled(), "有報告時「存 PNG」可用")
     path = os.path.join(_TMP, "ui_card.png")
-    check(p.save_card_png(path) == path and png_size(path) == (1600, 900), "UI 存 PNG = 1600×900")
+    check(p.save_card_png(path) == path and png_size(path) == (1600, 900), "摘要圖卡收起時 UI 存 PNG 仍是 1600×900")
+    p.board.set_hidden("card", False)
+    pump(300)
+    p.board.scroll.ensureWidgetVisible(p.board.card("card"))
+    pump(300)
+    p.card.flush_draw()
+    p.card.canvas.draw()
+    check(cc.headline(rep) in all_text(p.card.fig), "展開後摘要圖畫在畫面上")
     size0 = p.card._drawn_size
     p.resize(1000, 700)
     pump(600)
     check(p.card._drawn_size is not None and p.card._drawn_size != size0, f"改大小後重畫:{size0} → {p.card._drawn_size}")
     p.set_time(ld.t_base + 1255.0)                     # 播放頭:摘要圖沒有游標,不能出錯
-    p.tabs.setCurrentIndex(2)
+    p.board.scroll.ensureWidgetVisible(p.board.card("evidence"))
     pump(150)
     p.set_time(ld.t_base + 1256.0)
     p.set_report(None, message="載入 log 後分析")
-    check(not p.btn_png.isEnabled() and p.card._args is None, "清掉報告")
+    check(not p.btn_png.isEnabled() and p.card._args is None and p.tbl_h.rowCount() == 0, "清掉報告")
     p.close()
-    print(f"  分頁 {[p.tabs.tabText(i) for i in range(p.tabs.count())]};一行結論;存 PNG;重畫 {size0} → 新大小")
+    print(f"  卡片 {p.board.visible_keys()};結論卡;存 PNG;重畫 {size0} → 新大小")
 
 
 def main():

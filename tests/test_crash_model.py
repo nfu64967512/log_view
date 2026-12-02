@@ -54,7 +54,7 @@ def test_cause_rows_keep_honesty_notes():
     s = crash_summary(ranked_rep())
     assert [c.title for c in s.causes] == ["觸地後未判定落地", "導航估計漂移", "振動 / IMU 異常"]
     assert [c.share for c in s.causes] == ["69%", "31%", "4%"]
-    assert [c.status for c in s.causes] == ["✕ 最可能", "△ 貢獻", "· 次要"]
+    assert [c.status for c in s.causes] == ["✕ 最可能", "▲ 貢獻", "· 次要"]
     assert [c.level for c in s.causes] == ["crit", "warn", "none"]
     assert "缺必要證據" in s.causes[1].note and "沒有 VIO 位置" in s.causes[1].note
     assert "非機率" in s.share_note

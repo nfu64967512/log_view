@@ -1,26 +1,22 @@
-"""「失事分析」分頁:摘要圖(預設)/ 總覽(假說排名、關鍵時間軸)/ 證據圖 / 完整報告。
-一行結論只在摘要圖以外的分頁顯示(摘要圖本身就有同一句大標)。
+"""「失事分析」頁(改版計畫 4):小工具板。結論、可能原因、事情經過、證據圖、下次怎麼做;摘要圖與完整報告是預設收起的卡。
 
 分析在背景執行緒做(main_window 負責);這裡只負責顯示。
-  seekRequested(t_abs)    時間軸雙擊 → 播放頭跳到該時刻(log 絕對秒)
+  seekRequested(t_abs)    事情經過點一列 → 播放頭跳到該時刻(log 絕對秒)
   analyzeRequested()      「重新分析」
-摘要圖由 ui.crash_card 畫(純 matplotlib,CLI `crash --png` 也用同一個);「存 PNG」固定輸出 1600×900。
+摘要圖由 ui.crash_card 畫(純 matplotlib,CLI `crash --png` 也用同一個);「存 PNG」固定輸出 1600×900,和卡片收起與否無關。
 """
 from __future__ import annotations
 
 import os
 
 import numpy as np
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QSettings, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QFileDialog, QHBoxLayout, QHeaderView, QLabel,
-                             QPushButton, QSizePolicy, QSplitter, QTableWidget, QTableWidgetItem, QTabWidget,
-                             QTextEdit, QVBoxLayout, QWidget)
+                             QPushButton, QTableWidget, QTableWidgetItem, QTextEdit, QVBoxLayout, QWidget)
 
-from core.crash import util
-from core.timeline import format_clock
-
-from . import crash_card, theme
+from . import crash_card, crash_model, theme
+from .board import BoardCard, WidgetBoard
 from .plots import PlotWidget, _in_range, _set_vline, _style_axes
 
 CARD_RESIZE_MS = 150      # 改變大小後多久重畫摘要圖(字級跟著卡片縮放,拖拉視窗時不要每一步都重畫)
@@ -31,6 +27,7 @@ _TAG_COLOR = {"precursor": theme.S_WARN, "development": theme.S_SERIOUS, "conseq
               "post_crash": theme.MUTED, "ground_info": theme.MUTED}
 _STATUS_ZH = {"ranked": "第一名", "contributing": "貢獻因素", "minor": "次要", "ruled_out": "已排除",
               "not_applicable": "不適用", "no_evidence": "無證據", "candidate": "候選(無法確定)"}
+_LEVEL_COLOR = {"crit": theme.S_CRIT, "warn": theme.S_WARN}
 _ANCHOR_LINES = (("t_touch", "觸地", theme.C_REF), ("t_warn", "誤差>10°", theme.S_WARN),
                  ("t_loss", "誤差>30°", theme.S_SERIOUS), ("t_first_hit", "硬撞擊", theme.S_CRIT),
                  ("t_detect", "判定失事", theme.C_ERR))
@@ -211,100 +208,134 @@ class CrashCardPlot(PlotWidget):
 
 
 class CrashPanel(QWidget):
+    """失事分析頁(改版計畫 4):小工具板。卡片 = 結論、可能原因、事情經過、證據圖、下次怎麼做;
+    16:9 摘要圖與完整報告是預設收起的卡。文字與數字由 ``ui.crash_model`` 從報告組出,這裡只負責排版。"""
     seekRequested = pyqtSignal(float)
     analyzeRequested = pyqtSignal()
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, settings: QSettings | None = None):
         super().__init__(parent)
         v = QVBoxLayout(self)
-        v.setContentsMargins(12, 12, 12, 12)
-        v.setSpacing(8)
+        v.setContentsMargins(4, 6, 4, 4)
+        v.setSpacing(10)
         head = QHBoxLayout()
-        lab = QLabel("失事原因分析")
-        lab.setObjectName("SectionTitle")
-        head.addWidget(lab)
+        head.setSpacing(10)
+        self.btn_edit = QPushButton("編排版面")
+        self.btn_edit.setCheckable(True)
+        self.btn_edit.setToolTip("移動、換寬、收起小工具,或從清單勾回")
+        self.btn_analyze = QPushButton("重新分析")
+        self.btn_analyze.setToolTip("用目前的 log 重新跑一次失事分析")
+        self.btn_analyze.clicked.connect(self.analyzeRequested.emit)
+        self.btn_png = QPushButton("存 PNG")
+        self.btn_png.setToolTip("把摘要圖存成 1600×900 PNG")
+        self.btn_png.clicked.connect(self._save_png)
+        self.btn_report = QPushButton("完整報告")
+        self.btn_report.setCheckable(True)
+        self.btn_report.setToolTip("顯示 / 收起完整的文字報告")
+        self.btn_report.toggled.connect(self._toggle_report)
+        self.btn_copy = QPushButton("複製報告")
+        self.btn_copy.setToolTip("把完整的文字報告複製到剪貼簿")
+        self.btn_copy.clicked.connect(self._copy)
+        self.btn_save = QPushButton("匯出…")
+        self.btn_save.setToolTip("把報告存成文字檔或 JSON")
+        self.btn_save.clicked.connect(self._save)
+        for b in (self.btn_edit, self.btn_analyze, self.btn_png, self.btn_report, self.btn_copy, self.btn_save):
+            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            head.addWidget(b)
         head.addStretch(1)
         self.lbl_status = QLabel("")
         self.lbl_status.setObjectName("Hint")
         head.addWidget(self.lbl_status)
-        self.btn_analyze = QPushButton("重新分析")
-        self.btn_analyze.clicked.connect(self.analyzeRequested.emit)
-        self.btn_copy = QPushButton("複製報告")
-        self.btn_copy.clicked.connect(self._copy)
-        self.btn_save = QPushButton("匯出…")
-        self.btn_save.clicked.connect(self._save)
-        self.btn_png = QPushButton("存 PNG")
-        self.btn_png.setToolTip("把摘要圖存成 1600×900 PNG")
-        self.btn_png.clicked.connect(self._save_png)
-        for b in (self.btn_analyze, self.btn_copy, self.btn_save, self.btn_png):
-            b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            head.addWidget(b)
         v.addLayout(head)
 
-        # 一行結論(結論 + 第一名 + 信心);細節在下方分頁
-        self.lbl_summary = QLabel("")
-        self.lbl_summary.setWordWrap(False)
-        self.lbl_summary.setTextFormat(Qt.TextFormat.RichText)
-        self.lbl_summary.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-        self.lbl_summary.setStyleSheet(f"background:{theme.PANEL};border:1px solid {theme.BORDER};"
-                                       f"border-radius:8px;padding:8px 10px;color:{theme.INK};")
-        v.addWidget(self.lbl_summary)
+        # --- 結論 ---
+        verdict = QWidget()
+        vv = QVBoxLayout(verdict)
+        vv.setContentsMargins(0, 0, 0, 0)
+        vv.setSpacing(10)
+        self.lbl_head = self._wrap("", theme.MUTED)       # 沒有報告時是說明;有報告時是結論細節(rep.summary_zh)
+        vv.addWidget(self.lbl_head)
+        self.lbl_kpis = QLabel("")
+        self.lbl_kpis.setTextFormat(Qt.TextFormat.RichText)
+        self.lbl_kpis.setWordWrap(True)
+        vv.addWidget(self.lbl_kpis)
+        vv.addStretch(1)
 
-        self.tabs = QTabWidget()
-        v.addWidget(self.tabs, 1)
-
-        # --- 摘要圖(預設分頁) ---
-        self.card = CrashCardPlot()
-        self.tabs.addTab(self.card, "摘要圖")
-
-        # --- 總覽:假說 + 時間軸 ---
-        over = QSplitter(Qt.Orientation.Horizontal)
-        left = QWidget()
-        lv = QVBoxLayout(left)
-        lv.setContentsMargins(0, 0, 0, 0)
-        lv.addWidget(self._title("假說排名(選一列看證據)"))
-        self.tbl_h = self._table(["#", "假說", "分數", "信心", "狀態"])
-        self.tbl_h.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        # --- 可能原因:表 + 選一列看證據 ---
+        causes = QWidget()
+        cv = QVBoxLayout(causes)
+        cv.setContentsMargins(0, 0, 0, 0)
+        self.tbl_h = self._table(["原因", "占比", "狀態"])
+        self.tbl_h.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tbl_h.itemSelectionChanged.connect(self._on_hyp_selected)
-        lv.addWidget(self.tbl_h, 2)
+        self.tbl_h.setMinimumHeight(150)
+        cv.addWidget(self.tbl_h, 2)
+        self.lbl_share = self._wrap("", theme.MUTED)
+        cv.addWidget(self.lbl_share)
+        self.lbl_ruled = self._wrap("", theme.MUTED)
+        cv.addWidget(self.lbl_ruled)
         self.txt_detail = QTextEdit()
         self.txt_detail.setReadOnly(True)
-        lv.addWidget(self.txt_detail, 2)
-        right = QWidget()
-        rv = QVBoxLayout(right)
-        rv.setContentsMargins(0, 0, 0, 0)
-        rv.addWidget(self._title("關鍵時間軸(雙擊跳到播放頭;後果不是原因)"))
+        self.txt_detail.setMinimumHeight(120)
+        cv.addWidget(self.txt_detail, 2)
+
+        # --- 事情經過 ---
         self.tbl_t = self._table(["時間", "分類", "事件"])
         self.tbl_t.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        self.tbl_t.cellDoubleClicked.connect(self._on_timeline_dbl)
-        rv.addWidget(self.tbl_t, 1)
-        over.addWidget(left)
-        over.addWidget(right)
-        over.setStretchFactor(0, 1)
-        over.setStretchFactor(1, 1)
-        self.tabs.addTab(over, "總覽")
+        self.tbl_t.cellClicked.connect(self._on_timeline_click)
+        self.tbl_t.setMinimumHeight(320)
+
+        # --- 下次怎麼做 ---
+        acts = QWidget()
+        av = QVBoxLayout(acts)
+        av.setContentsMargins(0, 0, 0, 0)
+        av.setSpacing(8)
+        self.lbl_actions = [self._wrap("", theme.INK) for _ in range(crash_card.ACTIONS_MAX)]
+        for lab in self.lbl_actions:
+            av.addWidget(lab)
+        self.lbl_no_action = self._wrap("報告沒有建議項目", theme.MUTED)
+        av.addWidget(self.lbl_no_action)
+        av.addStretch(1)
 
         self.plot = EvidencePlot()
-        self.tabs.addTab(self.plot, "證據圖")
+        self.plot.setMinimumHeight(560)
+        self.card = CrashCardPlot()
+        self.card.setMinimumHeight(560)
         self.txt_report = QTextEdit()
         self.txt_report.setReadOnly(True)
+        self.txt_report.setMinimumHeight(420)
         mono = self.txt_report.font()
         mono.setFamily("Consolas")
         self.txt_report.setFont(mono)
-        self.tabs.addTab(self.txt_report, "完整報告")
-        # 摘要圖自己就有結論大標 + 信心:在摘要圖分頁時藏起一行結論(不重複同一句話),其他分頁才顯示
-        self.tabs.currentChanged.connect(self._sync_summary_visibility)
-        self._sync_summary_visibility()
+
+        self.board = WidgetBoard("crash", settings=settings)
+        for key, title, body, span, hidden in (
+                ("verdict", "結論", verdict, 4, False), ("causes", "可能原因（排名）", causes, 4, False),
+                ("events", "事情經過", self.tbl_t, 4, False), ("evidence", "失事前後證據", self.plot, 8, False),
+                ("actions", "下次怎麼做", acts, 4, False), ("card", "摘要圖（16:9）", self.card, 12, True),
+                ("report", "完整報告", self.txt_report, 12, True)):
+            self.board.add_card(BoardCard(key, title, body, span=span, hidden=hidden))
+        self.board.restore()
+        v.addWidget(self.board, 1)
+        self.btn_edit.toggled.connect(self.board.set_edit)
+        self.board.layoutChanged.connect(self._sync_report_button)
+        self.board.layoutChanged.connect(self._catch_up)
+        self.board.scroll.verticalScrollBar().valueChanged.connect(self._catch_up)
+        self._sync_report_button()
 
         self._rep = None
         self._ld = None
+        self._t = None
+        self._hyp_rows: list = []
         self._timeline_abs: list[float] = []
         self.set_report(None, message="載入 log 後,在這裡分析失事 / 失效原因")
 
     @staticmethod
-    def _title(text: str) -> QLabel:
+    def _wrap(text: str, color: str) -> QLabel:
         lab = QLabel(text)
-        lab.setObjectName("Hint")
+        lab.setWordWrap(True)
+        lab.setTextFormat(Qt.TextFormat.PlainText)
+        lab.setStyleSheet(f"color:{color};background:transparent;")
         return lab
 
     @staticmethod
@@ -319,9 +350,6 @@ class CrashPanel(QWidget):
         t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         return t
 
-    def _sync_summary_visibility(self, *_):
-        self.lbl_summary.setVisible(self.tabs.currentWidget() is not self.card)
-
     # ---------------- 對外介面 ----------------
     def set_logdata(self, ld):
         self._ld = ld
@@ -332,78 +360,103 @@ class CrashPanel(QWidget):
             self.lbl_status.setText("分析中…")
 
     def set_time(self, t_abs):
-        self.plot.set_time(t_abs)
+        """播放頭只轉給畫面上看得到的證據圖(捲出畫面的圖被 blit 會原生閃退);捲回 / 展開時由 _catch_up 補上。"""
+        self._t = t_abs
+        if self.plot.isVisible() and not self.plot.visibleRegion().isEmpty():
+            self.plot.set_time(t_abs)
+
+    def _catch_up(self, *_a) -> None:
+        if self._t is not None:
+            QTimer.singleShot(0, lambda: self.set_time(self._t))
 
     def set_report(self, rep, message: str = ""):
         self._rep = rep
+        s = crash_model.crash_summary(rep)
         self.tbl_h.setRowCount(0)
         self.tbl_t.setRowCount(0)
         self.txt_detail.clear()
+        self._hyp_rows = []
         self._timeline_abs = []
-        has = rep is not None
         for b in (self.btn_copy, self.btn_save, self.btn_png):
-            b.setEnabled(has)
-        if not has:
-            self.lbl_summary.setText(f"<span style='color:{theme.MUTED}'>{message}</span>")
-            self.lbl_summary.setToolTip("")
+            b.setEnabled(s is not None)
+        self.lbl_status.setText("")
+        heads = {}
+        if s is None:
+            self.lbl_head.setText(message)
+            self.lbl_kpis.setText("")
+            self.lbl_share.setText("")
+            self.lbl_ruled.setText("")
+            self._fill_actions([], has_report=False)
             self.txt_report.setPlainText(message)
-            self.lbl_status.setText("")
             self.card.show_placeholder(message or "沒有資料")
             self.plot.show_placeholder(message or "沒有資料")
-            return
-        self.lbl_status.setText("")
-        text, color = crash_card.summary_line(rep)
-        self.lbl_summary.setText(f"<b style='color:{color}'>{text}</b>")
-        self.lbl_summary.setToolTip(rep.summary_zh)          # 完整結論句(滑鼠停留);細節在「完整報告」
-        self._fill_hyp(rep)
-        self._fill_timeline(rep)
-        self.txt_report.setPlainText(rep.format_text())
-        self.card.render(rep, self._ld)
-        if rep.end_type == "not_armed" or self._ld is None:
-            self.plot.show_placeholder("這份 log 沒有解鎖飛行,沒有證據圖" if rep.end_type == "not_armed" else "")
         else:
-            self.plot.render(rep, self._ld)
+            heads = {"verdict": s.headline, "evidence": s.chart_head,
+                     "events": "點一列 → 播放頭跳過去" if s.events else ""}
+            self.lbl_head.setText(s.detail)
+            self.lbl_kpis.setText("　　".join(
+                f"<span style='color:{theme.MUTED}'>{k}</span> <b style='font-size:15pt;color:{theme.INK}'>{v}</b>"
+                for k, v in s.kpis))
+            self.lbl_share.setText(s.share_note if s.causes else "")
+            self.lbl_ruled.setText(s.ruled_out)
+            self._fill_hyp(rep, s)
+            self._fill_timeline(rep, s)
+            self._fill_actions(s.actions, has_report=True)
+            self.txt_report.setPlainText(rep.format_text())
+            self.card.render(rep, self._ld)
+            if rep.end_type == "not_armed" or self._ld is None:
+                self.plot.show_placeholder("這份 log 沒有解鎖飛行,沒有證據圖" if rep.end_type == "not_armed" else "")
+            else:
+                self.plot.render(rep, self._ld)
+        for key in ("verdict", "evidence", "events"):
+            self.board.card(key).set_headline(heads.get(key, ""))
 
     # ---------------- 填表 ----------------
-    def _fill_hyp(self, rep):
-        rows = [h for h in rep.hypotheses if h.score > 0 or h.status in ("ruled_out", "not_applicable")]
-        self.tbl_h.setRowCount(len(rows))
-        self._hyp_rows = rows
-        for r, h in enumerate(rows):
-            vals = [str(r + 1), h.title_zh, f"{h.score:.1f}" if h.score > 0 else "—", h.confidence or "—",
-                    _STATUS_ZH.get(h.status, h.status)]
-            for c, text in enumerate(vals):
+    def _fill_hyp(self, rep, s):
+        self._hyp_rows = sorted((h for h in rep.hypotheses if h.status in crash_model.CAUSE_STATUSES), key=lambda h: -h.score)
+        self.tbl_h.setRowCount(len(s.causes))
+        for r, c in enumerate(s.causes):
+            for col, text in enumerate((c.title, c.share, c.status + ("　▲ 缺證據" if c.note else ""))):
                 it = QTableWidgetItem(text)
-                if h.status == "ruled_out" or h.status == "not_applicable":
-                    it.setForeground(QColor(theme.MUTED))
-                if h.status == "ranked" and h.score > 0:
-                    f = it.font()
-                    f.setBold(True)
-                    it.setFont(f)
-                self.tbl_h.setItem(r, c, it)
-        if rows:
+                if col == 1:
+                    it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                if c.level in _LEVEL_COLOR:
+                    it.setForeground(QColor(_LEVEL_COLOR[c.level]))
+                if c.note:
+                    it.setToolTip(c.note)
+                self.tbl_h.setItem(r, col, it)
+        if s.causes:
             self.tbl_h.selectRow(0)
 
-    def _fill_timeline(self, rep):
+    def _fill_timeline(self, rep, s):
         tb = rep.t_base
-        self.tbl_t.setRowCount(len(rep.timeline))
-        self._timeline_abs = [e.t + tb for e in rep.timeline]
-        for r, e in enumerate(rep.timeline):
-            for c, text in enumerate((_clk(e.t), _TAG_ZH.get(e.tag, e.tag), e.label)):
+        self.tbl_t.setRowCount(len(s.events))
+        self._timeline_abs = [e.t + tb for e in s.events]
+        for r, e in enumerate(s.events):
+            for c, text in enumerate((e.time, e.tag, e.label)):
                 it = QTableWidgetItem(text)
-                col = _TAG_COLOR.get(e.tag)
-                if col:
-                    it.setForeground(QColor(col))
+                if e.level in _LEVEL_COLOR:
+                    it.setForeground(QColor(_LEVEL_COLOR[e.level]))
                 self.tbl_t.setItem(r, c, it)
+
+    def _fill_actions(self, actions, has_report: bool):
+        for i, lab in enumerate(self.lbl_actions):
+            on = i < len(actions)
+            lab.setText(f"▸ {actions[i][0]}" if on else "")
+            lab.setToolTip(actions[i][1] if on else "")
+            lab.setVisible(on)
+        self.lbl_no_action.setVisible(has_report and not actions)
 
     def _on_hyp_selected(self):
         rows = self.tbl_h.selectionModel().selectedRows() if self.tbl_h.selectionModel() else []
-        if not rows or not getattr(self, "_hyp_rows", None):
+        if not rows or not self._hyp_rows:
             return
         h = self._hyp_rows[rows[0].row()]
         L = [f"<b>{h.title_zh}</b>  分數 {h.score:.1f}  {_STATUS_ZH.get(h.status, h.status)}"]
+        if h.confidence:
+            L.append(f"信心 {h.confidence}" + (f"(封頂:{h.confidence_note})" if h.confidence_note else ""))
         if not h.gate_ok:
-            L.append(f"<span style='color:{theme.S_WARN}'>⚠ 缺必要證據:{h.gate_note}</span>")
+            L.append(f"<span style='color:{theme.S_WARN}'>▲ 缺必要證據:{h.gate_note}</span>")
         for e in sorted(h.evidence, key=lambda e: -e["contrib"]):
             if e["contrib"] > 0:
                 L.append(f"· <b>{e['det']}</b>({e['status']},{_TAG_ZH.get(e['tag'], e['tag'])},{_clk(e['t_onset'])};"
@@ -414,9 +467,22 @@ class CrashPanel(QWidget):
             L.append(f"<br><b>建議:</b>{h.advice_zh}")
         self.txt_detail.setHtml("<br>".join(L))
 
-    def _on_timeline_dbl(self, row: int, _col: int):
+    def _on_timeline_click(self, row: int, _col: int):
         if 0 <= row < len(self._timeline_abs):
             self.seekRequested.emit(self._timeline_abs[row])
+
+    # ---------------- 完整報告卡 ----------------
+    def _toggle_report(self, on: bool):
+        self.board.set_hidden("report", not on)
+        if on:
+            QTimer.singleShot(0, lambda: self.board.scroll.ensureWidgetVisible(self.board.card("report")))
+
+    def _sync_report_button(self):
+        on = "report" in self.board.visible_keys()
+        if self.btn_report.isChecked() != on:
+            self.btn_report.blockSignals(True)
+            self.btn_report.setChecked(on)
+            self.btn_report.blockSignals(False)
 
     # ---------------- 匯出 ----------------
     def _copy(self):

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "doc": "run_gate.py 的基準數字。pid_pytest.min_passed 只增不減(新增測試時在同一個變更裡調高);max_skipped = 0 表示本機有 var/ 與全部真實 log 時不該有任何略過。",
- "shell_pytest": {"min_passed": 38, "max_skipped": 0, "note": "改版計畫 1–3:test_shell_ui 13 + test_board_ui 13 + test_vio_model 4 + test_vio_page_ui 8"},
+ "shell_pytest": {"min_passed": 49, "max_skipped": 0, "note": "改版計畫 1–4:test_shell_ui 13 + test_board_ui 13 + test_vio_model 4 + test_vio_page_ui 8 + test_crash_model 5 + test_crash_page_ui 6"},
  "pid_pytest": {
   "min_passed": 1075,
   "max_skipped": 0,

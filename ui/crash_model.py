@@ -11,8 +11,9 @@ from . import crash_card as cc
 
 G0 = 9.80665
 SHARE_NOTE = "分數占比，非機率"
-_STATUS = {"ranked": ("✕ 最可能", "crit"), "contributing": ("△ 貢獻", "warn"), "candidate": ("△ 候選", "warn"),
+_STATUS = {"ranked": ("✕ 最可能", "crit"), "contributing": ("▲ 貢獻", "warn"), "candidate": ("▲ 候選", "warn"),
            "minor": ("· 次要", "none")}
+CAUSE_STATUSES = tuple(_STATUS)            # 列進「可能原因」的狀態(順序 = 分數,不是這個 tuple)
 _TAG_LEVEL = {"precursor": "warn", "development": "warn", "standing": "warn", "consequence": "crit"}
 
 
@@ -66,7 +67,7 @@ def _kpis(rep) -> list[tuple[str, str]]:
 
 
 def _causes(rep) -> tuple[list[CauseRow], str]:
-    hs = sorted((h for h in rep.hypotheses if h.status in _STATUS), key=lambda h: -h.score)
+    hs = sorted((h for h in rep.hypotheses if h.status in CAUSE_STATUSES), key=lambda h: -h.score)
     rows = []
     for h in hs:
         status, level = _STATUS[h.status]
@@ -92,4 +93,4 @@ def crash_summary(rep) -> CrashSummary | None:
                         [(s, rec) for s, _c, rec in cc.action_items(rep)], _chart_head(rep.anchors))
 
 
-__all__ = ["CauseRow", "EventRow", "CrashSummary", "crash_summary", "SHARE_NOTE"]
+__all__ = ["CAUSE_STATUSES", "CauseRow", "EventRow", "CrashSummary", "crash_summary", "SHARE_NOTE"]
