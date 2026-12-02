@@ -64,6 +64,8 @@ def main() -> int:
 
     print("[視窗建立]")
     check("主視窗顯示", w.isVisible())
+    check("版面設定寫在暫存 ini(不碰使用者登錄)", "test_gui_settings_" in w.p_vio.board._settings.fileName().replace(chr(92), "/"),
+          f"({w.p_vio.board._settings.fileName()})")
     check("計算鈕在無資料時停用", not w.btn_run.isEnabled())
     check("分頁數 = 12(VIO 7 頁合併成誤差分析)", w.tabs.count() == 12, f"(實得 {w.tabs.count()})")
     check("VIO 群組只有誤差分析與 EKF 來源", [k for k in w.nav.keys() if k in ("vio", "ekf", "ate", "top")] == ["vio", "ekf"], f"({w.nav.keys()})")
@@ -99,7 +101,13 @@ def main() -> int:
               f"({sorted(w.logdata.sources)})")
         check("進度條已隱藏", not w.progress.isVisible())
         check("log 卡有進度條", w.progress is w.log_card.progress)
-        check("誤差分析結論", w.p_vio.lbl_verdict.text().startswith("平均偏差 "), f"({w.p_vio.lbl_verdict.text()[:40]})")
+        check("誤差分析結論", w.p_vio.lbl_verdict.text().startswith("偏差 RMSE "), f"({w.p_vio.lbl_verdict.text()[:40]})")
+        w.resize(1560, 1000)                       # app 的預設視窗寬:抽屜打開時看板仍是兩欄
+        w.show_page("vio")
+        _pump(150)
+        check("預設視窗寬下誤差分析看板是兩欄", w.p_vio.board.span("top") == 6, f"(看板 {w.p_vio.board.width()} px,抽屜 {w.p_vio.drawer.width()} px)")
+        w.resize(1500, 980)
+        _pump(100)
         check("重點數字卡含統計磚", w.p_vio.board.card("kpi").isAncestorOf(w.tile_3d))
         check("log 卡顯示檔名", w.log_card.lbl_name.text() == "gui_sim.bin", f"({w.log_card.lbl_name.text()})")
         check("log 卡顯示分析區間", w.log_card.lbl_window.text().endswith(" s"), f"({w.log_card.lbl_window.text()})")

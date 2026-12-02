@@ -30,9 +30,10 @@ def vio_summary(res, t_base: float) -> VioSummary | None:
         return None
     s = res.stats
     rmse, p95, mx = s["3d"]["rmse"], s["3d"]["p95"], s["3d"]["max"]
-    p95s = sorted(((float(s["axes"][k]["p95"]), k) for k in ("E", "N", "U")), reverse=True)
-    worst = p95s[0][1] if p95s[0][0] >= p95s[1][0] * _AXIS_MARGIN else None
-    verdict = f"平均偏差 {rmse:.2f} m，95% 在 {p95:.2f} m 以內。" + (f"偏差最大的方向：{AXIS_ZH[worst]}。" if worst else "")
+    # 比的是顯示用的 2 位小數:全是 0 或小到看不出差別時不點名(0 >= 0 × 1.1 也成立,要另外排除)
+    p95s = sorted(((round(float(s["axes"][k]["p95"]), 2), k) for k in ("E", "N", "U")), reverse=True)
+    worst = p95s[0][1] if p95s[0][0] > 0 and p95s[0][0] >= p95s[1][0] * _AXIS_MARGIN else None
+    verdict = f"偏差 RMSE {rmse:.2f} m，95% 在 {p95:.2f} m 以內。" + (f"偏差最大的方向：{AXIS_ZH[worst]}。" if worst else "")
     e3 = np.asarray(res.e3, dtype=float)
     if np.isfinite(e3).any():
         err = f"最大 {mx:.2f} m，在 {_mmss(float(res.t[int(np.nanargmax(e3))]) - t_base)}"

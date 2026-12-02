@@ -106,3 +106,53 @@ def test_vio_page_skips_cards_scrolled_out_of_view(qapp, tmp_path):
     QApplication.processEvents()
     p.set_time(1.0)
     assert got and "c" not in got
+
+
+def test_vio_page_catches_up_after_scroll_and_reopen(qapp, tmp_path):
+    """I2:捲出畫面時略過的卡,捲回來或重新打開後要補上目前的播放頭(暫停時各圖不能停在不同時刻)。"""
+    got = {}
+
+    class Spy(QLabel):
+        def set_time(self, t):
+            got[self.text()] = t
+
+    spec = []
+    for k in ("a", "b", "c"):
+        s = Spy(k)
+        s.setMinimumHeight(700)
+        spec.append((k, k.upper(), s, 12, False))
+    p = VioPage(spec, QLabel("d"), settings=QSettings(str(tmp_path / "c.ini"), QSettings.Format.IniFormat))
+    p.resize(1400, 900)
+    p.show()
+    QApplication.processEvents()
+    p.set_time(1.0)
+    bar = p.board.scroll.verticalScrollBar()
+    bar.setValue(bar.maximum())
+    QApplication.processEvents()
+    p.set_time(2.0)
+    bar.setValue(0)
+    QApplication.processEvents()
+    QApplication.processEvents()
+    assert got["a"] == 2.0
+    p.board.set_hidden("a", True)
+    p.set_time(3.0)
+    p.board.set_hidden("a", False)
+    QApplication.processEvents()
+    QApplication.processEvents()
+    assert got["a"] == 3.0
+
+
+def test_drawer_width_fits_panel_and_keeps_two_columns(qapp, tmp_path):
+    """I3:抽屜寬度依面板內容(約 348 px + 捲軸),不寫死 400;app 預設寬 1560 時看板仍是兩欄(不掉進 < 900 px 的窄版)。"""
+    from PyQt6.QtWidgets import QScrollArea, QWidget
+    inner = QWidget()
+    inner.setMinimumWidth(348)
+    sc = QScrollArea()
+    sc.setWidget(inner)
+    sc.setWidgetResizable(True)
+    p = VioPage([("top", "T", QLabel("t"), 6, False), ("err", "E", QLabel("e"), 6, False)], sc,
+                settings=QSettings(str(tmp_path / "d.ini"), QSettings.Format.IniFormat))
+    p.resize(1316, 900)                                   # 1560 − 導覽欄 240 − 邊距
+    p.show()
+    QApplication.processEvents()
+    assert 348 <= p.drawer.width() <= 380 and p.board.span("top") == 6

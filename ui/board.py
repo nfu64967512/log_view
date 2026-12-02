@@ -100,7 +100,8 @@ class WidgetBoard(QWidget):
     def __init__(self, page_key: str, *, settings: QSettings | None = None, parent=None):
         super().__init__(parent)
         self._page = page_key
-        self._settings = settings if settings is not None else QSettings(*SETTINGS)
+        # 不用 QSettings(org, app):那個建構子固定 NativeFormat(登錄)、不理 setDefaultFormat,測試就隔離不了(正式執行的預設格式本來就是 Native)
+        self._settings = settings if settings is not None else QSettings(QSettings.defaultFormat(), QSettings.Scope.UserScope, *SETTINGS)
         self._cards: dict[str, BoardCard] = {}
         self._default: list[str] = []
         self._order: list[str] = []
@@ -135,7 +136,7 @@ class WidgetBoard(QWidget):
         self.empty_hint.hide()
         outer.addWidget(self.empty_hint)
 
-        scroll = QScrollArea()
+        scroll = self.scroll = QScrollArea()             # 看板的捲動區(誤差分析頁捲動時要補播放頭)
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         inner = QWidget()

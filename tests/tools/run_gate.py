@@ -69,7 +69,7 @@ def suites() -> dict[str, dict]:
         "test_sim_tuning": {"kind": "script", "file": "tests/test_sim_tuning.py", "total": 19, "passed": 19},
         "test_tuning_full": {"kind": "script", "file": "tests/test_tuning.py", "total": 41, "passed": 41},
         "test_tuning_ui": {"kind": "script", "file": "tests/test_tuning_ui.py", "checks": 106},
-        "test_gui": {"kind": "script", "file": "tests/test_gui.py", "checks": 138},
+        "test_gui": {"kind": "script", "file": "tests/test_gui.py", "checks": 140},
         "shell_pytest": {"kind": "pytest", "argv": ["-m", "pytest", "tests/test_shell_ui.py", "tests/test_board_ui.py", "tests/test_vio_model.py", "tests/test_vio_page_ui.py", "-p", "no:cacheprovider", "-q"]},
         "test_plots_ui": {"kind": "script", "file": "tests/test_plots_ui.py", "checks": 39},
         "test_timeline_ui": {"kind": "script", "file": "tests/test_timeline_ui.py", "checks": 191},

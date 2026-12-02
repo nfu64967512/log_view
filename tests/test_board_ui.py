@@ -139,3 +139,16 @@ def test_hidden_card_is_never_a_top_level_window(board):
     b.set_hidden("a", True)
     b.set_hidden("a", False)
     assert not any(b.card(k).isWindow() for k in "abcde")
+
+
+def test_default_settings_follow_default_format(qapp, tmp_path):
+    """沒給 settings 時用 QSettings.defaultFormat():正式執行是 NativeFormat(登錄),測試設 IniFormat + setPath 才真的隔離。
+    (QSettings(org, app) 這個建構子固定用 NativeFormat、不理 setDefaultFormat——test_gui 曾因此每跑一次就改寫使用者的版面。)"""
+    old = QSettings.defaultFormat()
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, str(tmp_path))
+    try:
+        b = WidgetBoard("iso")
+        assert b._settings.format() == QSettings.Format.IniFormat and str(tmp_path).replace("\\", "/").lower() in b._settings.fileName().lower()
+    finally:
+        QSettings.setDefaultFormat(old)

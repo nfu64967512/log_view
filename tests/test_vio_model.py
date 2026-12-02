@@ -26,7 +26,7 @@ def test_summary_text_and_worst_axis():
     e3 = np.full(400, 0.3)
     e3[236] = 1.31                                          # 236 × 0.5 s = 118 s = 01:58
     v = vio_summary(fake_res(e3), 100.0)
-    assert v.verdict == "平均偏差 0.42 m，95% 在 0.88 m 以內。偏差最大的方向：高度。"
+    assert v.verdict == "偏差 RMSE 0.42 m，95% 在 0.88 m 以內。偏差最大的方向：高度。"         # RMSE 不叫「平均」:統計表的平均是 mean
     assert v.headlines["err"] == "最大 1.31 m，在 01:58" and v.headlines["axis"] == "高度偏最多（95% 在 0.71 m 內）"
     assert v.headlines["dist"] == "95% 在 0.88 m 以內" and v.headlines["top"] == "" and v.worst_axis == "U"
     assert v.headlines["kpi"] == ""                         # 結論已寫在頁頂,重點數字卡不重複
@@ -37,6 +37,9 @@ def test_summary_degenerate():
     assert v.worst_axis is None and v.headlines["axis"] == "三個方向差不多" and "方向" not in v.verdict
     assert v.headlines["err"].startswith("最大 ") and "在" not in v.headlines["err"]
     assert vio_summary(fake_res([0.2], t0=0.0), 0.0).headlines["err"] == "最大 0.20 m，在 00:00"
+    for tiny in ((0.0, 0.0, 0.0), (0.004, 0.003, 0.002)):            # 全是 0 或小到 2 位小數看不出差別:不點名方向
+        z = vio_summary(fake_res([0.1, 0.2], axes_p95=tiny), 0.0)
+        assert z.worst_axis is None and z.headlines["axis"] == "三個方向差不多", tiny
 
 
 def test_summary_none():

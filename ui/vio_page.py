@@ -7,15 +7,15 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from PyQt6.QtCore import QSettings, Qt
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import QSettings, Qt, QTimer
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from . import theme
 from .board import BoardCard, WidgetBoard
 from .vio_model import VioSummary
 
 MSG_NO_RESULT = "選好參考與估測軌跡、按「計算 ATE」後，這裡顯示誤差分析"
-DRAWER_W = 400                     # 原左側面板的寬度;再窄「自動估」「存圖 PNG」會被切掉
+DRAWER_W = 360                     # 抽屜不是捲動區時的寬度;ATE 面板(QScrollArea)依內容的最小寬度 + 捲軸算,太寬會讓 1560 寬的視窗掉進看板窄版
 
 
 class VioPage(QWidget):
@@ -48,13 +48,28 @@ class VioPage(QWidget):
         self.board.restore()
         body.addWidget(self.board, 1)
         self.drawer = drawer
-        self.drawer.setFixedWidth(DRAWER_W)
+        self.drawer.setFixedWidth(self._drawer_width(drawer))
         body.addWidget(self.drawer)
         v.addLayout(body, 1)
 
+        self._t = None
+        # 捲出畫面 / 收起時略過的卡,捲回來或重新打開後補上目前的播放頭(暫停時各圖不能停在不同時刻)
+        self.board.scroll.verticalScrollBar().valueChanged.connect(self._catch_up)
+        self.board.layoutChanged.connect(self._catch_up)
         self.btn_edit.toggled.connect(self.board.set_edit)
         self.btn_settings.toggled.connect(self.drawer.setVisible)
         self.btn_settings.setChecked(True)
+
+    @staticmethod
+    def _drawer_width(drawer: QWidget) -> int:
+        if isinstance(drawer, QScrollArea) and drawer.widget() is not None:
+            w = drawer.widget()
+            return max(w.minimumWidth(), w.minimumSizeHint().width()) + drawer.verticalScrollBar().sizeHint().width() + 4
+        return DRAWER_W
+
+    def _catch_up(self, *_a) -> None:
+        if self._t is not None:
+            QTimer.singleShot(0, lambda: self.set_time(self._t))
 
     def set_summary(self, summary: VioSummary | None) -> None:
         self.lbl_verdict.setText(summary.verdict if summary is not None else MSG_NO_RESULT)
@@ -67,7 +82,8 @@ class VioPage(QWidget):
 
     def set_time(self, t) -> None:
         """播放頭只轉給畫面上看得到的卡。捲到可視範圍外的圖(例:排在最下面的 3D 軌跡)若被 blit,Qt 會原生崩潰;
-        ``PlotWidget.set_time`` 的契約本來就是只對可見的圖呼叫(捲回來之後下一次播放頭更新就跟上)。"""
+        ``PlotWidget.set_time`` 的契約本來就是只對可見的圖呼叫;捲回來或重新打開時由 ``_catch_up`` 補上。"""
+        self._t = t
         for key in self.board.visible_keys():
             body = self.board.card(key).body
             if hasattr(body, "set_time") and body.isVisible() and not body.visibleRegion().isEmpty():
