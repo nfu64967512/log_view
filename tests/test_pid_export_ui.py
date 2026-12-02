@@ -140,6 +140,8 @@ def make_panel(qapp, tmp_path):
             p.tabs.setCurrentWidget(p.page_events)
         elif inner == "report":
             p.tabs.setCurrentWidget(p.page_report)
+        elif inner == "summary":
+            p.tabs.setCurrentWidget(p.page_summary)          # 改版計畫 2:預設頁是看板
         p.resize(1300, 860)
         if show:
             p.show()
@@ -325,7 +327,7 @@ def test_every_export_kind_refuses_the_raw_log_directory(make_panel, synth, tmp_
 def test_save_dialog_names_get_the_right_suffix(make_panel, synth, tmp_path, dialogs):
     """存檔名一律補上該類的副檔名:合併報告存成 ``x.param`` → ``x.param.md``;草案 ``y.param`` → ``y.param.md``;摘要圖 ``c`` → ``c.png``(恰好 1600×900);
     任何匯出都不會產生 .param 檔。"""
-    p = make_panel(inner=None)
+    p = make_panel(inner="summary")
     run_j1(p, synth["qp"])
     wait_chain(p)
     out = tmp_path / "out"

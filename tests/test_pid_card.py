@@ -654,6 +654,8 @@ def make_panel(qapp):
         p = PidPanel()
         if inner == "events":
             p.tabs.setCurrentWidget(p.page_events)  # 舊行為:先切到事件頁(摘要頁顯示著會啟動證據分析)
+        elif inner == "summary":
+            p.tabs.setCurrentWidget(p.page_summary)  # 改版計畫 2:預設頁是看板;要看摘要卡的測試先切到摘要頁
         p.resize(1300, 800)
         if show:
             p.show()
@@ -723,7 +725,7 @@ def test_cli_pid_card_writes_png(key, tmp_path, capsys, monkeypatch, record_prop
 
 def test_cli_and_gui_build_the_same_summary_model(make_panel, hero_ld):
     """CLI 的 ``_pid_card_model`` 與 GUI 摘要頁(預設頁顯示 → J1 → rate → balance / yaw)建出**同一個** ``SummaryModel``(D4:``t_base`` 都是 LogData 的)。"""
-    p = make_panel(inner=None)
+    p = make_panel(inner="summary")
     assert p.tabs.currentWidget() is p.page_summary
     run_j1(p, hero_ld)
     wait_chain(p)
@@ -911,7 +913,10 @@ def test_summary_is_the_default_page_and_triggers_rate_then_balance_yaw(make_pan
 
     monkeypatch.setattr(worker, "run_evidence", slow)
     p = make_panel(inner=None)
-    assert p.tabs.currentWidget() is p.page_summary and p.page_summary.isVisible()
+    assert p.tabs.currentWidget() is p.page_board                                               # 改版計畫 2:看板是預設頁
+    p.tabs.setCurrentWidget(p.page_summary)
+    pump(40)
+    assert p.page_summary.isVisible()
     run_j1(p, synth_ld["qp"])
     assert wait_until(lambda: p.job_ev["rate"].started == 1, 5000)
     pump(200)
@@ -949,7 +954,7 @@ def test_hidden_panel_with_summary_page_starts_nothing(make_panel, synth_ld):
 
 def test_real_124_first_card_within_six_seconds(make_panel, ld124, record_property, capsys):
     """log 124:分頁顯示後 ≤ 6 s 出現第一張摘要卡(J1 的事件切段 + rate + 繪圖;載入 log 不算)。各階段的到達時間記錄下來。"""
-    p = make_panel(show=False, inner=None)
+    p = make_panel(show=False, inner="summary")
     p.set_logdata(ld124)
     pump(50)
     arrived: dict[str, float] = {}
@@ -984,7 +989,7 @@ def test_simulated_session_lands_on_tuning_and_summary_explains_why(make_panel, 
     assert all(j.started == 0 for j in p.job_ev.values()) and p.summary_model() is None
     assert not p.header.btn_param.isEnabled() and "模擬資料" in p.header.btn_param.toolTip()
     run_j1(p, synth_ld["qp"])
-    assert p.tabs.currentWidget() is p.page_summary                                              # 剛才是被模擬資料硬切到『調參』:回到預設頁
+    assert p.tabs.currentWidget() is p.page_board                                                # 剛才是被模擬資料硬切到『調參』:回到預設頁(改版計畫 2:看板)
     assert p.header.btn_param.isEnabled()
     run_j1(p, sim_tables)
     assert p.tabs.currentWidget() is p.tuning
@@ -1057,7 +1062,7 @@ def test_summary_page_has_no_cursor_and_a_click_opens_the_evidence(make_panel, s
     """摘要卡沒有播放游標(``PidCardPlot`` 不覆寫 ``update_cursor``、沒有 animated artist;``set_time`` 什麼都不畫);
     點檢查清單的一列 → 切到那個分析的頁,有時間範圍就發出 ``seekRequested``(不發 ``windowRequested``)。"""
     assert PidCardPlot.update_cursor is PlotWidget.update_cursor and SummaryPage.set_time is not PlotWidget.set_time
-    p = make_panel(inner=None)
+    p = make_panel(inner="summary")
     run_j1(p, synth_ld["qp"])
     wait_chain(p)
     card = p.page_summary.card

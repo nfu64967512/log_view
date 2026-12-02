@@ -429,7 +429,7 @@ def test_every_page_has_placeholder_text_without_a_log(make_panel):
         assert page.fig.axes and any(t.get_text() for ax in page.fig.axes for t in ax.texts)      # 圖面上真的有佔位文字,不是空白軸
     p.set_logdata(None)
     assert p.job_core.started == 0 and p.header.chip_vehicle is None
-    assert p.tabs.count() == 11 and p.tabs.currentWidget() is p.page_summary                   # 摘要(預設)| 判讀 | 事件 | 盤點 | 調參 | 追蹤 | 馬達 | Yaw | 參數 | 比較 | 報告
+    assert p.tabs.count() == 12 and p.tabs.currentWidget() is p.page_board                     # 看板(預設,改版計畫 2)| 摘要 | 判讀 | 事件 | 盤點 | 調參 | 追蹤 | 馬達 | Yaw | 參數 | 比較 | 報告
     assert p.page_advice.placeholder_text and p.page_advice.state is None and p.page_advice.model is None        # 判讀頁(緊接在摘要之後)沒有 log 也有佔位文字
     for page in p.evidence_pages.values():                                                       # 證據頁(追蹤 / 馬達 / Yaw)沒有 log 也有佔位文字(細節見 test_pid_pages_ui)
         assert page.placeholder_text and page.state is None

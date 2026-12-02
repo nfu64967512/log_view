@@ -121,3 +121,8 @@ def test_log_card_states(qapp):
     c.btn_sim.click()
     assert hits == ["o", "s"]
     assert c.btn_open.focusPolicy() == Qt.FocusPolicy.NoFocus and c.btn_sim.focusPolicy() == Qt.FocusPolicy.NoFocus
+
+
+def test_checked_buttons_look_pressed():
+    rule = next((line for line in theme.QSS.splitlines() if line.strip().startswith("QPushButton:checked")), "")
+    assert theme.ACCENT in rule and "background" in rule

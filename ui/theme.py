@@ -140,6 +140,7 @@ QPushButton {{
 }}
 QPushButton:hover:!disabled {{ background: #273248; border-color: #475569; }}
 QPushButton:pressed:!disabled {{ background: #141C2E; }}
+QPushButton:checked {{ background: #1E3A5F; border-color: {ACCENT}; color: {INK}; }}
 QPushButton:disabled {{ color: #64748B; background: #141C2E; border-color: #1E293B; }}
 QPushButton#Primary {{
     background: {PRIMARY}; border-color: {PRIMARY}; color: #ffffff; font-weight: 600;

@@ -833,8 +833,8 @@ def test_page_text_helpers_ignore_hidden_placeholder_state(make_page):
 
 def test_inner_tab_order_and_glyphs(make_panel, synth):
     p = make_panel(inner=None)
-    assert [p.tabs.tabText(i) for i in range(p.tabs.count())] == ["摘要", "判讀", "事件", "盤點", "調參", "追蹤", "馬達", "Yaw", "參數", "比較", "報告"]
-    assert p.tabs.currentWidget() is p.page_summary                                                                     # D1:摘要是預設頁
+    assert [p.tabs.tabText(i) for i in range(p.tabs.count())] == ["看板", "摘要", "判讀", "事件", "盤點", "調參", "追蹤", "馬達", "Yaw", "參數", "比較", "報告"]
+    assert p.tabs.currentWidget() is p.page_board                                                                       # 改版計畫 2:看板是預設頁(原 D1 的摘要改由「頁面 ▾」切換)
     assert p.page_tracking.kind == "rate" and p.page_motors.kind == "balance" and p.page_yaw.kind == "yaw"
     assert all(p._glyphs[page].state is None for page in p.evidence_pages.values())
     for page in p.evidence_pages.values():

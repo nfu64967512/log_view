@@ -166,7 +166,13 @@ class PidHeader(QWidget):
         self.act_proposal_md = self.export_actions["proposal_md"]
         self.btn_export.setMenu(menu)
         self.btn_export.setToolTip(TIP_EXPORT)
-        for b in (self.btn_override, self.btn_reanalyze, self.btn_param, self.btn_before, self.btn_export):
+        #: 內層頁選單(改版計畫 2:內層分頁列藏起來,預設頁是「看板」,其他 11 頁從這裡切;面板填選單項目與文字)
+        self.btn_pages = QToolButton()
+        self.btn_pages.setText("看板 ▾")
+        self.btn_pages.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.btn_pages.setMenu(QMenu(self.btn_pages))
+        self.btn_pages.setToolTip("切換 PID 分頁裡的頁面(看板、摘要、判讀、事件…)")
+        for b in (self.btn_pages, self.btn_override, self.btn_reanalyze, self.btn_param, self.btn_before, self.btn_export):
             b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             r2.addWidget(b)
         v.addLayout(r2)

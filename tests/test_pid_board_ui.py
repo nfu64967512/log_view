@@ -132,3 +132,82 @@ def test_export_png(qapp, tmp_path):
     p = make_page(tmp_path)
     p.set_data(sample_report(), OPEN, None, 0.0)
     assert p.export_png(str(tmp_path / "b.png")) and (tmp_path / "b.png").stat().st_size > 1000
+
+
+# ================================================================ Task 3:PidPanel 的接線
+
+@pytest.fixture(scope="module")
+def sim_report():
+    from core import sim_tuning, tuning
+    ld, _info = sim_tuning.make_tuning_sim("p_high", fast_log=True, pid_log=True)
+    return tuning.analyze(ld, ld.t_base, ld.t_last)
+
+
+@pytest.fixture(scope="module")
+def qp_report(sim_report):
+    import dataclasses
+    return dataclasses.replace(sim_report, param_prefix="Q_A_")          # 引擎 A 看出 QuadPlane:草案,要勾選才顯示建議值
+
+
+@pytest.fixture(scope="module")
+def ground_report():
+    return TuningReport(0.0, 60.0, 0.0, "copter", "quad X", "ATC_", {}, {}, [], {})
+
+
+@pytest.fixture
+def make_panel(qapp):
+    from ui.pid.panel import PidPanel
+    made = []
+
+    def make():
+        p = PidPanel()
+        p.resize(1300, 900)
+        p.show()
+        QApplication.processEvents()
+        made.append(p)
+        return p
+
+    yield make
+    for p in made:
+        p.shutdown()
+        p.close()
+    QApplication.processEvents()
+
+
+def test_board_is_default_page_and_more_menu(make_panel):
+    p = make_panel()
+    assert p.tabs.widget(0) is p.page_board and p.tabs.currentWidget() is p.page_board
+    assert not p.tabs.tabBar().isVisible()
+    names = [a.text().split(" ")[0] for a in p.header.btn_pages.menu().actions()]
+    assert names[:3] == ["看板", "摘要", "判讀"] and len(names) == 12
+    p.header.btn_pages.menu().actions()[1].trigger()
+    assert p.tabs.currentWidget() is p.page_summary and p.header.btn_pages.text().startswith("摘要")
+
+
+def test_board_follows_engine_a_report(make_panel, sim_report):
+    p = make_panel()
+    p.set_report(sim_report, 0.0)
+    assert p.page_board.state is not None and "Roll Rate PID" in "\n".join(p.page_board.texts())
+
+
+def test_board_hides_values_until_acknowledged(make_panel, qp_report):
+    p = make_panel()
+    p.set_report(qp_report, 0.0)
+    assert "→" not in "\n".join(p.page_board.texts()) and p.page_board.chk_ack.isVisibleTo(p.page_board)
+    p.page_board.chk_ack.setChecked(True)
+    assert p.acknowledged and p.page_params.chk_ack.isChecked()
+    assert "→" in "\n".join(p.page_board.texts())                       # 勾選後才看得到建議值
+
+
+def test_board_na_for_ground_report(make_panel, ground_report):
+    p = make_panel()
+    p.set_report(ground_report, 0.0)
+    assert p.page_board.state == STATUS_NA and p._glyphs[p.page_board].state == STATUS_NA
+
+
+def test_board_clears_on_new_log(make_panel, sim_report):
+    p = make_panel()
+    p.set_report(sim_report, 0.0)
+    p.set_logdata(None)
+    p.set_report(None)
+    assert "Roll Rate PID" not in "\n".join(p.page_board.texts()) and p.page_board.placeholder_text

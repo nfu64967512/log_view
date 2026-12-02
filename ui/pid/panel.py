@@ -95,6 +95,7 @@ from .pages.report import ReportPage
 from .pages.summary import SUMMARY_SIMULATED, SummaryPage
 from .pages.tracking import TrackingPage
 from .pages.yaw import YawPage
+from .pages.board import BoardPage
 from .session import (CORE_STAGE_TEXT, EVIDENCE_KINDS, EVIDENCE_TEXT, STAGE_INVENTORY, STAGE_PROFILE, STAGE_SEGMENTS, CoreStage, Evidence,
                       LogParams, ParamFileResult, PidSession, ProfileInfo)
 from .style import STATE_COLOR, STATE_GLYPH, STATE_TEXT, STATUS_DONE, gui_text
@@ -233,6 +234,7 @@ class PidPanel(QWidget):
         self._evidence: dict[str, Evidence] = {}               # 證據工作的結果(含只有 note 的不適用結果)
         self._ev_failed: dict[str, str] = {}                   # 證據工作失敗的訊息
         self._log_params: LogParams | None = None
+        self._all_params: dict[str, float] = {}                # 整份 PARM(看板的油門 / 濾波卡要 PSC_ / Q_P_ 等引擎 A 沒收的參數;換 log 時算一次)
         self._param_req: tuple[str, str | None] | None = None  # 參數頁要載入的 (槽 A, 槽 B)
         self._param_res: ParamFileResult | None = None
         self._profile_serial = 0                               # 每次拿到機型 +1(參數工作的鍵:群組表依機型而定)
@@ -301,13 +303,15 @@ class PidPanel(QWidget):
         self.page_report = ReportPage()
         #: 證據頁:分析種類 → 頁面(J2 / J3 / J4 各對應一頁)
         self.evidence_pages = {"rate": self.page_tracking, "balance": self.page_motors, "yaw": self.page_yaw}
-        #: 內層分頁(順序固定;11 頁:判讀緊接在摘要之後)
+        self.page_board = BoardPage()
+        self.page_board.ackChanged.connect(self.set_acknowledged)
+        #: 內層分頁(順序固定;12 頁:看板是預設頁〔改版計畫 2〕,判讀緊接在摘要之後)。分頁列藏起來,由 header 的「頁面 ▾」切換
         self._pages: list[tuple[QWidget, str]] = [
-            (self.page_summary, "摘要"), (self.page_advice, "判讀"), (self.page_events, "事件"), (self.page_inventory, "盤點"), (self.tuning, "調參"),
+            (self.page_board, "看板"), (self.page_summary, "摘要"), (self.page_advice, "判讀"), (self.page_events, "事件"), (self.page_inventory, "盤點"), (self.tuning, "調參"),
             (self.page_tracking, "追蹤"), (self.page_motors, "馬達"), (self.page_yaw, "Yaw"), (self.page_params, "參數"),
             (self.page_compare, "比較"), (self.page_report, "報告")]
         #: 顯示出來就要證據分析的頁 → 要哪幾種(D1;同一組工作鍵,不重複跑):摘要、判讀與報告要全部,比較頁只要 rate
-        self._chain_kinds: dict[QWidget, tuple[str, ...]] = {self.page_summary: EVIDENCE_KINDS, self.page_advice: EVIDENCE_KINDS,
+        self._chain_kinds: dict[QWidget, tuple[str, ...]] = {self.page_board: EVIDENCE_KINDS, self.page_summary: EVIDENCE_KINDS, self.page_advice: EVIDENCE_KINDS,
                                                              self.page_report: EVIDENCE_KINDS, self.page_compare: ("rate",)}
         self._glyphs: dict[QWidget, _TabGlyph] = {}
         for page, name in self._pages:
@@ -315,7 +319,14 @@ class PidPanel(QWidget):
             g = _TabGlyph()
             self._glyphs[page] = g
             self.tabs.tabBar().setTabButton(i, QTabBar.ButtonPosition.RightSide, g)
-        self.tabs.setCurrentWidget(self.page_summary)       # 預設頁 = 摘要(D1)
+        self.tabs.tabBar().hide()
+        self._page_actions: dict[QWidget, Any] = {}
+        menu = self.header.btn_pages.menu()
+        for page, name in self._pages:
+            a = menu.addAction(name)
+            a.triggered.connect(lambda _=False, pg=page: self.tabs.setCurrentWidget(pg))
+            self._page_actions[page] = a
+        self.tabs.setCurrentWidget(self.page_board)         # 預設頁 = 看板(改版計畫 2;原 D1 的摘要改由「頁面 ▾」切換)
         self.tabs.currentChanged.connect(self._on_inner_tab)
 
         self.job_core = BackgroundJob("advisor-core", self)
@@ -402,6 +413,7 @@ class PidPanel(QWidget):
         self.job_paramfile.invalidate()
         self.job_compare.invalidate()
         self._ld = ld
+        self._all_params = self._param_values(ld)
         self._info = None
         self._seg = self._seg_stage = self._inv_stage = None
         self._ev_window = None
@@ -440,7 +452,7 @@ class PidPanel(QWidget):
             self.tabs.setCurrentWidget(self.tuning)
             self._forced_tuning = True                     # (在切頁之後才設:切頁發出的 currentChanged 不會把它清掉)
         elif s is not None and self._forced_tuning and self.tabs.currentWidget() is self.tuning:
-            self.tabs.setCurrentWidget(self.page_summary)   # 剛才是模擬資料硬切到『調參』、使用者沒有動:回到預設頁
+            self.tabs.setCurrentWidget(self.page_board)     # 剛才是模擬資料硬切到『調參』、使用者沒有動:回到預設頁
             self._forced_tuning = False
         self._refresh_draft()
         self._refresh_busy()
@@ -943,7 +955,7 @@ class PidPanel(QWidget):
     def _status_pages(self) -> list[Any]:
         """有佔位 / 狀態符號契約的內層頁(『調參』頁以外的全部;參數頁的契約只作用在事實區)。頁面契約是 duck typing
         (``state`` / ``state_tip`` / ``clear`` / ``show_pending`` / ``show_na`` / ``show_failure``),所以型別寫 ``Any``。"""
-        return [p for p, _name in self._pages if p is not self.tuning]
+        return [p for p, _name in self._pages if p is not self.tuning and p is not self.page_board]
 
     def showEvent(self, ev):  # noqa: N802
         super().showEvent(ev)
@@ -971,6 +983,7 @@ class PidPanel(QWidget):
 
     def _on_inner_tab(self, _i: int) -> None:
         w = self.tabs.currentWidget()
+        self._sync_pages_button()
         if w is not self.tuning:
             self._forced_tuning = False             # 使用者(或程式)換到別頁:不再是『因為模擬資料才停在調參』
         if w is not None and hasattr(w, "set_time"):
@@ -996,6 +1009,36 @@ class PidPanel(QWidget):
             self.page_params.set_draft(self.tuning.report(), self.gate(), s.t_base if s is not None else self._tune_t_base)
         except Exception:  # noqa: BLE001 — 由訊號 / 計時器呼叫:未捕捉的例外會讓 PyQt6 直接中止程式
             traceback.print_exc()
+        self._refresh_board()
+
+    @staticmethod
+    def _param_values(ld) -> dict[str, float]:
+        idx = getattr(ld, "index", None) if ld is not None else None
+        try:
+            return dict(idx.param_values()) if idx is not None else {}
+        except Exception:  # noqa: BLE001 — 讀不到 PARM 時看板只少現在值,不影響其他頁
+            return {}
+
+    def _refresh_board(self) -> None:
+        """看板跟著引擎 A 的報告、閘門(機型 / 勾選)、整份 PARM 與 balance 證據重畫。"""
+        try:
+            s = self._session
+            t_base = s.t_base if s is not None else self._tune_t_base
+            self.page_board.set_data(self.tuning.report(), self.gate(), self._all_params, t_base)
+            ev = self._evidence.get("balance")
+            note = (ev.note if ev is not None and ev.data is None else self._ev_failed.get("balance", ""))
+            self.page_board.set_balance(ev.data if ev is not None else None, note)
+            self._sync_board_glyph()
+        except Exception:  # noqa: BLE001 — 由訊號 / 計時器呼叫:未捕捉的例外會讓 PyQt6 直接中止程式
+            traceback.print_exc()
+
+    def _sync_board_glyph(self) -> None:
+        self._set_glyph(self.page_board, self.page_board.state, self.page_board.state_tip)
+
+    def _sync_pages_button(self) -> None:
+        cur = self.tabs.currentWidget()
+        name = next((n for p, n in self._pages if p is cur), "")
+        self.header.btn_pages.setText(f"{name} ▾")
 
     def _sync_actions(self) -> None:
         """header 的〔設為「修改前」〕、匯出項目與比較頁的按鈕跟著產物 / 摘要模型更新(停用一定附原因)。
@@ -1076,6 +1119,10 @@ class PidPanel(QWidget):
 
     # ---- 分頁標籤的狀態符號 ----
     def _set_glyph(self, page: QWidget, state: str | None, tip: str = "") -> None:
+        a = self._page_actions.get(page) if hasattr(self, "_page_actions") else None
+        if a is not None:
+            name = next((n for p, n in self._pages if p is page), "")
+            a.setText(f"{name} {STATE_GLYPH[state]}" if state is not None else name)
         self._glyphs[page].set_state(state, tip)
 
     def _sync_tuning_glyph(self) -> None:
@@ -1097,6 +1144,7 @@ class PidPanel(QWidget):
         for page in self._status_pages():
             self._set_glyph(page, page.state, page.state_tip)
         self._sync_tuning_glyph()
+        self._sync_board_glyph()
 
     # ---- J1 的訊號 ----
     def _on_progress(self, _gen: int, _name: str, stage: str, done: int, total: int) -> None:
@@ -1245,6 +1293,8 @@ class PidPanel(QWidget):
         self._ev_failed.pop(ev.kind, None)
         page = self.evidence_pages[ev.kind]
         page.set_result(ev, s, info.profile, self._seg, self._window)
+        if ev.kind == "balance":
+            self._refresh_board()                        # 看板的馬達卡
         if ev.kind in EVIDENCE_TILES:                    # 盤點磚跟著證據判定:訊息齊全、但沒有可分析的飛行(例:從未解鎖的 log)的磚不能寫成一切就緒
             self.page_inventory.set_evidence(ev.kind, page.state_tip if page.state == STATUS_NA else None)
         if self.tabs.currentWidget() is page:
@@ -1264,6 +1314,8 @@ class PidPanel(QWidget):
             self._evidence.pop(kind, None)
         self.last_error = msg
         self._refresh_busy()
+        if kind == "balance":
+            self._refresh_board()                        # 看板的馬達卡寫失敗原因
         self._sync_glyphs()
         self._schedule_summary()
         if kind == "rate" or self._chain_export:

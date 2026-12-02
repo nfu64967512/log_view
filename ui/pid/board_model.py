@@ -30,7 +30,7 @@ TERMS = (("P", "反應力", "打桿後多快跟上。太大會抖，太小會鈍
          ("FF", "預先推", "依打桿量直接先推一把"))
 NO_FLAG = "未見旗標"
 NO_SUGGESTION = "沒有建議"
-HIDDEN_HEADLINE = "建議值要勾選「我了解這是未查證草案」才顯示"
+HIDDEN_HEADLINE = "勾選上方的草案確認才顯示建議"
 NO_AXIS = "這一軸沒有可分析的資料"
 _SEV_STATUS = {SEV_OK: ("none", NO_FLAG), SEV_INFO: ("none", "可改善"), SEV_WARN: ("warn", "建議調整"), SEV_BAD: ("crit", "需要處理")}
 _HOVER_CODES = ("hover_high", "hover_low", "hover_param")
