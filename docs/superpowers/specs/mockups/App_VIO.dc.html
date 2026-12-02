@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Log Viewer · VIO 精度</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;family=Fira+Code:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F172A}
+*{box-sizing:border-box}
+a{color:#93C5FD}a:hover{color:#BFDBFE}
+.mono{font-family:'Fira Code',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.nav{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border-radius:8px;border:0;background:transparent;color:#CBD5E1;font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:background .15s}
+.nav:hover{background:#1B2336;color:#F8FAFC}
+.nav.on{background:#1E3A5F;color:#F8FAFC;font-weight:600}
+.nav:focus-visible,.btn:focus-visible,.ibtn:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}
+.badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#3B2F0B;color:#FBBF24;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.grp{font-size:12px;color:#94A3B8;padding:14px 10px 6px;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:8px;border:1px solid #334155;background:#1B2336;color:#F8FAFC;font:inherit;font-size:14px;cursor:pointer;transition:background .15s}
+.btn:hover{background:#273248}
+.btn.on{background:#2563EB;border-color:#2563EB}
+.ibtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #334155;background:#141C2E;color:#CBD5E1;cursor:pointer;padding:0}
+.ibtn:hover{background:#273248;color:#fff}
+.ibtn:disabled{opacity:.35;cursor:default}
+.card{background:#1B2336;border:1px solid transparent;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ttl{margin:0;font-size:13px;font-weight:600;color:#94A3B8;letter-spacing:.02em;flex:1;min-width:0}
+.big{margin:0;font-size:20px;font-weight:700;color:#F8FAFC;line-height:1.3}
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;white-space:nowrap;color:#CBD5E1;background:#141C2E}
+.st.warn{color:#FBBF24;background:#2A220C}
+.lbl{position:absolute;font-size:12px;pointer-events:none}
+button:focus-visible,label:focus-within{outline:2px solid #60A5FA;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+.card.edit{border:1px dashed #60A5FA;background:#18233A}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:10px;background:#141C2E;min-width:0}
+.tchip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:999px;border:1px solid #334155;color:#94A3B8;font-size:14px;cursor:pointer}
+.tchip.on{border-color:#60A5FA;color:#fff;background:#172554}
+.th{font-size:12px;color:#94A3B8;font-weight:500;text-align:right;padding:6px 8px}
+.td{font-size:14px;color:#F8FAFC;text-align:right;padding:7px 8px;border-top:1px solid #273248}
+@media (max-width:900px){.wgrid>*{grid-column:1/-1 !important}}
+</style>
+</helmet>
+<div style="width:100%;min-height:1040px;background:#0F172A;color:#F8FAFC;font-family:'Fira Sans','Noto Sans TC',system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:stretch">
+
+  <nav aria-label="主選單" style="flex:1 1 232px;max-width:248px;background:#0B1120;border-right:1px solid #1E293B;padding:16px 12px;display:flex;flex-direction:column;gap:2px">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 6px 14px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 9-10"></path><path d="M15 5h6v6"></path></svg>
+      <span style="font-size:16px;font-weight:700">Log Viewer</span>
+    </div>
+    <div style="padding:10px 12px;border-radius:10px;background:#141C2E;border:1px solid #1E293B;display:flex;flex-direction:column;gap:4px;margin-bottom:6px">
+      <span class="mono" style="font-size:14px;color:#F8FAFC">00000121.BIN</span>
+      <span style="font-size:12px;color:#94A3B8">Hero · QuadPlane · 飛行 03:12</span>
+      <button class="btn" type="button" style="height:32px;font-size:13px;margin-top:6px;justify-content:center">開啟 log…</button>
+    </div>
+    <sc-for list="{{nav}}" as="g" hint-placeholder-count="5">
+      <div class="grp">{{g.title}}</div>
+      <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+        <button class="{{it.cls}}" type="button" aria-current="{{it.cur}}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+          <span>{{it.name}}</span>
+          <sc-if value="{{it.hasBadge}}" hint-placeholder-val="{{false}}"><span class="badge">{{it.badge}}</span></sc-if>
+        </button>
+      </sc-for>
+    </sc-for>
+  </nav>
+
+  <div style="flex:999 1 720px;min-width:0;display:flex;flex-direction:column">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px 24px;border-bottom:1px solid #1E293B">
+      <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:240px">
+        <span style="font-size:12px;color:#94A3B8">VIO 精度</span>
+        <h1 style="margin:0;font-size:22px;font-weight:700">誤差分析</h1>
+      </div>
+      <span style="font-size:13px;color:#94A3B8;border:1px dashed #334155;border-radius:999px;padding:4px 10px">示意數據</span>
+      <button class="btn" type="button">重新計算</button>
+      <button class="btn" type="button">匯出 PNG</button>
+      <button class="{{editCls}}" type="button" onClick="{{toggleEdit}}" aria-pressed="{{edit}}">{{editLabel}}</button>
+    </header>
+
+    <div style="flex:1;padding:16px 24px;display:flex;flex-direction:column;gap:14px">
+      <p style="margin:0;font-size:16px;line-height:1.55;color:#F8FAFC">整趟平均偏差 <b class="mono">0.42 m</b>，95% 的時間在 <b class="mono">0.88 m</b> 以內。<span style="color:#FBBF24">偏差主要在高度，水平還好。</span></p>
+
+      <sc-if value="{{edit}}" hint-placeholder-val="{{false}}">
+        <section style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px;border:1px dashed #60A5FA;border-radius:12px;background:#0F1D3A">
+          <span style="font-size:13px;color:#BFDBFE;margin-right:6px">顯示哪些小工具</span>
+          <sc-for list="{{tray}}" as="t" hint-placeholder-count="8">
+            <label class="{{t.cls}}"><input type="checkbox" checked="{{t.on}}" onChange="{{t.toggle}}" style="accent-color:#60A5FA;margin:0;width:16px;height:16px">{{t.title}}</label>
+          </sc-for>
+          <span style="flex:1"></span>
+          <button class="btn" type="button" onClick="{{reset}}">還原預設</button>
+        </section>
+      </sc-if>
+
+      <main class="wgrid" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start">
+        <sc-for list="{{widgets}}" as="w" hint-placeholder-count="7">
+          <section class="{{w.cardCls}}" style="grid-column:span {{w.span}}" aria-label="{{w.title}}">
+            <header style="display:flex;align-items:center;gap:8px;min-height:28px">
+              <sc-if value="{{w.edit}}" hint-placeholder-val="{{false}}">
+                <span style="color:#64748B;display:flex;cursor:grab"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.3"></circle><circle cx="11" cy="3" r="1.3"></circle><circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle><circle cx="5" cy="13" r="1.3"></circle><circle cx="11" cy="13" r="1.3"></circle></svg></span>
+              </sc-if>
+              <h2 class="ttl">{{w.title}}</h2>
+              <sc-if value="{{w.hasSt}}" hint-placeholder-val="{{false}}"><span class="{{w.stCls}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{w.stIcon}}"></path></svg>{{w.st}}</span></sc-if>
+              <sc-if value="{{w.edit}}" hint-placeholder-val="{{false}}">
+                <span style="display:flex;gap:4px">
+                  <button class="ibtn" type="button" aria-label="往前移" onClick="{{w.left}}" disabled="{{w.first}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg></button>
+                  <button class="ibtn" type="button" aria-label="往後移" onClick="{{w.right}}" disabled="{{w.last}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg></button>
+                  <button class="ibtn" type="button" aria-label="換寬度" onClick="{{w.cycle}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h4v4M7 13H3V9M13 3 9 7M3 13l4-4"></path></svg></button>
+                  <button class="ibtn" type="button" aria-label="收起" onClick="{{w.close}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+                </span>
+              </sc-if>
+            </header>
+            <sc-if value="{{w.hasHead}}" hint-placeholder-val="{{false}}"><p class="big">{{w.head}}</p></sc-if>
+
+            <sc-if value="{{w.isKpi}}" hint-placeholder-val="{{true}}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+                <sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+                  <div class="kpi"><span style="font-size:12px;color:#94A3B8">{{k.k}}</span><span class="mono" style="font-size:24px;font-weight:600;color:{{k.ink}};display:flex;align-items:center;gap:6px"><sc-if value="{{k.warn}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="注意"><path d="M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5"></path></svg></sc-if>{{k.v}}</span><span style="font-size:12px;color:#94A3B8">{{k.sub}}</span></div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{w.isTop}}" hint-placeholder-val="{{false}}">
+              <div style="position:relative">
+              <span class="lbl" style="left:60%;top:8%;color:#93C5FD">參考</span>
+              <span class="lbl" style="left:66%;top:28%;color:#FDBA74">VIO</span>
+              <svg viewBox="0 0 300 200" style="width:100%;height:260px;display:block;background:#141C2E;border-radius:8px" role="img" aria-label="平面軌跡：參考實線、VIO 虛線，大致重合，東北角轉彎偏外">
+                <path d="M0 50H300M0 100H300M0 150H300M75 0V200M150 0V200M225 0V200" stroke="#1E293B" stroke-width="1"></path>
+                <path d="M40 160 C40 60 120 30 180 40 C250 52 270 120 230 160 C190 195 90 190 40 160Z" fill="none" stroke="#60A5FA" stroke-width="2"></path>
+                <path d="M43 157 C45 64 123 37 185 45 C252 59 266 124 225 163 C185 193 93 185 43 157Z" fill="none" stroke="#FB923C" stroke-width="2" stroke-dasharray="5 3"></path>
+                <circle cx="40" cy="160" r="4" fill="#F8FAFC"></circle>
+              </svg>
+              <span class="lbl" style="left:calc(13% + 8px);top:78%;color:#CBD5E1">起點</span>
+              </div>
+              <div style="display:flex;gap:16px;font-size:13px;color:#CBD5E1"><span>實線 = 參考（GPS）</span><span>虛線 = VIO 估測</span></div>
+            </sc-if>
+
+            <sc-if value="{{w.isErr}}" hint-placeholder-val="{{false}}">
+              <div style="position:relative">
+                <svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:220px;display:block;background:#141C2E;border-radius:8px;cursor:crosshair" role="img" aria-label="3D 偏差隨時間，最大 1.31 m 在 01:58" onMouseMove="{{hover}}" onMouseLeave="{{unhover}}">
+                  <path d="M0 20H300M0 40H300M0 60H300" stroke="#1E293B" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+                  <path d="M0 26H300" stroke="#FBBF24" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"></path>
+                  <path d="{{errArea}}" fill="#60A5FA" fill-opacity=".18"></path>
+                  <path d="{{errLine}}" fill="none" stroke="#60A5FA" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+                  <sc-if value="{{hov.on}}" hint-placeholder-val="{{false}}"><path d="{{hov.line}}" stroke="#F8FAFC" stroke-width="1" vector-effect="non-scaling-stroke"></path></sc-if>
+                </svg>
+                <span class="lbl" style="right:8px;top:calc(32.5% - 18px);color:#FBBF24">95% 線 0.88 m</span>
+                <sc-if value="{{hov.on}}" hint-placeholder-val="{{false}}">
+                  <div role="status" style="position:absolute;top:8px;left:{{hov.left}}%;transform:translateX({{hov.shift}});background:#0B1120;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.6;pointer-events:none;white-space:nowrap">
+                    <div class="mono" style="color:#94A3B8">{{hov.t}}</div>
+                    <div>偏差 <b class="mono" style="color:#93C5FD">{{hov.v}}</b></div>
+                  </div>
+                </sc-if>
+              </div>
+              <div style="font-size:13px;color:#94A3B8">滑鼠移到圖上看數值；點一下 → 播放頭跳過去</div>
+            </sc-if>
+
+            <sc-if value="{{w.isAxis}}" hint-placeholder-val="{{false}}">
+              <sc-for list="{{axes}}" as="a" hint-placeholder-count="3">
+                <div style="display:grid;grid-template-columns:56px minmax(0,1fr) 64px;align-items:center;gap:10px">
+                  <span style="font-size:13px;color:#CBD5E1;display:flex;align-items:center;gap:4px">{{a.n}}<sc-if value="{{a.top}}" hint-placeholder-val="{{false}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="最多"><path d="M8 2l6.5 11.5h-13z"></path></svg></sc-if></span>
+                  <span style="height:12px;background:#141C2E;border-radius:6px;display:block;overflow:hidden"><span style="display:block;height:100%;width:{{a.w}}%;background:{{a.c}};border-radius:6px"></span></span>
+                  <span class="mono" style="font-size:13px;text-align:right">{{a.v}} m</span>
+                </div>
+              </sc-for>
+              <span style="font-size:13px;color:#94A3B8">95% 偏差，越長越差；三角形 = 最多</span>
+            </sc-if>
+
+            <sc-if value="{{w.isDist}}" hint-placeholder-val="{{false}}">
+              <div style="display:flex;align-items:flex-end;gap:4px;height:140px;padding:8px;background:#141C2E;border-radius:8px" role="img" aria-label="誤差分佈直方圖">
+                <sc-for list="{{hist}}" as="h" hint-placeholder-count="12">
+                  <span style="flex:1;height:{{h.h}}%;background:{{h.c}};border-radius:3px 3px 0 0"></span>
+                </sc-for>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:#94A3B8" class="mono"><span>0 m</span><span>0.6 m</span><span>1.2 m</span></div>
+            </sc-if>
+
+            <sc-if value="{{w.isHeat}}" hint-placeholder-val="{{false}}">
+              <svg viewBox="0 0 300 200" style="width:100%;height:170px;display:block;background:#141C2E;border-radius:8px" role="img" aria-label="哪裡偏差大">
+                <path d="M40 160 C40 60 120 30 180 40" fill="none" stroke="#3B82F6" stroke-width="7" stroke-linecap="round"></path>
+                <path d="M180 40 C250 52 270 120 230 160" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"></path>
+                <path d="M230 160 C190 195 90 190 40 160" fill="none" stroke="#93C5FD" stroke-width="7" stroke-linecap="round"></path>
+              </svg>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#94A3B8"><span>小</span><span style="flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#93C5FD,#3B82F6,#FBBF24)"></span><span>大</span></div>
+            </sc-if>
+
+            <sc-if value="{{w.isStats}}" hint-placeholder-val="{{false}}">
+              <div style="overflow-x:auto">
+                <div style="display:grid;grid-template-columns:72px repeat(5,minmax(64px,1fr));min-width:420px">
+                  <span class="th" style="text-align:left">公尺</span><span class="th">平均</span><span class="th">中位</span><span class="th">P90</span><span class="th">P95</span><span class="th">最大</span>
+                  <sc-for list="{{stats}}" as="r" hint-placeholder-count="5">
+                    <span class="td" style="text-align:left;color:#CBD5E1">{{r.n}}</span><span class="td mono">{{r.a}}</span><span class="td mono">{{r.b}}</span><span class="td mono">{{r.c}}</span><span class="td mono">{{r.d}}</span><span class="td mono">{{r.e}}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{w.is3d}}" hint-placeholder-val="{{false}}">
+              <svg viewBox="0 0 300 160" style="width:100%;height:200px;display:block;background:#141C2E;border-radius:8px" role="img" aria-label="3D 軌跡">
+                <path d="M30 130 L150 150 L270 130 L150 110Z" fill="none" stroke="#273248"></path>
+                <path d="M60 125 C70 60 140 40 190 50 C240 60 250 100 220 120" fill="none" stroke="#60A5FA" stroke-width="2"></path>
+                <path d="M62 123 C74 66 142 46 194 56 C238 66 246 104 216 122" fill="none" stroke="#FB923C" stroke-width="2" stroke-dasharray="5 3"></path>
+              </svg>
+            </sc-if>
+          </section>
+        </sc-for>
+      </main>
+    </div>
+
+    <footer aria-label="時間軸" style="position:sticky;bottom:0;display:flex;align-items:center;gap:14px;padding:10px 24px;background:#0B1120;border-top:1px solid #1E293B">
+      <button class="ibtn" type="button" aria-label="播放" style="width:40px;height:40px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3l9 5-9 5z"></path></svg></button>
+      <span class="mono" style="font-size:13px;color:#CBD5E1">01:24.6 / 03:12.0</span>
+      <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px">
+        <div style="position:relative;height:10px;border-radius:5px;overflow:hidden;display:flex">
+          <span style="width:12%;background:#334155"></span><span style="width:20%;background:#1D4ED8"></span><span style="width:46%;background:#0E7490"></span><span style="width:14%;background:#1D4ED8"></span><span style="width:8%;background:#334155"></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94A3B8"><span>QHOVER</span><span>QLOITER</span><span>AUTO</span><span>QLAND</span></div>
+      </div>
+      <span style="font-size:12px;color:#94A3B8">每一頁共用同一個播放頭</span>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ...this.fresh(), hx: null }; }
+  fresh() {
+    return { edit: false, order: ['kpi', 'top', 'err', 'axis', 'dist', 'heat', 'stats', 'td'], hidden: { stats: true, td: true },
+      span: { kpi: 12, top: 5, err: 7, axis: 4, dist: 4, heat: 4, stats: 6, td: 6 } };
+  }
+  move(id, d) {
+    const s = this.state, vis = s.order.filter(x => !s.hidden[x]), j = vis.indexOf(id) + d;
+    if (j < 0 || j >= vis.length) return;
+    const o = s.order.slice(), a = o.indexOf(id), b = o.indexOf(vis[j]);
+    o[a] = vis[j]; o[b] = id; this.setState({ order: o });
+  }
+  renderVals() {
+    const s = this.state;
+    const NAV = [
+      ['回放', [['map', '3D 地圖', 'M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5z M6 2.5v9.5 M10 4v9.5'], ['overview', '資料總覽', 'M2.5 2.5h4.5v4.5h-4.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5h-4.5z M9 9h4.5v4.5H9z'], ['play', '軌跡播放', 'M4 3l9 5-9 5z']]],
+      ['飛控', [['pid', 'PID 調參', 'M2 11c2 0 2-6 4-6s2 6 4 6 2-6 4-6', 3], ['crash', '失事分析', 'M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5']]],
+      ['VIO 精度', [['vio', '誤差分析', 'M2 13l4-5 3 3 5-7'], ['ekf', 'EKF 來源', 'M3 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M8 3v10 M3 8h10', 1]]],
+      ['感測器', [['flow', '光流校準', 'M2 5h9 M9 2.5l2.5 2.5L9 7.5 M14 11H5 M7 8.5L4.5 11 7 13.5']]],
+      ['資料', [['fields', '欄位瀏覽', 'M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13'], ['params', '參數', 'M3 4h10 M3 8h10 M3 12h10 M5 2.5v3 M10 6.5v3 M7 10.5v3'], ['msgs', '訊息', 'M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z'], ['report', '報告', 'M4 2h6l3 3v9H4z M10 2v3h3 M6 8h5 M6 11h5']]]
+    ];
+    const ACTIVE = 'vio';
+    const nav = NAV.map(([title, items]) => ({ title, items: items.map(([id, name, icon, badge]) => ({ name, icon, badge, hasBadge: !!badge,
+      cls: id === ACTIVE ? 'nav on' : 'nav', cur: id === ACTIVE ? 'page' : undefined })) }));
+    const META = { kpi: '重點數字', top: '平面軌跡', err: '偏差隨時間', axis: '哪個方向偏最多', dist: '偏差分佈', heat: '哪裡偏差大', stats: '統計表', td: '3D 軌跡' };
+    const HEAD = { top: '軌跡大致重合', err: '最大 1.31 m，在 01:58 轉彎時', axis: '高度偏最多', dist: '大多在 0.6 m 以內', heat: '東北角轉彎偏最多' };
+    const ST = { err: ['有一段超過 95% 線', 1], axis: ['高度偏大', 1] };
+    const WARN = 'M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5', OK = 'M3 8.5l3 3 7-7';
+    const kpis = [
+      { k: '平均偏差', v: '0.42 m', sub: '3D', ink: '#F8FAFC' }, { k: '95% 在以內', v: '0.88 m', sub: 'P95', ink: '#F8FAFC' },
+      { k: '最大偏差', v: '1.31 m', sub: '01:58 轉彎', ink: '#FBBF24', warn: true }, { k: '漂移', v: '0.6%', sub: '每飛 100 m', ink: '#F8FAFC' }, { k: '比對時長', v: '02:47', sub: '有 GPS 參考的部分', ink: '#F8FAFC' }];
+    const axes = [['東西 E', 0.31, '#93C5FD'], ['南北 N', 0.38, '#93C5FD'], ['高度 U', 0.71, '#FBBF24']].map(([n, v, c]) => ({ n, v: v.toFixed(2), w: Math.round(v / 0.8 * 100), c, top: v > 0.7 }));
+    // 示意偏差序列：y 是 viewBox 座標（26 = 0.88 m 線，80 = 0 m）
+    const EY = [70, 66, 62, 64, 55, 50, 52, 40, 30, 16, 35, 44, 40, 48, 42, 38, 36];
+    const EX = [0, 20, 40, 60, 80, 100, 120, 140, 160, 170, 180, 200, 220, 240, 260, 280, 300];
+    const errLine = EX.map((x, i) => (i ? 'L' : 'M') + x + ' ' + EY[i]).join(' ');
+    const errArea = 'M0 80 ' + EX.map((x, i) => 'L' + x + ' ' + EY[i]).join(' ') + ' L300 80Z';
+    let hov = { on: false };
+    if (s.hx !== null) {
+      const x = s.hx * 300; let j = 1; while (j < EX.length - 1 && EX[j] < x) j++;
+      const f = (x - EX[j - 1]) / (EX[j] - EX[j - 1]), y = EY[j - 1] + (EY[j] - EY[j - 1]) * f;
+      const sec = s.hx * 192;
+      hov = { on: true, line: `M${x.toFixed(1)} 0V80`, left: (s.hx * 100).toFixed(1), shift: s.hx > 0.7 ? 'calc(-100% - 8px)' : '8px',
+        t: String(Math.floor(sec / 60)).padStart(2, '0') + ':' + (sec % 60).toFixed(1).padStart(4, '0'), v: ((80 - y) / 54 * 0.88).toFixed(2) + ' m' };
+    }
+    const hist = [18, 42, 70, 88, 76, 58, 40, 26, 16, 9, 5, 3].map((h, i) => ({ h, c: i >= 8 ? '#FBBF24' : '#60A5FA' }));
+    const stats = [['3D', '0.42', '0.37', '0.74', '0.88', '1.31'], ['水平', '0.29', '0.25', '0.51', '0.60', '0.94'], ['E', '+0.04', '+0.03', '0.22', '0.31', '0.55'], ['N', '−0.06', '−0.05', '0.30', '0.38', '0.62'], ['U', '+0.21', '+0.19', '0.58', '0.71', '1.12']]
+      .map(([n, a, b, c, d, e]) => ({ n, a, b, c, d, e }));
+    const vis = s.order.filter(id => !s.hidden[id]);
+    const widgets = vis.map((id, i) => ({ id, title: META[id], span: s.span[id], edit: s.edit,
+      hasHead: !!HEAD[id], head: HEAD[id] || '', hasSt: !!ST[id], st: ST[id] ? ST[id][0] : '', stCls: ST[id] && ST[id][1] ? 'st warn' : 'st', stIcon: ST[id] && ST[id][1] ? WARN : OK,
+      cardCls: s.edit ? 'card edit' : 'card',
+      isKpi: id === 'kpi', isTop: id === 'top', isErr: id === 'err', isAxis: id === 'axis', isDist: id === 'dist', isHeat: id === 'heat', isStats: id === 'stats', is3d: id === 'td',
+      first: i === 0, last: i === vis.length - 1,
+      left: () => this.move(id, -1), right: () => this.move(id, 1),
+      cycle: () => { const S = [4, 5, 6, 7, 8, 12]; const n = S[(S.indexOf(this.state.span[id]) + 1) % S.length]; this.setState({ span: { ...this.state.span, [id]: n } }); },
+      close: () => this.setState({ hidden: { ...this.state.hidden, [id]: true } }) }));
+    const tray = s.order.map(id => ({ title: META[id], on: !s.hidden[id], cls: s.hidden[id] ? 'tchip' : 'tchip on',
+      toggle: () => this.setState({ hidden: { ...this.state.hidden, [id]: !this.state.hidden[id] } }) }));
+    return { nav, widgets, tray, kpis, axes, hist, stats, edit: s.edit, errLine, errArea, hov,
+      hover: e => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ hx: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) }); },
+      unhover: () => this.setState({ hx: null }),
+      editCls: s.edit ? 'btn on' : 'btn', editLabel: s.edit ? '完成編排' : '編排版面',
+      toggleEdit: () => this.setState({ edit: !this.state.edit }),
+      reset: () => this.setState({ ...this.fresh(), edit: true }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Log Viewer · 失事分析</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;family=Fira+Code:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F172A}
+*{box-sizing:border-box}
+a{color:#93C5FD}a:hover{color:#BFDBFE}
+.mono{font-family:'Fira Code',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.nav{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border-radius:8px;border:0;background:transparent;color:#CBD5E1;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.nav:hover{background:#1B2336;color:#F8FAFC}
+.nav.on{background:#1E3A5F;color:#F8FAFC;font-weight:600}
+.badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#3B2F0B;color:#FBBF24;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.grp{font-size:12px;color:#94A3B8;padding:14px 10px 6px;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:8px;border:1px solid #334155;background:#1B2336;color:#F8FAFC;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{background:#273248}
+.ibtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #334155;background:#141C2E;color:#CBD5E1;cursor:pointer;padding:0}
+.card{background:#1B2336;border:1px solid transparent;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ttl{margin:0;font-size:13px;font-weight:600;color:#94A3B8;letter-spacing:.02em;flex:1;min-width:0}
+.big{margin:0;font-size:20px;font-weight:700;color:#F8FAFC;line-height:1.3}
+.lbl{position:absolute;font-size:12px;pointer-events:none}
+.lgd{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:6px;border:1px solid #334155;background:transparent;color:#CBD5E1;font:inherit;font-size:13px;cursor:pointer}
+.lgd.off{opacity:.45;text-decoration:line-through}
+button:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+.ev{display:grid;grid-template-columns:64px 14px minmax(0,1fr);gap:10px;align-items:start;padding:8px 6px;border-radius:8px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+.ev:hover{background:#222B40}
+@media (max-width:900px){.wgrid>*{grid-column:1/-1 !important}}
+</style>
+</helmet>
+<div style="width:100%;min-height:1040px;background:#0F172A;color:#F8FAFC;font-family:'Fira Sans','Noto Sans TC',system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:stretch">
+
+  <nav aria-label="主選單" style="flex:1 1 232px;max-width:248px;background:#0B1120;border-right:1px solid #1E293B;padding:16px 12px;display:flex;flex-direction:column;gap:2px">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 6px 14px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 9-10"></path><path d="M15 5h6v6"></path></svg>
+      <span style="font-size:16px;font-weight:700">Log Viewer</span>
+    </div>
+    <div style="padding:10px 12px;border-radius:10px;background:#141C2E;border:1px solid #1E293B;display:flex;flex-direction:column;gap:4px;margin-bottom:6px">
+      <span class="mono" style="font-size:14px">00000124.BIN</span>
+      <span style="font-size:12px;color:#94A3B8">Hero · QuadPlane · 飛行 21:04</span>
+      <button class="btn" type="button" style="height:32px;font-size:13px;margin-top:6px;justify-content:center">開啟 log…</button>
+    </div>
+    <sc-for list="{{nav}}" as="g" hint-placeholder-count="5">
+      <div class="grp">{{g.title}}</div>
+      <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+        <button class="{{it.cls}}" type="button" aria-current="{{it.cur}}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+          <span>{{it.name}}</span>
+          <sc-if value="{{it.hasBadge}}" hint-placeholder-val="{{false}}"><span class="badge">{{it.badge}}</span></sc-if>
+        </button>
+      </sc-for>
+    </sc-for>
+  </nav>
+
+  <div style="flex:999 1 720px;min-width:0;display:flex;flex-direction:column">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px 24px;border-bottom:1px solid #1E293B">
+      <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:240px">
+        <span style="font-size:12px;color:#94A3B8">飛控 · 內容改寫自 00000124 的分析結果</span>
+        <h1 style="margin:0;font-size:22px;font-weight:700">失事分析</h1>
+      </div>
+      <button class="btn" type="button">重新分析</button>
+      <button class="btn" type="button">存 PNG</button>
+      <button class="btn" type="button">完整報告</button>
+      <button class="btn" type="button">編排版面</button>
+    </header>
+
+    <div style="flex:1;padding:16px 24px;display:flex;flex-direction:column;gap:14px">
+      <main class="wgrid" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start">
+
+        <section class="card" style="grid-column:span 12;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:18px 20px" aria-label="結論">
+          <div style="flex:1;min-width:300px;display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:12px;color:#94A3B8">結論</span>
+            <p style="margin:0;font-size:22px;font-weight:700;line-height:1.35">降落觸地後在地面翻覆</p>
+            <p style="margin:0;font-size:15px;color:#CBD5E1;line-height:1.55">不是空中失控，也不是墜落。觸地後飛控沒判定「已落地」，還在拉位置，要求傾斜 25° 把飛機推倒。</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div style="padding:10px 14px;border-radius:10px;background:#141C2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#94A3B8">信心</span><span style="font-size:20px;font-weight:700;color:#FBBF24">高</span></div>
+            <div style="padding:10px 14px;border-radius:10px;background:#141C2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#94A3B8">觸地時刻</span><span class="mono" style="font-size:20px;font-weight:600">1255.2 s</span></div>
+            <div style="padding:10px 14px;border-radius:10px;background:#141C2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#94A3B8">觸地衝擊</span><span class="mono" style="font-size:20px;font-weight:600">2.9 g</span></div>
+          </div>
+        </section>
+
+        <section class="card" style="grid-column:span 5" aria-label="可能原因">
+          <h2 class="ttl">可能原因（排名）</h2>
+          <p class="big">最可能：落地沒判定</p>
+          <sc-for list="{{hyp}}" as="h" hint-placeholder-count="4">
+            <div style="display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid #273248">
+              <div style="display:flex;align-items:center;gap:10px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{h.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{h.icon}}"></path></svg><span style="flex:1;font-size:14px;color:{{h.ink}}">{{h.t}}</span><span class="mono" style="font-size:14px;color:{{h.ink}}">{{h.v}}</span></div>
+              <span style="height:8px;background:#141C2E;border-radius:4px;display:block;overflow:hidden"><span style="display:block;height:100%;width:{{h.w}}%;background:{{h.c}};border-radius:4px"></span></span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section class="card" style="grid-column:span 7" aria-label="事情經過">
+          <div style="display:flex;align-items:center;gap:8px"><h2 class="ttl">事情經過</h2><span style="font-size:12px;color:#94A3B8">點一列 → 播放頭跳過去</span></div>
+          <p class="big">觸地 3.7 秒後倒扣</p>
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{tl}}" as="e" hint-placeholder-count="7">
+              <button class="ev" type="button">
+                <span class="mono" style="font-size:13px;color:#94A3B8;text-align:right">{{e.t}}</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="{{e.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top:4px" aria-label="{{e.lv}}"><path d="{{e.icon}}"></path></svg>
+                <span style="font-size:14px;color:#F8FAFC;line-height:1.5">{{e.l}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+
+        <section class="card" style="grid-column:span 7" aria-label="證據圖">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h2 class="ttl">要求的傾角 vs 實際（Roll）</h2>
+            <button class="{{lgT.cls}}" type="button" onClick="{{lgT.toggle}}" aria-pressed="{{lgT.on}}"><svg width="18" height="6" aria-hidden="true"><path d="M0 3H18" stroke="#60A5FA" stroke-width="2.5"></path></svg>飛控要求（實線）</button>
+            <button class="{{lgA.cls}}" type="button" onClick="{{lgA.toggle}}" aria-pressed="{{lgA.on}}"><svg width="18" height="6" aria-hidden="true"><path d="M0 3H18" stroke="#FB923C" stroke-width="2.5" stroke-dasharray="4 3"></path></svg>實際（虛線）</button></div>
+          <p class="big">飛控要傾斜，機身被推倒</p>
+          <div style="position:relative">
+            <svg viewBox="0 0 300 90" preserveAspectRatio="none" style="width:100%;height:210px;display:block;background:#141C2E;border-radius:8px;cursor:crosshair" role="img" aria-label="觸地後飛控要求傾斜 25 度，實際傾角一路變大，3.7 秒後超過 90 度倒扣" onMouseMove="{{hover}}" onMouseLeave="{{unhover}}">
+              <path d="M0 60H300" stroke="#273248" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+              <path d="M80 0V90" stroke="#F8FAFC" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></path>
+              <sc-if value="{{lgT.on}}" hint-placeholder-val="{{true}}"><path d="{{reqPath}}" fill="none" stroke="#60A5FA" stroke-width="2" vector-effect="non-scaling-stroke"></path></sc-if>
+              <sc-if value="{{lgA.on}}" hint-placeholder-val="{{true}}"><path d="{{actPath}}" fill="none" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"></path></sc-if>
+              <sc-if value="{{hov.on}}" hint-placeholder-val="{{false}}"><path d="{{hov.line}}" stroke="#F8FAFC" stroke-width="1" vector-effect="non-scaling-stroke"></path></sc-if>
+            </svg>
+            <span class="lbl" style="left:calc(26.7% + 6px);top:6px;color:#F8FAFC">觸地</span>
+            <span class="lbl" style="right:8px;top:calc(40% - 18px);color:#93C5FD">要求 25°</span>
+            <span class="lbl" style="right:8px;top:8%;color:#FDBA74">實際 倒扣</span>
+            <sc-if value="{{hov.on}}" hint-placeholder-val="{{false}}">
+              <div role="status" style="position:absolute;top:30px;left:{{hov.left}}%;transform:translateX({{hov.shift}});background:#0B1120;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.6;pointer-events:none;white-space:nowrap">
+                <div class="mono" style="color:#94A3B8">{{hov.t}}</div>
+                <div>要求 <b class="mono" style="color:#93C5FD">{{hov.rv}}</b></div>
+                <div>實際 <b class="mono" style="color:#FDBA74">{{hov.av}}</b></div>
+              </div>
+            </sc-if>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+            <div style="padding:10px 12px;border-radius:8px;background:#141C2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#94A3B8">飛控要求傾角</span><span class="mono" style="font-size:18px;font-weight:600">25°</span></div>
+            <div style="padding:10px 12px;border-radius:8px;background:#141C2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#94A3B8">失控（&gt;30°）</span><span class="mono" style="font-size:18px;font-weight:600">+2.9 s</span></div>
+            <div style="padding:10px 12px;border-radius:8px;background:#141C2E;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#94A3B8">倒扣（&gt;90°）</span><span class="mono" style="font-size:18px;font-weight:600;color:#F87171">+3.7 s</span></div>
+          </div>
+        </section>
+
+        <section class="card" style="grid-column:span 5" aria-label="下次怎麼做">
+          <h2 class="ttl">下次怎麼做</h2>
+          <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#F8FAFC;line-height:1.55">
+            <li>最後降落改用 <b>QLAND</b>，或觸地後立刻油門到底並上鎖。不要停在 Loiter 等。</li>
+            <li>降落前確認 VIO 和 EKF 的位置、速度一致。</li>
+            <li>觸地時水平速度要壓到 0.2 m/s 以下（這次 1.1 m/s）。</li>
+          </ol>
+          <span style="font-size:12px;color:#94A3B8">已排除：馬達推力、電源</span>
+        </section>
+      </main>
+    </div>
+
+    <footer aria-label="時間軸" style="position:sticky;bottom:0;display:flex;align-items:center;gap:14px;padding:10px 24px;background:#0B1120;border-top:1px solid #1E293B">
+      <button class="ibtn" type="button" aria-label="播放" style="width:40px;height:40px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3l9 5-9 5z"></path></svg></button>
+      <span class="mono" style="font-size:13px;color:#CBD5E1">1255.2 / 1264.1 s</span>
+      <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px">
+        <div style="position:relative;height:10px;border-radius:5px;overflow:hidden;display:flex"><span style="width:90%;background:#1D4ED8"></span><span style="width:10%;background:#7F1D1D"></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94A3B8"><span>QLOITER</span><span style="color:#F87171">翻覆</span></div>
+      </div>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { hx: null, showR: true, showA: true }; }
+  renderVals() {
+    const s = this.state;
+    // 示意序列：t = 觸地前 1 s 到觸地後 4 s；要求傾角觸地後升到 25°，實際一路倒到 >90°
+    const N = 101, T0 = -1, T1 = 4;
+    const req = [], act = [];
+    for (let i = 0; i < N; i++) {
+      const t = T0 + (T1 - T0) * i / (N - 1);
+      req.push(t < 0.5 ? 0 : Math.min(25, (t - 0.5) * 60));
+      act.push(t < 0.6 ? 0 : t < 2.9 ? 4 + (t - 0.6) * 11 : Math.min(110, 30 + (t - 2.9) * 100));
+    }
+    const Y = d => (60 - d * 0.55).toFixed(1);
+    const path = a => a.map((d, i) => (i ? 'L' : 'M') + (i * 3) + ' ' + Y(d)).join(' ');
+    let hov = { on: false };
+    if (s.hx !== null) {
+      const i = Math.round(s.hx * (N - 1)), t = T0 + (T1 - T0) * i / (N - 1);
+      hov = { on: true, line: `M${i * 3} 0V90`, left: (s.hx * 100).toFixed(1), shift: s.hx > 0.7 ? 'calc(-100% - 8px)' : '8px',
+        t: (t >= 0 ? '+' : '') + t.toFixed(2) + ' s', rv: req[i].toFixed(0) + '°', av: act[i].toFixed(0) + '°' };
+    }
+    const NAV = [
+      ['回放', [['map', '3D 地圖', 'M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5z M6 2.5v9.5 M10 4v9.5'], ['overview', '資料總覽', 'M2.5 2.5h4.5v4.5h-4.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5h-4.5z M9 9h4.5v4.5H9z'], ['play', '軌跡播放', 'M4 3l9 5-9 5z']]],
+      ['飛控', [['pid', 'PID 調參', 'M2 11c2 0 2-6 4-6s2 6 4 6 2-6 4-6', 3], ['crash', '失事分析', 'M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5']]],
+      ['VIO 精度', [['vio', '誤差分析', 'M2 13l4-5 3 3 5-7'], ['ekf', 'EKF 來源', 'M3 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M8 3v10 M3 8h10', 1]]],
+      ['感測器', [['flow', '光流校準', 'M2 5h9 M9 2.5l2.5 2.5L9 7.5 M14 11H5 M7 8.5L4.5 11 7 13.5']]],
+      ['資料', [['fields', '欄位瀏覽', 'M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13'], ['params', '參數', 'M3 4h10 M3 8h10 M3 12h10 M5 2.5v3 M10 6.5v3 M7 10.5v3'], ['msgs', '訊息', 'M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z'], ['report', '報告', 'M4 2h6l3 3v9H4z M10 2v3h3 M6 8h5 M6 11h5']]]
+    ];
+    const ACTIVE = 'crash';
+    const nav = NAV.map(([title, items]) => ({ title, items: items.map(([id, name, icon, badge]) => ({ name, icon, badge, hasBadge: !!badge,
+      cls: id === ACTIVE ? 'nav on' : 'nav', cur: id === ACTIVE ? 'page' : undefined })) }));
+    const WARN = 'M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5', INFO = 'M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11 M8 7.5v3.5 M8 5v.5', CRIT = 'M4 4l8 8M12 4l-8 8', RANK = 'M3 8h10 M9 4l4 4-4 4', OUT = 'M4 8h8';
+    const hyp = [['落地沒判定，在地面被推倒', 69, '#FBBF24', '#F8FAFC', RANK], ['位置估測漂移（EKF / VIO）', 31, '#93C5FD', '#F8FAFC', RANK], ['馬達 / 槳推力不足', 0, '#64748B', '#94A3B8', OUT], ['電池 / 電源', 0, '#64748B', '#94A3B8', OUT]]
+      .map(([t, v, c, ink, icon]) => ({ t, v: v ? v + '%' : '排除', w: v, c, ink, icon }));
+    const LV = { i: ['#93C5FD', INFO, '資訊'], w: ['#FBBF24', WARN, '注意'], c: ['#F87171', CRIT, '嚴重'] };
+    const tl = [
+      ['−1.0 s', '觸地前水平速度 1.1 m/s，偏快（正常約 0.15）', 'i'],
+      ['0', '觸地，衝擊 2.9 g', 'w'],
+      ['+0.1 s', 'VIO 中斷 1.2 秒', 'i'],
+      ['+0.6 s', '油門已到底，飛控卻要求傾斜 25°（還以為在空中）', 'w'],
+      ['+0.7 s', '姿態誤差超過 10°', 'w'],
+      ['+2.9 s', '姿態誤差超過 30°，失控', 'c'],
+      ['+3.7 s', '傾角超過 90°，倒扣', 'c']
+    ].map(([t, l, k]) => ({ t, l, c: LV[k][0], icon: LV[k][1], lv: LV[k][2] }));
+    return { nav, hyp, tl, hov, reqPath: path(req), actPath: path(act),
+      lgT: { on: s.showR, cls: s.showR ? 'lgd' : 'lgd off', toggle: () => this.setState({ showR: !this.state.showR }) },
+      lgA: { on: s.showA, cls: s.showA ? 'lgd' : 'lgd off', toggle: () => this.setState({ showA: !this.state.showA }) },
+      hover: e => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ hx: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) }); },
+      unhover: () => this.setState({ hx: null }) };
+  }
+}
+</script>
+</body>
+</html>

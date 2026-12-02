@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Log Viewer · 光流校準</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;family=Fira+Code:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F172A}
+*{box-sizing:border-box}
+a{color:#93C5FD}a:hover{color:#BFDBFE}
+.mono{font-family:'Fira Code',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.nav{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border-radius:8px;border:0;background:transparent;color:#CBD5E1;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.nav:hover{background:#1B2336;color:#F8FAFC}
+.nav.on{background:#1E3A5F;color:#F8FAFC;font-weight:600}
+.badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#3B2F0B;color:#FBBF24;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.grp{font-size:12px;color:#94A3B8;padding:14px 10px 6px;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:8px;border:1px solid #334155;background:#1B2336;color:#F8FAFC;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{background:#273248}
+.btn.pri{background:#2563EB;border-color:#2563EB}
+.ibtn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #334155;background:#141C2E;color:#CBD5E1;cursor:pointer;padding:0}
+.card{background:#1B2336;border:1px solid transparent;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ttl{margin:0;font-size:13px;font-weight:600;color:#94A3B8;letter-spacing:.02em;flex:1;min-width:0}
+.big{margin:0;font-size:20px;font-weight:700;color:#F8FAFC;line-height:1.3}
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;white-space:nowrap;color:#FBBF24;background:#2A220C}
+.lbl{position:absolute;font-size:12px;pointer-events:none}
+button:focus-visible,input:focus-visible{outline:2px solid #60A5FA;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 72px 90px;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid #273248;font-size:15px}
+.chk{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #273248;font-size:14px}
+input[type=range]{accent-color:#60A5FA;width:100%}
+@media (max-width:900px){.wgrid>*{grid-column:1/-1 !important}}
+</style>
+</helmet>
+<div style="width:100%;min-height:1040px;background:#0F172A;color:#F8FAFC;font-family:'Fira Sans','Noto Sans TC',system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:stretch">
+
+  <nav aria-label="主選單" style="flex:1 1 232px;max-width:248px;background:#0B1120;border-right:1px solid #1E293B;padding:16px 12px;display:flex;flex-direction:column;gap:2px">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 6px 14px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 9-10"></path><path d="M15 5h6v6"></path></svg>
+      <span style="font-size:16px;font-weight:700">Log Viewer</span>
+    </div>
+    <div style="padding:10px 12px;border-radius:10px;background:#141C2E;border:1px solid #1E293B;display:flex;flex-direction:column;gap:4px;margin-bottom:6px">
+      <span class="mono" style="font-size:14px">flow_test_03.BIN</span>
+      <span style="font-size:12px;color:#94A3B8">HereFlow 機 · Copter · 飛行 04:40</span>
+      <button class="btn" type="button" style="height:32px;font-size:13px;margin-top:6px;justify-content:center">開啟 log…</button>
+    </div>
+    <sc-for list="{{nav}}" as="g" hint-placeholder-count="5">
+      <div class="grp">{{g.title}}</div>
+      <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+        <button class="{{it.cls}}" type="button" aria-current="{{it.cur}}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+          <span>{{it.name}}</span>
+          <sc-if value="{{it.hasBadge}}" hint-placeholder-val="{{false}}"><span class="badge">{{it.badge}}</span></sc-if>
+        </button>
+      </sc-for>
+    </sc-for>
+  </nav>
+
+  <div style="flex:999 1 720px;min-width:0;display:flex;flex-direction:column">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px 24px;border-bottom:1px solid #1E293B">
+      <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:240px">
+        <span style="font-size:12px;color:#94A3B8">感測器</span>
+        <h1 style="margin:0;font-size:22px;font-weight:700">光流校準</h1>
+      </div>
+      <span style="font-size:13px;color:#94A3B8;border:1px dashed #334155;border-radius:999px;padding:4px 10px">示意數據</span>
+      <button class="btn" type="button">重新分析</button>
+      <button class="btn pri" type="button">匯出建議 .param</button>
+      <button class="btn" type="button">編排版面</button>
+    </header>
+
+    <div style="flex:1;padding:16px 24px;display:flex;flex-direction:column;gap:14px">
+      <p style="margin:0;font-size:16px;line-height:1.55">安裝方向正確；<span style="color:#FBBF24">X 軸縮放偏大 4%、Y 軸偏小 2%</span>，改兩個參數就好。擬合很好（R² 0.94）。</p>
+
+      <main class="wgrid" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start">
+        <section class="card" style="grid-column:span 5" aria-label="建議值">
+          <h2 class="ttl">建議值</h2>
+          <p class="big">改 2 個值：X、Y 縮放</p>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 72px 90px;gap:8px;font-size:12px;color:#94A3B8"><span>項目</span><span style="text-align:right">現在</span><span style="text-align:right">建議</span></div>
+          <sc-for list="{{sug}}" as="r" hint-placeholder-count="3">
+            <div class="row" title="{{r.p}}">
+              <span style="display:flex;flex-direction:column;gap:2px"><span>{{r.l}}</span><span class="mono" style="font-size:11px;color:#94A3B8">{{r.p}}</span></span>
+              <span class="mono" style="text-align:right">{{r.c}}</span>
+              <span class="mono" style="text-align:right;color:{{r.ink}};font-weight:{{r.fw}}">{{r.s}}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section class="card" style="grid-column:span 7" aria-label="試試看">
+          <div style="display:flex;align-items:center;gap:8px"><h2 class="ttl">試試看：改值看效果</h2><button class="btn" type="button" style="height:32px;font-size:13px" onClick="{{useSug}}">套用建議</button></div>
+          <label style="display:grid;grid-template-columns:110px minmax(0,1fr) 56px;align-items:center;gap:12px;font-size:14px;color:#CBD5E1">X 縮放<input type="range" min="-100" max="100" value="{{fx}}" onChange="{{setFx}}"><span class="mono" style="text-align:right;color:#fff">{{fx}}</span></label>
+          <label style="display:grid;grid-template-columns:110px minmax(0,1fr) 56px;align-items:center;gap:12px;font-size:14px;color:#CBD5E1">Y 縮放<input type="range" min="-100" max="100" value="{{fy}}" onChange="{{setFy}}"><span class="mono" style="text-align:right;color:#fff">{{fy}}</span></label>
+          <p class="big">差距 <span class="mono" style="color:{{gapInk}}">{{gap}}</span></p>
+          <div style="position:relative">
+            <svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:170px;display:block;background:#141C2E;border-radius:8px" role="img" aria-label="機體速度實線與光流換算虛線，滑桿越接近建議值兩條越重合">
+              <path d="M0 40H300" stroke="#273248" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+              <path d="M0 40 C30 10 60 10 90 40 C120 70 150 70 180 40 C210 12 240 12 270 40 L300 52" fill="none" stroke="#60A5FA" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+              <path d="{{flowPath}}" fill="none" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"></path>
+            </svg>
+            <span class="lbl" style="left:8px;top:6px;color:#93C5FD">機體速度（實線）</span>
+            <span class="lbl" style="left:8px;bottom:6px;color:#FDBA74">光流換算（虛線）</span>
+          </div>
+          <span style="font-size:13px;color:#94A3B8">兩條線越重合越好；拉滑桿或按「套用建議」</span>
+        </section>
+
+        <section class="card" style="grid-column:span 5" aria-label="擬合">
+          <h2 class="ttl">擬合（X 軸）</h2>
+          <p class="big">擬合很好，結果可信</p>
+          <svg viewBox="0 0 200 140" style="width:100%;height:200px;display:block;background:#141C2E;border-radius:8px" role="img" aria-label="光流對陀螺儀散佈，點貼近直線">
+            <path d="M20 125 L190 15" stroke="#FBBF24" stroke-width="1.5"></path>
+            <sc-for list="{{pts}}" as="p" hint-placeholder-count="30">
+              <circle cx="{{p.x}}" cy="{{p.y}}" r="2.2" fill="#60A5FA" fill-opacity=".75"></circle>
+            </sc-for>
+          </svg>
+          <span style="font-size:13px;color:#94A3B8">點越貼近黃線，校準越可信。R² <b class="mono" style="color:#fff">0.94</b></span>
+        </section>
+
+        <section class="card" style="grid-column:span 7" aria-label="設定檢查">
+          <div style="display:flex;align-items:center;gap:8px"><h2 class="ttl">設定檢查</h2><span class="st"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5"></path></svg>1 項注意</span></div>
+          <p class="big">設定都對，內建校準沒跑過</p>
+          <sc-for list="{{checks}}" as="c" hint-placeholder-count="5">
+            <div class="chk">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{c.c}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg>
+              <span style="color:#F8FAFC">{{c.l}}</span>
+              <span class="mono" style="font-size:12px;color:#94A3B8">{{c.p}}</span>
+            </div>
+          </sc-for>
+        </section>
+      </main>
+    </div>
+
+    <footer aria-label="時間軸" style="position:sticky;bottom:0;display:flex;align-items:center;gap:14px;padding:10px 24px;background:#0B1120;border-top:1px solid #1E293B">
+      <button class="ibtn" type="button" aria-label="播放" style="width:40px;height:40px"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3l9 5-9 5z"></path></svg></button>
+      <span class="mono" style="font-size:13px;color:#CBD5E1">02:10.0 / 04:40.0</span>
+      <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px">
+        <div style="height:10px;border-radius:5px;overflow:hidden;display:flex"><span style="width:10%;background:#334155"></span><span style="width:70%;background:#0E7490"></span><span style="width:20%;background:#334155"></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94A3B8"><span>地面</span><span>用來擬合的區段（ALT_HOLD 晃機）</span><span>地面</span></div>
+      </div>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { fx: 0, fy: 0 }; }
+  renderVals() {
+    const s = this.state;
+    const NAV = [
+      ['回放', [['map', '3D 地圖', 'M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5z M6 2.5v9.5 M10 4v9.5'], ['overview', '資料總覽', 'M2.5 2.5h4.5v4.5h-4.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5h-4.5z M9 9h4.5v4.5H9z'], ['play', '軌跡播放', 'M4 3l9 5-9 5z']]],
+      ['飛控', [['pid', 'PID 調參', 'M2 11c2 0 2-6 4-6s2 6 4 6 2-6 4-6', 3], ['crash', '失事分析', 'M8 2l6.5 11.5h-13z M8 6.5v3 M8 11.5v.5']]],
+      ['VIO 精度', [['vio', '誤差分析', 'M2 13l4-5 3 3 5-7'], ['ekf', 'EKF 來源', 'M3 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M8 3v10 M3 8h10', 1]]],
+      ['感測器', [['flow', '光流校準', 'M2 5h9 M9 2.5l2.5 2.5L9 7.5 M14 11H5 M7 8.5L4.5 11 7 13.5']]],
+      ['資料', [['fields', '欄位瀏覽', 'M3 3h10v10H3z M3 6.5h10 M6.5 6.5V13'], ['params', '參數', 'M3 4h10 M3 8h10 M3 12h10 M5 2.5v3 M10 6.5v3 M7 10.5v3'], ['msgs', '訊息', 'M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z'], ['report', '報告', 'M4 2h6l3 3v9H4z M10 2v3h3 M6 8h5 M6 11h5']]]
+    ];
+    const ACTIVE = 'flow';
+    const nav = NAV.map(([title, items]) => ({ title, items: items.map(([id, name, icon, badge]) => ({ name, icon, badge, hasBadge: !!badge,
+      cls: id === ACTIVE ? 'nav on' : 'nav', cur: id === ACTIVE ? 'page' : undefined })) }));
+    const sug = [['安裝方向', 'FLOW_ORIENT_YAW', '0', '維持'], ['X 縮放', 'FLOW_FXSCALER', '0', '−42'], ['Y 縮放', 'FLOW_FYSCALER', '0', '+18']]
+      .map(([l, p, c, sv]) => ({ l, p, c, s: sv, ink: sv === '維持' ? '#94A3B8' : '#FBBF24', fw: sv === '維持' ? 400 : 600 }));
+    // 示意：滑桿越接近建議值，光流曲線越貼近機體速度
+    const err = Math.min(1, (Math.abs(s.fx + 42) + Math.abs(s.fy - 18)) / 60);
+    const a = (k) => (40 - k * (1 + err * 0.25)).toFixed(1);
+    const flowPath = `M0 40 C30 ${a(30)} 60 ${a(30)} 90 40 C120 ${(40 + 30 * (1 + err * 0.25)).toFixed(1)} 150 ${(40 + 30 * (1 + err * 0.25)).toFixed(1)} 180 40 C210 ${a(28)} 240 ${a(28)} 270 40 L300 52`;
+    const gap = (0.02 + err * 0.09).toFixed(2) + ' m/s';
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const pts = Array.from({ length: 30 }, (_, i) => { const t = i / 29; return { x: (20 + t * 170).toFixed(1), y: (125 - t * 110 + (rnd() - 0.5) * 16).toFixed(1) }; });
+    const OK = 'M3 8.5l3 3 7-7', WARN = 'M8 3v6 M8 12v.5';
+    const checks = [['光流感測器有資料', 'FLOW_TYPE = 6', OK, '#93C5FD'], ['EKF 用光流算水平速度', 'EK3_SRC1_VELXY = 5', OK, '#93C5FD'], ['有測距儀', 'RNGFND1_TYPE = 10', OK, '#93C5FD'],
+      ['飛控內建校準沒跑過', 'OFCA 訊息', WARN, '#FBBF24'], ['擬合區段高度 1.2–2.5 m，夠用', '測距儀', OK, '#93C5FD']].map(([l, p, icon, c]) => ({ l, p, icon, c }));
+    return { nav, sug, fx: s.fx, fy: s.fy, flowPath, gap, gapInk: err < 0.2 ? '#F8FAFC' : '#FBBF24', pts, checks,
+      setFx: e => this.setState({ fx: +e.target.value }), setFy: e => this.setState({ fy: +e.target.value }),
+      useSug: () => this.setState({ fx: -42, fy: 18 }) };
+  }
+}
+</script>
+</body>
+</html>
