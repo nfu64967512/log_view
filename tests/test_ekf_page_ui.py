@@ -50,7 +50,7 @@ def test_ekf_page_verdict(panel):
     assert panel.lbl_verdict.text().endswith("整段洩漏係數 α = 0.05（0 = 只跟 VIO、1 = 跟 GPS）。")
     assert panel.board.card("leak").lbl_headline.text() == "整段 α = 0.05（0 = 只跟 VIO、1 = 跟 GPS）"
     panel.set_leak(None, "無法計算洩漏係數:x")
-    assert panel.lbl_verdict.text().endswith("無法計算洩漏係數:x。")
+    assert panel.lbl_verdict.text().endswith("無法計算洩漏係數:x。") and "無法計算洩漏係數" not in panel.lbl_note.text()   # 原因只寫一次
     panel.set_logdata(None)
     assert "載入 log" in panel.lbl_verdict.text() and not panel.board.card("leak").lbl_headline.isVisibleTo(panel)
 
@@ -79,3 +79,11 @@ def test_set_time_only_visible(panel, monkeypatch):
         QApplication.processEvents()
     assert calls and calls[-1] == 6.0
     assert ekfsource is not None
+
+
+def test_sets_table_shows_every_row(panel):
+    """來源組設定表(含最後一列「判定」)不用捲動就看得到:高度照實際列高算,不寫死每列 28 px。"""
+    panel.set_logdata(LD)
+    t = panel.tbl_sets
+    need = t.horizontalHeader().height() + sum(t.rowHeight(i) for i in range(t.rowCount())) + 2 * t.frameWidth()
+    assert t.minimumHeight() >= need, (t.minimumHeight(), need)

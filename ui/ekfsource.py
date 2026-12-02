@@ -177,7 +177,7 @@ class EkfSourcePanel(QWidget):
             self.plot.show_placeholder(message or "沒有比對資料")
         else:
             self.plot.render_leak(res, self._info.segments, self._ld)
-        self._set_note(message if res is None else "")
+        self._set_note("")                    # 沒有洩漏係數的原因已寫在頁頂結論與圖上,註腳不再重複
         self._set_verdict()
 
     def _set_verdict(self, message: str = ""):
@@ -212,6 +212,10 @@ class EkfSourcePanel(QWidget):
             s = info.sets[n]
             col = theme.C_REF if (s.vio_axes and not s.gps_axes) else (theme.S_WARN if s.gps_axes else None)
             self._put(self.tbl_sets, r, n, s.verdict, color=col)
+        t = self.tbl_sets                     # 高度照實際列高(QSS 列高不是 28 px),最後一列「判定」不用捲動
+        t.resizeRowsToContents()
+        t.setMinimumHeight(t.horizontalHeader().sizeHint().height() + sum(t.rowHeight(i) for i in range(t.rowCount()))
+                           + 2 * t.frameWidth() + 2)
 
     def _fill_segments(self):
         info, tb = self._info, self._ld.t_base
